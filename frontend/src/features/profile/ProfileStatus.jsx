@@ -44,22 +44,6 @@ export function ProfileSkeleton() {
   );
 }
 
-export function ProfileEditSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="mx-auto max-w-2xl space-y-6 rounded-md border border-border bg-subtle p-6"
-    >
-      <span className="sr-only">Loading profile…</span>
-      <Skeleton className="h-8 w-1/3" />
-      <Skeleton className="h-11 w-full" />
-      <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-16 w-full" />
-    </div>
-  );
-}
-
 export function ProfilePrivatePanel() {
   return (
     <Card

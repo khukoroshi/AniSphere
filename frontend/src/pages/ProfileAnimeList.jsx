@@ -1,5 +1,6 @@
 import { useEffect, useId } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ErrorState, LoadingState } from "../components/common/StateBlocks";
 
 import MainLayout from "../layouts/MainLayout";
 import Button from "../components/common/Button";
@@ -24,42 +25,11 @@ import { getLayoutClasses } from "../utils/catalogLayout";
 
 function ListSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="space-y-3">
-      <span className="sr-only">Loading anime list…</span>
+    <LoadingState label="Loading anime list…" className="space-y-3">
       {Array.from({ length: 6 }, (_, index) => (
         <Skeleton key={index} className="h-20 w-full" />
       ))}
-    </div>
-  );
-}
-
-function ListError({ error, onRetry }) {
-  // 403 should not happen (the hook only runs when allowed), but never crash.
-  if (error.status === 403) {
-    return (
-      <Card role="alert" className="p-6">
-        <p className="font-semibold text-fg">This profile is private</p>
-        <p className="mt-1 text-sm text-muted">
-          The anime list is only visible to the profile owner.
-        </p>
-      </Card>
-    );
-  }
-
-  let message = "The anime list can't be loaded right now. Try again later.";
-  if (error.status === 429) {
-    message = error.message ?? "Too many requests. Try again later.";
-  } else if (error.status === null) {
-    message = "Can't reach the server. Check your internet connection.";
-  }
-
-  return (
-    <Card role="alert" className="p-6 text-center">
-      <p className="text-sm text-muted">{message}</p>
-      <div className="mt-4">
-        <Button onClick={onRetry}>Retry</Button>
-      </div>
-    </Card>
+    </LoadingState>
   );
 }
 
@@ -103,7 +73,7 @@ function ProfileAnimeList() {
 
     if (!canView) {
       body = (
-        <Card role="status" className="p-6">
+        <Card className="p-6">
           <h2 className="text-lg font-semibold">This profile is private</h2>
           <p className="mt-2 text-sm text-muted">
             The anime list is only visible to the profile owner.
@@ -113,7 +83,14 @@ function ProfileAnimeList() {
     } else if (list.loading) {
       body = <ListSkeleton />;
     } else if (list.error) {
-      body = <ListError error={list.error} onRetry={list.retry} />;
+      body = (
+        <ErrorState
+          variant="card"
+          error={list.error}
+          noun="The anime list"
+          onRetry={list.retry}
+        />
+      );
     } else if (list.items.length === 0) {
       body = (
         <Card className="p-10 text-center">
@@ -222,7 +199,7 @@ function ProfileAnimeList() {
         </Link>
 
         <header>
-          <h1 className="break-words text-3xl font-bold tracking-tight text-fg">
+          <h1 className="wrap-break-words text-3xl font-bold tracking-tight text-fg">
             {`${profile.displayName}'s anime list`}
           </h1>
           <p className="mt-1 text-sm text-muted">

@@ -1,6 +1,6 @@
 const ErrorApiPage = ({ error }) => {
   return (
-    <div className="text-center mt-[50px] text-red-600">
+    <div role="alert" className="text-center mt-12.5 text-red-600">
       <h3>Failed to Load Anime Data</h3>
       <p>{error}</p>
       <p className="text-[#666] text-sm">

@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import { ChevronLeft } from "../../components/common/icons";
-import Skeleton from "../../components/common/Skeleton";
 import CharacterCard from "./CharacterCard";
 import CharactersPager from "./CharactersPager";
 import useAnimeCharacters from "./useAnimeCharacters";
+import CharactersSkeleton from "./CharactersSkeleton";
+import { EmptyState, ErrorState } from "../../components/common/StateBlocks";
 
 const PER_PAGE = 24;
 
@@ -67,28 +67,13 @@ function AllCharactersSection({ animeId }) {
   let body;
 
   if (loading) {
-    body = (
-      <div role="status" aria-busy="true">
-        <span className="sr-only">Loading characters</span>
-        <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: PER_PAGE }, (_, index) => (
-            <Skeleton key={index} className="h-20" />
-          ))}
-        </div>
-      </div>
-    );
+    body = <CharactersSkeleton count={PER_PAGE} />;
   } else if (error) {
-    body = (
-      <div role="alert" className="space-y-3">
-        <p className="text-sm text-danger">{error}</p>
-        <Button variant="secondary" onClick={retry}>
-          Retry
-        </Button>
-      </div>
-    );
+    body = <ErrorState message={error} onRetry={retry} className="" />;
   } else if (characters.length === 0) {
     body =
       page > 1 ? (
+        /* blok "No characters on this page." + "Go to page 1" tetap */
         <div className="space-y-2">
           <p className="text-sm text-muted">No characters on this page.</p>
           <Link to={`/anime/${animeId}/characters`} className={linkClass}>
@@ -96,7 +81,7 @@ function AllCharactersSection({ animeId }) {
           </Link>
         </div>
       ) : (
-        <p className="text-sm text-muted">No characters listed yet.</p>
+        <EmptyState message="No characters listed yet." />
       );
   } else {
     body = (

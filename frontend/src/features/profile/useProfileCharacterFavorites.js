@@ -2,13 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/useAuth";
 import { getProfileFavoriteCharacters } from "./profileApi";
-
-function toFavoritesError(error) {
-  return {
-    status: error.response?.status ?? null,
-    message: error.response?.data?.message ?? null,
-  };
-}
+import { toLoadError } from "./profileErrors";
 
 // Same pattern as useProfileFavorites (key = attempt:userId:username).
 function useProfileCharacterFavorites(username, enabled) {
@@ -44,7 +38,7 @@ function useProfileCharacterFavorites(username, enabled) {
           key: requestKey,
           items: [],
           limit: null,
-          error: toFavoritesError(error),
+          error: toLoadError(error),
         });
       });
 

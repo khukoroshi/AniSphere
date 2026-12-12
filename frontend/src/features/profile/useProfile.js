@@ -2,13 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/useAuth";
 import { getProfile } from "./profileApi";
-
-function toProfileError(error) {
-  return {
-    status: error.response?.status ?? null,
-    message: error.response?.data?.message ?? null,
-  };
-}
+import { toLoadError } from "./profileErrors";
 
 /*
  * Hasil disimpan bersama kunci permintaannya. Data hanya dianggap
@@ -44,7 +38,7 @@ function useProfile(username) {
         setResult({
           key: requestKey,
           data: null,
-          error: toProfileError(error),
+          error: toLoadError(error),
         });
       });
 

@@ -19,3 +19,11 @@ export function toActionMessage(error) {
     error.response.data?.message || "Something went wrong. Try again later."
   );
 }
+
+// Neutral mapper for load (GET) errors in all profile hooks.
+export function toLoadError(error) {
+  return {
+    status: error.response?.status ?? null,
+    message: error.response?.data?.message ?? null,
+  };
+}

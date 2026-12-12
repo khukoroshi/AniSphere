@@ -2,13 +2,13 @@
 
 > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
 > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-11.
+> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-12.
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D8, L3, Phase 3
+- **Berikutnya:** D8B, D8C, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -49,17 +49,18 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A.
 
 Urutan yang tersisa:
 
-1. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-2. L3: pesan 500 generik di produksi.
-3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-4. Relations di Detail (tugas kecil, belum dijadwalkan).
-5. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. D8B: Poles: konfirmasi perubahan belum disimpan (modal edit), alert +1 episode, ErrorApiPage (token), FeaturedSlide, aksi hover MyList
+2. D8C: Poles: duplikasi tabel/kartu list publik vs MyList, PasswordInput offset, utang kecil lain
+3. L3: pesan 500 generik di produksi.
+4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+5. Relations di Detail (tugas kecil, belum dijadwalkan).
+6. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -96,21 +97,13 @@ Urutan yang tersisa:
 - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register).
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 
-- **2026-12-11** — D6C-2 (frontend: halaman list publik dan tombol "Anime list")
-  - Selesai: halaman read-only /u/:username/list (rute publik): H1 "<nama>'s anime list", tautan "Back to profile", tab status (role="tablist", panah/Home/End, jumlah per status), urut lewat header (lg ke atas) atau select "Sort by" (di bawah lg), tabel dan kartu poster tanpa kontrol edit/hapus/catatan. State: skeleton, 429 (pesan server) dan error umum dengan Retry, 403 tanpa Retry, kosong "No anime in this list yet.". Profil privat milik orang lain: panel privat tanpa request. Tombol "Anime List" di ProfileActions kini tautan nyata (pemilik ke /myList, lainnya ke halaman publik).
-  - File diubah: frontend/src/App.jsx, frontend/src/features/profile/{profileApi.js,ProfileActions.jsx}, frontend/src/features/watchlist/MyListTable.jsx (hanya `export` pada SortHeader), docs/DESIGN.md
-  - File baru: frontend/src/pages/ProfileAnimeList.jsx, frontend/src/features/profile/{useProfileAnimeList.js,publicAnimeAdapter.js,PublicListTabs.jsx,PublicListTable.jsx,PublicListCard.jsx}
-  - File dihapus: features/anime/ComingSoonButton.jsx
-  - Keputusan baru: PublicAnime diadaptasi ke bentuk anim\_\* di lapisan data (publicAnimeAdapter) agar sortAnime, Progress, dan statusFilters dipakai ulang tanpa mengubah MyList; anim_personal_notes selalu null. Judul memakai `title` dari server apa adanya (sudah romaji), bukan getAnimeTitle (yang menerima objek). useMyListView dipakai ulang (?status, ?sort, ?dir, replace). useProfileAnimeList menerima opsi { limit } agar kartu D6C-3 memakai hook yang sama. Tanpa perubahan backend, API.md, atau library.
-  - Utang: PublicListTable/PublicListCard menduplikasi sebagian MyListTable/MyListCardRow (tanpa aksi); satukan di D8 bila perlu. Skeleton/error list menduplikasi pola kartu favorit (D8). Halaman memuat seluruh entri tanpa paginasi (sesuai kontrak). Data lama migrasi 001 punya updatedAt sama (bukan bug).
-  - Berikutnya: D6C-3 (kartu "Last anime updates": 5 entri lewat useProfileAnimeList(..., { limit: 5 }), tautan "View all" bila total > 5, ganti ComingSoonListCard di ProfileStats, lalu hapus ComingSoonListCard.jsx), D7, D8, L3, Relations. Sidebar laci ?limit=3 tetap tugas FE terpisah. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-11** — D6C-3 (frontend: kartu "Last anime updates")
   - Selesai: kartu "Last anime updates" di profil memakai data nyata: GET /users/:username/anime?limit=5 lewat useProfileAnimeList(username, canShowFavorites, { limit: 5 }), dipanggil sekali di Profile.jsx. Item: seluruh baris tautan ke /anime/<externalId>, poster 48x72 (alt kosong, lazy, fallback "No image"), judul, label status berwarna (watchStatus), "n/total eps" ("?" bila total 0), "Score: x" bila ada, "Updated <tanggal>" (formatIsoDate). "View all" ke /u/:username/list hanya bila total > 5. State: skeleton, kosong (pemilik: pesan + "Browse anime"; pengunjung: "No anime updates yet."), error umum, 429 (pesan server), 403 tanpa Retry, 404 sebagai error umum. Profil privat milik orang lain: kartu tidak dirender dan tanpa request. ComingSoonListCard.jsx terhapus (git grep tidak menemukan pemakai lain).
   - File diubah: frontend/src/pages/Profile.jsx, frontend/src/features/profile/ProfileStats.jsx, docs/DESIGN.md
   - File baru: frontend/src/features/profile/{LastUpdatesCard.jsx,LastUpdateItem.jsx}
   - File dihapus: frontend/src/features/profile/ComingSoonListCard.jsx
   - Keputusan baru: tidak ada perubahan hook, profileApi, backend, API.md, atau library. Kartu memakai bentuk anim\_\* dari publicAnimeAdapter. Tanggal lewat formatIsoDate karena updatedAt berupa string ISO. xl:items-start dihapus dari grid statistik supaya kedua kartu sama tinggi di xl (kartu Anime stats mendapat ruang kosong di bawah).
-  - Utang: LastUpdatesCard menduplikasi pola skeleton/error/kosong kartu favorit (D8, sudah tercatat). Konstanta LIMIT = 5 ada di LastUpdatesCard dan Profile.jsx, jaga tetap sama. Data lama migrasi 001 punya updatedAt sama, jadi urutannya jatuh ke id sampai diubah pengguna (bukan bug). Profil memuat daftar ini hanya saat dibuka (tidak ikut berubah bila MyList diubah di tab lain).
+  - Utang: Konstanta LIMIT = 5 ada di LastUpdatesCard dan Profile.jsx, jaga tetap sama. Data lama migrasi 001 punya updatedAt sama, jadi urutannya jatuh ke id sampai diubah pengguna (bukan bug). Profil memuat daftar ini hanya saat dibuka (tidak ikut berubah bila MyList diubah di tab lain).
   - Berikutnya: D7 (Login dan Register), D8 (poles), L3 (pesan 500 generik), Relations di Detail. Sidebar laci ?limit=3 tetap tugas FE terpisah. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-11** — D7 (frontend: tampilan Login dan Register)
   - Selesai: halaman /login dan /register memakai AuthCard (Card, token warna, max-w-sm, ponsel dulu), H1 "Log in" / "Create account", tautan silang. Form noValidate dengan validasi klien sesuai API.md (nama: regex dan 3-50; email: format, maks 100; password baru: 8-72, huruf dan angka; login: email valid dan password terisi). Kolom "Confirm password" hanya di klien (tidak dikirim). Tombol lihat/sembunyikan password di semua kolom password (aria-label, aria-pressed). Teks bantu aturan nama dan password terhubung lewat aria-describedby. Error per kolom (aria-invalid), fokus ke kolom pertama yang salah, error server di region role="alert", tombol "Logging in..." / "Creating account...", atribut autocomplete (email, new-password, current-password; username). Perilaku lama dipertahankan: login ke state.from (path internal) atau "/", register ke /login tanpa auto-login, pengguna yang sudah login tidak dialihkan.
@@ -120,3 +113,11 @@ Urutan yang tersisa:
   - Keputusan baru: pesan server (400/409/429) tampil apa adanya di region role="alert"; pesan duplikat register tidak dipetakan ke kolom karena frontend tidak boleh membandingkan teks pesan. Login tidak menambah aturan panjang password (tidak terdokumentasi). Ruang untuk pemisah dan tombol "Continue with Google" disiapkan sebagai anak AuthCard di bawah form, belum dirender. Tanpa perubahan backend, API.md, migrasi, atau library.
   - Utang: Aturan regex nama, maks email 100, dan batas 72 password diduplikasi di authValidation.js dan validator server, jaga tetap sama. Halaman auth tidak punya Header/Footer (tanpa MainLayout) dan tidak mengalihkan pengguna yang sudah login. Posisi tombol mata di PasswordInput memakai offset tetap (top-[1.75rem]) yang bergantung tinggi label; tinjau di D8.
   - Berikutnya: D8 (poles), L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah). Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-12** — D8A (keadaan halaman konsisten)
+  - Selesai: komponen state bersama LoadingState, EmptyState, ErrorState, dan PosterRowSkeleton di components/common/StateBlocks.jsx. ErrorState satu API untuk semua varian (403 tanpa Retry, 429 pesan server + Retry, jaringan dan error umum + Retry, varian inline dan card, prop message untuk error berupa string). Satu pemeta toLoadError di profileErrors.js dipakai empat hook profil. Pemakai dipindah: kartu favorit anime, favorit karakter, Last updates, state list publik (loading dan error), Characters di Detail dan halaman All characters (loading, error, kosong), AnimeDetailSkeleton. Pola aksesibilitas seragam: loading role="status" aria-busy + sr-only "Loading…", error role="alert", kosong tanpa role, Retry memakai Button "Retry".
+  - File diubah: frontend/src/features/profile/{profileErrors.js,useProfile.js,useProfileFavorites.js,useProfileCharacterFavorites.js,useProfileAnimeList.js,ProfileFavorites.jsx,FavoriteCharactersCard.jsx,LastUpdatesCard.jsx,ProfileStatus.jsx}, frontend/src/pages/ProfileAnimeList.jsx, frontend/src/features/anime/{AnimeCharacters.jsx,AllCharactersSection.jsx,AnimeDetailSkeleton.jsx}, frontend/src/components/common/ErrorApiPage.jsx (hanya role="alert"), docs/DESIGN.md
+  - File baru: frontend/src/components/common/StateBlocks.jsx, frontend/src/features/anime/CharactersSkeleton.jsx
+  - File dihapus: tidak ada file. Komponen dihapus: FavoriteError, CharactersSkeleton dan CharactersError (kartu favorit), UpdatesError, ListError, dua CharactersSkeleton lokal di fitur anime, ProfileEditSkeleton (tidak punya pemakai), toProfileError, toFavoritesError (dua), toListError.
+  - Keputusan baru: state level kartu dan daftar memakai StateBlocks; halaman penuh (ProfileError, ErrorApiPage, ProfilePrivatePanel, kosong list publik berbentuk Card) tetap terpisah karena desainnya berbeda. Characters memakai gaya profil (teks muted, Retry primary). Error Characters tetap berupa string dari useAnimeCharacters (hook tidak diubah) dan masuk lewat prop message. Tanpa perubahan backend, API.md, atau library.
+  - Utang: ProfileError (ProfileStatus) belum memakai ErrorState (memakai H1 dan Card). ErrorApiPage masih memakai warna mentah (text-red-600, text-[#666]) dan dipakai Home, jadi dirapikan di D8B. Halaman edit profil memakai ProfileSkeleton, bukan skeleton bentuk formulir. Kondisi kosong list publik masih Card tersendiri. Skeleton Characters berukuran tetap h-20 (tinggi kartu asli bisa lebih besar). PublicListTable dan PublicListCard masih menduplikasi sebagian MyList.
+  - Berikutnya: D8B, D8C, L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3). Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

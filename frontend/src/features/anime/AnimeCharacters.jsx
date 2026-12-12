@@ -1,25 +1,13 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "../../components/common/icons";
-import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
-import Skeleton from "../../components/common/Skeleton";
 import CharacterCard from "./CharacterCard";
 import useAnimeCharacters from "./useAnimeCharacters";
 
-const SKELETON_COUNT = 6;
+import CharactersSkeleton from "./CharactersSkeleton";
+import { EmptyState, ErrorState } from "../../components/common/StateBlocks";
 
-function CharactersSkeleton() {
-  return (
-    <div role="status" aria-busy="true">
-      <span className="sr-only">Loading characters</span>
-      <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-          <Skeleton key={index} className="h-20" />
-        ))}
-      </div>
-    </div>
-  );
-}
+// di dalam komponen:
 
 function AnimeCharacters({ animeId, title }) {
   const { characters, meta, loading, error, retry } =
@@ -28,18 +16,11 @@ function AnimeCharacters({ animeId, title }) {
   let body;
 
   if (loading) {
-    body = <CharactersSkeleton />;
+    body = <CharactersSkeleton count={6} />;
   } else if (error) {
-    body = (
-      <div role="alert" className="space-y-3">
-        <p className="text-sm text-danger">{error}</p>
-        <Button variant="secondary" onClick={retry}>
-          Retry
-        </Button>
-      </div>
-    );
+    body = <ErrorState message={error} onRetry={retry} className="" />;
   } else if (characters.length === 0) {
-    body = <p className="text-sm text-muted">No characters listed yet.</p>;
+    body = <EmptyState message="No characters listed yet." />;
   } else {
     body = (
       <ul className="grid gap-3 sm:grid-cols-2">

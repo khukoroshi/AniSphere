@@ -2,13 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/useAuth";
 import { getProfileFavoriteAnime } from "./profileApi";
-
-function toFavoritesError(error) {
-  return {
-    status: error.response?.status ?? null,
-    message: error.response?.data?.message ?? null,
-  };
-}
+import { toLoadError } from "./profileErrors";
 
 /*
  * Same pattern as useProfile: the result is stored with its request key
@@ -49,7 +43,7 @@ function useProfileFavorites(username, enabled) {
           key: requestKey,
           items: [],
           limit: null,
-          error: toFavoritesError(error),
+          error: toLoadError(error),
         });
       });
 

@@ -3,13 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/useAuth";
 import { getProfileAnimeList } from "./profileApi";
 import { toListItem } from "./publicAnimeAdapter";
-
-function toListError(error) {
-  return {
-    status: error.response?.status ?? null,
-    message: error.response?.data?.message ?? null,
-  };
-}
+import { toLoadError } from "./profileErrors";
 
 // Same pattern as useProfileFavorites (key = attempt:userId:username).
 function useProfileAnimeList(username, enabled, { limit } = {}) {
@@ -50,7 +44,7 @@ function useProfileAnimeList(username, enabled, { limit } = {}) {
           key: requestKey,
           items: [],
           total: 0,
-          error: toListError(error),
+          error: toLoadError(error),
         });
       });
 
