@@ -14,7 +14,7 @@ createRoot(document.getElementById("root")).render(
       <WatchlistProvider>
         <FavoritesProvider>
           <CharacterFavoritesProvider>
-            + <App />+{" "}
+            <App />
           </CharacterFavoritesProvider>
         </FavoritesProvider>
       </WatchlistProvider>

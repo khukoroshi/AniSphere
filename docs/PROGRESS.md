@@ -45,6 +45,7 @@
 - Karakter favorit (F2B): CharacterFavoritesProvider terpisah dari FavoritesProvider (bentuk data dan batas berbeda); state berubah hanya setelah server sukses (tanpa update optimistis); tamu diarahkan ke /login dengan state.from.
 - GET /users/:username/anime: ?limit= (1-50) mengurutkan terakhir diperbarui dulu dan menambah total; tanpa limit perilaku lama (id DESC, tanpa total). Item selalu memuat updatedAt. Baris lama migrasi 001 punya updatedAt sama sampai diubah.
 - Halaman list publik: rute /u/:username/list (read-only, bisa dibuka siapa saja); PublicAnime diadaptasi ke bentuk anim\_\* oleh publicAnimeAdapter agar komponen MyList dipakai ulang; MyList milik pemilik tidak berubah.
+- Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
 
 ## 4. Rencana Berikutnya
 
@@ -92,7 +93,7 @@ Urutan yang tersisa:
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register)..
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register).
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 
 - **2026-12-11** — D6C-2 (frontend: halaman list publik dan tombol "Anime list")
@@ -117,5 +118,5 @@ Urutan yang tersisa:
   - File baru: frontend/src/components/features/auth/{AuthCard.jsx,PasswordInput.jsx,authValidation.js}
   - File dihapus: -
   - Keputusan baru: pesan server (400/409/429) tampil apa adanya di region role="alert"; pesan duplikat register tidak dipetakan ke kolom karena frontend tidak boleh membandingkan teks pesan. Login tidak menambah aturan panjang password (tidak terdokumentasi). Ruang untuk pemisah dan tombol "Continue with Google" disiapkan sebagai anak AuthCard di bawah form, belum dirender. Tanpa perubahan backend, API.md, migrasi, atau library.
-  - Utang: API.md tidak menyebut kode 409 untuk register (duplikat tampil sebagai 400); perlu diluruskan. Aturan regex nama, maks email 100, dan batas 72 password diduplikasi di authValidation.js dan validator server, jaga tetap sama. Halaman auth tidak punya Header/Footer (tanpa MainLayout) dan tidak mengalihkan pengguna yang sudah login. Posisi tombol mata di PasswordInput memakai offset tetap (top-[1.75rem]) yang bergantung tinggi label; tinjau di D8.
+  - Utang: Aturan regex nama, maks email 100, dan batas 72 password diduplikasi di authValidation.js dan validator server, jaga tetap sama. Halaman auth tidak punya Header/Footer (tanpa MainLayout) dan tidak mengalihkan pengguna yang sudah login. Posisi tombol mata di PasswordInput memakai offset tetap (top-[1.75rem]) yang bergantung tinggi label; tinjau di D8.
   - Berikutnya: D8 (poles), L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah). Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
