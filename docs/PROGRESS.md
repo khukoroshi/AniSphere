@@ -2,7 +2,7 @@
 
 > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
 > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-12.
+> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-14.
 
 ## 1. Posisi Saat Ini
 
@@ -53,8 +53,8 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. D8B: Poles: konfirmasi perubahan belum disimpan (modal edit), alert +1 episode, ErrorApiPage (token), FeaturedSlide, aksi hover MyList
-2. D8C: Poles: duplikasi tabel/kartu list publik vs MyList, PasswordInput offset, utang kecil lain
+1. D8B: konfirmasi perubahan belum disimpan (modal edit), alert +1 episode jadi pesan inline, ErrorApiPage (token warna), FeaturedSlide memakai WatchlistProvider, aksi hover MyList di layar sentuh, balon error hati karakter.
+2. D8C: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), aria-pressed FavoriteButton, pratinjau /design diperbarui, duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil, kosong list publik, tinggi skeleton Characters, audit kontras dan fokus.
 3. L3: pesan 500 generik di produksi.
 4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 5. Relations di Detail (tugas kecil, belum dijadwalkan).
