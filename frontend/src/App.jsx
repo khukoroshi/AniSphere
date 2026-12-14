@@ -16,6 +16,8 @@ import Profile from "./pages/Profile";
 import ProfileAnimeList from "./pages/ProfileAnimeList";
 import ProfileEdit from "./pages/ProfileEdit";
 
+import GuestRoute from "./components/common/GuestRoute";
+
 // Dev-only: removed from the production build (import.meta.env.DEV is false there).
 const DesignPreview = import.meta.env.DEV
   ? lazy(() => import("./pages/DesignPreview"))
@@ -33,8 +35,10 @@ function App() {
         <Route path="/u/:username" element={<Profile />} />
         <Route path="/u/:username/list" element={<ProfileAnimeList />} />
 
-        <Route path="/login" element={<LoginForm />} />
-        <Route path="/register" element={<RegisterForm />} />
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<LoginForm />} />
+          <Route path="/register" element={<RegisterForm />} />
+        </Route>
 
         {/* Protected */}
         <Route element={<ProtectedRoute />}>

@@ -12,7 +12,7 @@ const VARIANTS = {
     "border-accent-emphasis bg-accent-emphasis text-on-accent enabled:hover:brightness-110",
   secondary:
     "border-border-strong bg-subtle text-fg enabled:hover:bg-border/40",
-  danger: "border-danger bg-transparent text-danger enabled:hover:bg-danger/10",
+  danger: "border-danger bg-transparent text-danger enabled:hover:bg-danger/5",
   ghost: "border-transparent bg-transparent text-fg enabled:hover:bg-border/40",
 };
 

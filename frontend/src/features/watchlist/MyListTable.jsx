@@ -75,8 +75,8 @@ function Row({ anime, index, onEdit, onStart, startingId }) {
       </td>
 
       <td className="px-3 py-2">
-        <div className="relative w-12 overflow-hidden rounded-md">
-          <Poster src={anime.anim_img_url} className="aspect-2/3 w-12" />
+        <div className="relative w-12 overflow-hidden rounded-md [@media(hover:none)]:w-16">
+          <Poster src={anime.anim_img_url} className="aspect-2/3 w-full" />
 
           {/* Hover/focus actions on top of the poster (white on dark scrim: token exception). */}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:bg-transparent [@media(hover:none)]:opacity-100">
@@ -86,6 +86,7 @@ function Row({ anime, index, onEdit, onStart, startingId }) {
                 loading={startingId === anime.anim_id}
                 disabled={startingId !== null}
                 onClick={() => onStart(anime)}
+                size="poster"
               >
                 <Play size={16} aria-hidden="true" className="fill-current" />
               </IconAction>
@@ -93,6 +94,7 @@ function Row({ anime, index, onEdit, onStart, startingId }) {
             <IconAction
               label={`Edit ${anime.anim_title}`}
               onClick={() => onEdit(anime)}
+              size="poster"
             >
               <Pencil size={16} aria-hidden="true" />
             </IconAction>

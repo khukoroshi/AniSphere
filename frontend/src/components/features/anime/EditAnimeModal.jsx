@@ -222,6 +222,7 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
         <div className="flex shrink-0 items-center gap-1 self-start">
           <FavoriteButton
             externalId={anime.external_id}
+            name={anime.anim_title}
             appearance="icon"
             onImage={hasImage}
           />
@@ -295,7 +296,7 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
           {error && (
             <div
               role="alert"
-              className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+              className="rounded-md border border-danger bg-subtle p-3 text-sm text-danger"
             >
               {error}
             </div>

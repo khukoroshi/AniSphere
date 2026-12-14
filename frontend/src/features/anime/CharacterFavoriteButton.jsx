@@ -56,9 +56,10 @@ function CharacterFavoriteButton({ externalId, name }) {
   const favorite = isFavorite(externalId);
   const busy = isPending(externalId);
   const disabled = busy || listLoading || authLoading;
-  const label = favorite
-    ? `Remove ${name} from favorites`
-    : `Add ${name} to favorites`;
+  const label = `Favorite ${name}`;
+  // const label = favorite
+  //   ? `Remove ${name} from favorites`
+  //   : `Add ${name} to favorites`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

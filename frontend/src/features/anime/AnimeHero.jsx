@@ -153,6 +153,7 @@ function AnimeHero({ anime }) {
             )}
             <FavoriteButton
               key={anime.id}
+              name={title}
               externalId={anime.id}
               appearance="button"
             />

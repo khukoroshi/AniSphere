@@ -9,6 +9,18 @@ import Skeleton from "../components/common/Skeleton";
 import ThemeToggle from "../components/common/ThemeToggle";
 import { Check, Plus, Search } from "../components/common/icons";
 import useTheme from "../hooks/useTheme";
+// imports baru
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PosterRowSkeleton,
+} from "../components/common/StateBlocks";
+import AuthCard from "../components/features/auth/AuthCard";
+import PasswordInput from "../components/features/auth/PasswordInput";
+
+const noop = () => {};
 
 const SURFACES = [
   { name: "canvas", cls: "bg-canvas" },
@@ -58,7 +70,7 @@ function Showcase() {
           {SURFACES.map(({ name, cls }) => (
             <div key={name} className="min-w-0">
               <div className={`h-10 rounded-md border border-border ${cls}`} />
-              <p className="mt-1 break-words text-xs text-muted">{name}</p>
+              <p className="mt-1 wrap-break-words text-xs text-muted">{name}</p>
             </div>
           ))}
         </div>
@@ -104,6 +116,60 @@ function Showcase() {
             defaultValue="Tidak bisa diubah"
           />
         </div>
+      </Section>
+
+      <Section title="Password (tombol mata)">
+        <div className="grid gap-3">
+          <PasswordInput
+            label="Password"
+            hint="8-72 characters, letters and numbers."
+          />
+          <PasswordInput
+            label="Password dengan error"
+            defaultValue="abc"
+            hint="8-72 characters, letters and numbers."
+            error="Password must be at least 8 characters"
+          />
+        </div>
+      </Section>
+
+      <Section title="State bersama">
+        <div className="space-y-4">
+          <LoadingState label="Loading…">
+            <ul>
+              <PosterRowSkeleton lines={["h-4 w-4/5", "h-3 w-1/2"]} />
+            </ul>
+          </LoadingState>
+          <EmptyState
+            message="No favorite anime yet."
+            actionTo="/"
+            actionLabel="Browse anime"
+          />
+          <ErrorState
+            error={{
+              status: 429,
+              message: "Too many requests. Try again in 30 seconds.",
+            }}
+            onRetry={noop}
+          />
+          <ErrorState error={{ status: 403 }} />
+          <ErrorState variant="card" error={{ status: null }} onRetry={noop} />
+        </div>
+      </Section>
+
+      <Section title="AuthCard">
+        <AuthCard
+          fullScreen={false}
+          title="Log in"
+          description="Welcome back to AniSphere."
+          footer="Don't have an account? Create account"
+        >
+          <div className="space-y-4">
+            <Input label="Email" type="email" />
+            <PasswordInput label="Password" />
+            <Button className="w-full">Log in</Button>
+          </div>
+        </AuthCard>
       </Section>
 
       <Section title="Badge">
@@ -167,10 +233,11 @@ function Showcase() {
 export default function DesignPreview() {
   const { mode, resolvedTheme } = useTheme();
   const [modalOpen, setModalOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <div data-theme={resolvedTheme} className="min-h-screen bg-canvas text-fg">
-      <div className="mx-auto max-w-screen-xl space-y-8 px-4 py-6">
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold">Pratinjau desain (dev)</h1>
@@ -182,9 +249,24 @@ export default function DesignPreview() {
         </header>
 
         <Section title="Modal">
-          <Button variant="secondary" onClick={() => setModalOpen(true)}>
-            Buka modal
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setModalOpen(true)}>
+              Buka modal
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+              Buka dialog konfirmasi
+            </Button>
+          </div>
+          <ConfirmDialog
+            open={confirmOpen}
+            title="Discard changes?"
+            message="Your changes to this entry have not been saved."
+            confirmLabel="Discard changes"
+            cancelLabel="Keep editing"
+            danger
+            onConfirm={() => setConfirmOpen(false)}
+            onCancel={() => setConfirmOpen(false)}
+          />
           <Modal
             open={modalOpen}
             onClose={() => setModalOpen(false)}

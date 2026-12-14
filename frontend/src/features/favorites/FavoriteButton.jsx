@@ -18,6 +18,7 @@ const MESSAGE_MS = 6000;
  */
 function FavoriteButton({
   externalId,
+  name = "",
   appearance = "button",
   onImage = false,
   className = "",
@@ -45,7 +46,8 @@ function FavoriteButton({
   const favorite = isFavorite(externalId);
   const busy = isPending(externalId);
   const disabled = busy || listLoading || authLoading;
-  const label = favorite ? "Remove from favorites" : "Add to favorites";
+  // Fixed name + aria-pressed: the pressed state says on/off.
+  const label = name ? `Favorite ${name}` : "Favorite";
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

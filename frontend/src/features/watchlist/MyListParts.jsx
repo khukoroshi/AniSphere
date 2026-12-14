@@ -44,7 +44,11 @@ export function Progress({ current, total }) {
   );
 }
 
-const ICON_SIZES = { sm: "size-8", lg: "size-11" };
+const ICON_SIZES = {
+  sm: "size-8",
+  lg: "size-11",
+  poster: "size-8 [@media(hover:none)]:size-11",
+};
 
 // Round icon button for use on top of a poster (white on dark scrim).
 export function IconAction({
