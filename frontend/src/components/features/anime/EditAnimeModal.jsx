@@ -233,6 +233,7 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
               form={formId}
               loading={saving}
               disabled={removing}
+              className={hasImage ? "focus-ring-on-image" : undefined}
             >
               {saving ? "Saving..." : "Save"}
             </Button>
@@ -243,10 +244,10 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
             aria-label="Close"
             onClick={close}
             className={cx(
-              "inline-flex size-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent lg:size-8",
+              "inline-flex size-11 items-center justify-center rounded-md lg:size-8",
               hasImage
-                ? "text-white hover:bg-white/15"
-                : "text-muted hover:bg-border/40 hover:text-fg",
+                ? "text-white hover:bg-white/15 focus-ring-on-image"
+                : "text-muted hover:bg-border/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-accent",
             )}
           >
             <X size={18} aria-hidden="true" />

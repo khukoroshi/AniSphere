@@ -7,7 +7,10 @@ function NotFound() {
 
       <p className="mt-2 text-muted">Page not found</p>
 
-      <Link to="/" className="mt-4 text-blue-600 hover:underline">
+      <Link
+        to="/"
+        className="mt-4 inline-flex min-h-11 items-center text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
         Back to Home
       </Link>
     </div>

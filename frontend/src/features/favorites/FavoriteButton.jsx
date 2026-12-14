@@ -144,14 +144,14 @@ function FavoriteButton({
           disabled={disabled}
           onClick={handleClick}
           className={cx(
-            "inline-flex size-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 lg:size-8",
+            "inline-flex size-11 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-60 lg:size-8",
             onImage
               ? cx(
-                  "hover:bg-white/15",
+                  "focus-ring-on-image hover:bg-white/15",
                   favorite ? "text-white" : "text-white/70 hover:text-white",
                 )
               : cx(
-                  "hover:bg-border/40",
+                  "focus-visible:outline-2 focus-visible:outline-accent hover:bg-border/40",
                   favorite ? "text-danger" : "text-muted hover:text-fg",
                 ),
           )}

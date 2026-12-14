@@ -205,7 +205,7 @@ function AccountMenu({ username, onLogout }) {
                 close(true);
                 onLogout();
               }}
-              className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm text-danger hover:bg-danger/10 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent lg:min-h-9"
+              className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm text-danger hover:bg-danger/5 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent lg:min-h-9"
             >
               <LogOut size={16} aria-hidden="true" />
               Log out

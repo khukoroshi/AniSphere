@@ -152,6 +152,16 @@ body {
   --color-profile-on-accent: var(--profile-on-accent);
 }
 
+/* Focus ring for controls on photos: dark inner + white outer ring.
+   One of the two is always >= 3:1 on any photo (exception to tokens). */
+@utility focus-ring-on-image {
+  &:focus-visible {
+    outline: 2px solid #fff !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.85);
+  }
+}
+
 /* Drawer animation (skipped when the user prefers reduced motion). */
 @keyframes drawer-in {
   from {

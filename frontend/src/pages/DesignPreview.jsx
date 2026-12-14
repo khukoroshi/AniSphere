@@ -19,6 +19,10 @@ import {
 } from "../components/common/StateBlocks";
 import AuthCard from "../components/features/auth/AuthCard";
 import PasswordInput from "../components/features/auth/PasswordInput";
+import Select from "../components/common/Select";
+import EditAnimeModal from "../components/features/anime/EditAnimeModal";
+import FavoriteButton from "../features/favorites/FavoriteButton";
+import PreviewProviders from "./DesignPreviewFakes";
 
 const noop = () => {};
 
@@ -52,6 +56,65 @@ const SAMPLE_AVATAR =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#8250df"/><circle cx="4" cy="4" r="2" fill="#fff"/></svg>',
   );
+
+const FAIL_MODES = [
+  { value: "none", label: "Berhasil" },
+  { value: "409", label: "Gagal 409 (daftar penuh)" },
+  { value: "429", label: "Gagal 429 (terlalu banyak)" },
+  { value: "network", label: "Gagal jaringan" },
+];
+
+function posterUri(from, to) {
+  return (
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="2" height="3" fill="url(#g)"/></svg>`,
+    )
+  );
+}
+
+const BASE_ANIME = {
+  anim_id: 1,
+  external_id: 1,
+  anim_title: "Sousou no Frieren",
+  anim_current_episode: 12,
+  anim_total_episode: 28,
+  anim_status: "watching",
+  anim_tier: "A",
+  anim_score: 8.5,
+  anim_personal_notes: "Sample note.",
+  anim_rewatches: 0,
+};
+
+const SAMPLE_ANIMES = [
+  {
+    label: "Modal edit (poster terang)",
+    anime: { ...BASE_ANIME, anim_img_url: posterUri("#ffffff", "#f1f5f9") },
+  },
+  {
+    label: "Modal edit (poster gelap)",
+    anime: { ...BASE_ANIME, anim_img_url: posterUri("#1e293b", "#020617") },
+  },
+  {
+    label: "Modal edit (tanpa poster)",
+    anime: { ...BASE_ANIME, anim_img_url: null },
+  },
+];
+
+// Simulates a control on a photo: photo + the same 65% scrim as the edit modal header.
+function PhotoBox({ light, children }) {
+  return (
+    <div
+      className={`relative flex h-16 items-center justify-center rounded-md ${light ? "bg-white" : "bg-slate-900"}`}
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 rounded-md bg-black/65"
+      />
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
 
 function Section({ title, children }) {
   return (
@@ -172,6 +235,55 @@ function Showcase() {
         </AuthCard>
       </Section>
 
+      <Section title="FavoriteButton (konteks palsu)">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <p className="text-xs text-muted">button, bukan favorit</p>
+            <div className="flex w-28">
+              <FavoriteButton externalId={1} name="Frieren" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted">button, favorit</p>
+            <div className="flex w-28">
+              <FavoriteButton externalId={3} name="Gintama" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted">button, pending (id 99)</p>
+            <div className="flex w-28">
+              <FavoriteButton externalId={99} name="Pending" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted">icon, tanpa foto</p>
+            <FavoriteButton externalId={2} name="Icon" appearance="icon" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted">icon di foto terang</p>
+            <PhotoBox light>
+              <FavoriteButton
+                externalId={4}
+                name="Light"
+                appearance="icon"
+                onImage
+              />
+            </PhotoBox>
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted">icon di foto gelap</p>
+            <PhotoBox>
+              <FavoriteButton
+                externalId={5}
+                name="Dark"
+                appearance="icon"
+                onImage
+              />
+            </PhotoBox>
+          </div>
+        </div>
+      </Section>
+
       <Section title="Badge">
         <div className="flex flex-wrap gap-2">
           <Badge>Neutral</Badge>
@@ -234,77 +346,124 @@ export default function DesignPreview() {
   const { mode, resolvedTheme } = useTheme();
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [failMode, setFailMode] = useState("none");
+  const [editAnime, setEditAnime] = useState(null);
+
+  const fakeRequest = () => new Promise((resolve) => setTimeout(resolve, 600));
 
   return (
-    <div data-theme={resolvedTheme} className="min-h-screen bg-canvas text-fg">
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold">Pratinjau desain (dev)</h1>
-            <p className="text-sm text-muted">
-              Mode: {mode}, tema aktif: {resolvedTheme}
-            </p>
-          </div>
-          <ThemeToggle />
-        </header>
+    <PreviewProviders failMode={failMode}>
+      <div
+        data-theme={resolvedTheme}
+        className="min-h-screen bg-canvas text-fg"
+      >
+        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold">Pratinjau desain (dev)</h1>
+              <p className="text-sm text-muted">
+                Mode: {mode}, tema aktif: {resolvedTheme}
+              </p>
+            </div>
+            <ThemeToggle />
+          </header>
 
-        <Section title="Modal">
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(true)}>
-              Buka modal
-            </Button>
-            <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
-              Buka dialog konfirmasi
-            </Button>
-          </div>
-          <ConfirmDialog
-            open={confirmOpen}
-            title="Discard changes?"
-            message="Your changes to this entry have not been saved."
-            confirmLabel="Discard changes"
-            cancelLabel="Keep editing"
-            danger
-            onConfirm={() => setConfirmOpen(false)}
-            onCancel={() => setConfirmOpen(false)}
-          />
-          <Modal
-            open={modalOpen}
-            onClose={() => setModalOpen(false)}
-            title="Contoh modal"
-            footer={
-              <>
-                <Button variant="ghost" onClick={() => setModalOpen(false)}>
-                  Batal
+          <Section title="Modal">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setModalOpen(true)}>
+                Buka modal
+              </Button>
+              <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+                Buka dialog konfirmasi
+              </Button>
+            </div>
+            <ConfirmDialog
+              open={confirmOpen}
+              title="Discard changes?"
+              message="Your changes to this entry have not been saved."
+              confirmLabel="Discard changes"
+              cancelLabel="Keep editing"
+              danger
+              onConfirm={() => setConfirmOpen(false)}
+              onCancel={() => setConfirmOpen(false)}
+            />
+            <Modal
+              open={modalOpen}
+              onClose={() => setModalOpen(false)}
+              title="Contoh modal"
+              footer={
+                <>
+                  <Button variant="ghost" onClick={() => setModalOpen(false)}>
+                    Batal
+                  </Button>
+                  <Button onClick={() => setModalOpen(false)}>Simpan</Button>
+                </>
+              }
+            >
+              <p className="mb-3 text-muted">
+                Fokus terkunci di dalam modal. Tekan Esc atau klik latar untuk
+                menutup.
+              </p>
+              <Input label="Judul" placeholder="Ketik sesuatu" />
+            </Modal>
+          </Section>
+          <Section title="Favorit dan modal edit (konteks palsu)">
+            <div className="flex flex-wrap items-end gap-3">
+              <Select
+                label="Panggilan favorit berikutnya"
+                value={failMode}
+                onChange={(event) => setFailMode(event.target.value)}
+              >
+                {FAIL_MODES.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              {SAMPLE_ANIMES.map(({ label, anime }) => (
+                <Button
+                  key={label}
+                  variant="secondary"
+                  onClick={() => setEditAnime(anime)}
+                >
+                  {label}
                 </Button>
-                <Button onClick={() => setModalOpen(false)}>Simpan</Button>
-              </>
-            }
-          >
-            <p className="mb-3 text-muted">
-              Fokus terkunci di dalam modal. Tekan Esc atau klik latar untuk
-              menutup.
-            </p>
-            <Input label="Judul" placeholder="Ketik sesuatu" />
-          </Modal>
-        </Section>
+              ))}
+            </div>
+          </Section>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div
-            data-theme="light"
-            className="min-w-0 rounded-md border border-border bg-canvas p-4 text-fg"
-          >
-            <h2 className="mb-4 text-base font-semibold">Terang</h2>
-            <Showcase />
-          </div>
-          <div
-            data-theme="dark"
-            className="min-w-0 rounded-md border border-border bg-canvas p-4 text-fg"
-          >
-            <h2 className="mb-4 text-base font-semibold">Gelap</h2>
-            <Showcase />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div
+              data-theme="light"
+              className="min-w-0 rounded-md border border-border bg-canvas p-4 text-fg"
+            >
+              <h2 className="mb-4 text-base font-semibold">Terang</h2>
+              <Showcase />
+            </div>
+            <div
+              data-theme="dark"
+              className="min-w-0 rounded-md border border-border bg-canvas p-4 text-fg"
+            >
+              <h2 className="mb-4 text-base font-semibold">Gelap</h2>
+              <Showcase />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      {editAnime && (
+        <EditAnimeModal
+          anime={editAnime}
+          onClose={() => setEditAnime(null)}
+          onSave={async () => {
+            await fakeRequest();
+            setEditAnime(null);
+          }}
+          onDelete={async () => {
+            await fakeRequest();
+            setEditAnime(null);
+          }}
+        />
+      )}
+    </PreviewProviders>
   );
 }

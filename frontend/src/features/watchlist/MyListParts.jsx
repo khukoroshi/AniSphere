@@ -69,7 +69,7 @@ export function IconAction({
       onClick={onClick}
       className={cx(
         "inline-flex items-center justify-center rounded-full bg-black/75 text-white transition-colors motion-reduce:transition-none",
-        "enabled:hover:bg-accent-emphasis focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        "enabled:hover:bg-accent-emphasis focus-ring-on-image",
         "disabled:cursor-not-allowed disabled:opacity-60",
         ICON_SIZES[size],
       )}

@@ -156,7 +156,7 @@ export default function NavDrawer({
               <button
                 type="button"
                 onClick={onLogout}
-                className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-danger hover:bg-danger/10 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-danger hover:bg-danger/5 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <LogOut size={18} aria-hidden="true" />
                 Log out

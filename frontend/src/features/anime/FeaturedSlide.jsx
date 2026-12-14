@@ -54,7 +54,7 @@ function FeaturedSlide({ item, index, total, active }) {
   const renderAddButton = (status, label) => (
     <Button
       variant="secondary"
-      className="px-3"
+      className="px-3 focus-ring-on-image"
       loading={pendingStatus === status}
       disabled={listLoading || pendingStatus !== null}
       onClick={() => handleAdd(status)}
@@ -85,7 +85,7 @@ function FeaturedSlide({ item, index, total, active }) {
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10"
+        className="absolute inset-0 bg-linear-to-t from-black/90 via-black/60 to-black/10"
       />
 
       <div className="absolute left-4 top-4 flex flex-wrap gap-2 sm:left-6 sm:top-6">
@@ -106,7 +106,7 @@ function FeaturedSlide({ item, index, total, active }) {
           {title}
         </h3>
 
-        {meta && <p className="text-sm text-white/85">{meta}</p>}
+        {meta && <p className="text-sm text-white">{meta}</p>}
 
         {item.genres?.length > 0 && (
           <ul className="flex flex-wrap gap-2 max-sm:hidden">
@@ -119,7 +119,7 @@ function FeaturedSlide({ item, index, total, active }) {
         )}
 
         {item.description && (
-          <p className="line-clamp-2 max-w-2xl text-sm leading-6 text-white/85 max-sm:hidden">
+          <p className="line-clamp-2 max-w-2xl text-sm leading-6 text-white max-sm:hidden">
             {item.description}
           </p>
         )}
@@ -127,7 +127,7 @@ function FeaturedSlide({ item, index, total, active }) {
         <div className="flex flex-wrap gap-2 pt-1">
           <Link
             to={`/anime/${item.id}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-accent-emphasis bg-accent-emphasis px-3 text-sm font-medium text-on-accent transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-accent-emphasis bg-accent-emphasis px-3 text-sm font-medium text-on-accent transition-colors hover:brightness-110 focus-ring-on-image motion-reduce:transition-none"
           >
             Details
           </Link>
