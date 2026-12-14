@@ -5,7 +5,7 @@ import { formatIsoDate } from "../../../utils/formatDate";
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-function AnimeCard({ anime, onIncrement, onEdit }) {
+function AnimeCard({ anime, onIncrement, onEdit, actionError = null }) {
   const total = anime.anim_total_episode;
   const current = anime.anim_current_episode;
   const hasTotal = total > 0;
@@ -164,6 +164,11 @@ function AnimeCard({ anime, onIncrement, onEdit }) {
             Edit
           </button>
         </div>
+        {actionError && (
+          <p role="alert" className="mt-2 text-sm font-medium text-danger">
+            {actionError}
+          </p>
+        )}
       </div>
     </div>
   );

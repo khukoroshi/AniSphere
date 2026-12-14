@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useWatchlist } from "../../../features/watchlist/useWatchlist";
@@ -32,6 +32,14 @@ function AnimeList() {
   const [startingId, setStartingId] = useState(null);
   const [startError, setStartError] = useState("");
 
+  const [incrementError, setIncrementError] = useState(null); // { animId, message }
+
+  // The message disappears after about 6 seconds.
+  useEffect(() => {
+    if (!incrementError) return undefined;
+    const timer = setTimeout(() => setIncrementError(null), 6000);
+    return () => clearTimeout(timer);
+  }, [incrementError]);
   // =========================
   // START WATCHING (plan to watch -> watching)
   // =========================
@@ -59,11 +67,12 @@ function AnimeList() {
   };
 
   const handleIncrement = async (animId) => {
+    setIncrementError(null);
     try {
       await increment(animId);
     } catch (err) {
       console.error("Failed to increment episode:", err);
-      alert(err.message);
+      setIncrementError({ animId, message: err.message });
     }
   };
 
@@ -161,6 +170,11 @@ function AnimeList() {
               anime={anime}
               onIncrement={handleIncrement}
               onEdit={() => setEditingAnime(anime)}
+              actionError={
+                incrementError?.animId === anime.anim_id
+                  ? incrementError.message
+                  : null
+              }
             />
           ))}
         </div>

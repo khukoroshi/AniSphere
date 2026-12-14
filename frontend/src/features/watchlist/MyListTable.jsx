@@ -76,10 +76,10 @@ function Row({ anime, index, onEdit, onStart, startingId }) {
 
       <td className="px-3 py-2">
         <div className="relative w-12 overflow-hidden rounded-md">
-          <Poster src={anime.anim_img_url} className="aspect-[2/3] w-12" />
+          <Poster src={anime.anim_img_url} className="aspect-2/3 w-12" />
 
           {/* Hover/focus actions on top of the poster (white on dark scrim: token exception). */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:bg-transparent [@media(hover:none)]:opacity-100">
             {isPlan && (
               <IconAction
                 label={`Start watching ${anime.anim_title}`}

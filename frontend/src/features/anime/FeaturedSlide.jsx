@@ -4,20 +4,28 @@ import { Link } from "react-router-dom";
 import Button from "../../components/common/Button";
 import { Check, Star } from "../../components/common/icons";
 import useAddToList from "../watchlist/useAddToList";
+import { useWatchlist } from "../watchlist/useWatchlist";
 import {
   formatLabel,
   getAnimeTitle,
   statusLabel,
+  watchStatus,
 } from "../../utils/animeLabels";
 
 // White-on-dark chips: intentional exception to tokens (text sits on an image).
 const CHIP =
   "inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white";
 
+const IN_LIST =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md bg-black/60 px-3 text-sm font-medium text-white";
+
 function FeaturedSlide({ item, index, total, active }) {
   const { addToList, pendingStatus } = useAddToList();
-  const [added, setAdded] = useState(null); // status that was added
+  const { findByExternalId, loading: listLoading } = useWatchlist();
   const [message, setMessage] = useState("");
+
+  const entry = findByExternalId(item.id);
+  const listStatus = entry ? watchStatus(entry.anim_status) : null;
 
   const title = getAnimeTitle(item.title);
   const image =
@@ -36,8 +44,11 @@ function FeaturedSlide({ item, index, total, active }) {
     setMessage("");
     const result = await addToList(item.id, status, title);
     if (!result) return;
-    setMessage(result.message);
-    if (result.ok) setAdded(status);
+    setMessage(
+      result.alreadyInList
+        ? `${title} is already in your list.`
+        : result.message,
+    );
   };
 
   const renderAddButton = (status, label) => (
@@ -45,17 +56,10 @@ function FeaturedSlide({ item, index, total, active }) {
       variant="secondary"
       className="px-3"
       loading={pendingStatus === status}
-      disabled={pendingStatus !== null || added === status}
+      disabled={listLoading || pendingStatus !== null}
       onClick={() => handleAdd(status)}
     >
-      {added === status ? (
-        <>
-          <Check size={16} aria-hidden="true" />
-          In your list
-        </>
-      ) : (
-        label
-      )}
+      {label}
     </Button>
   );
 
@@ -127,8 +131,17 @@ function FeaturedSlide({ item, index, total, active }) {
           >
             Details
           </Link>
-          {renderAddButton("watching", "+ Watchlist")}
-          {renderAddButton("plan to watch", "+ Plan to Watch")}
+          {entry ? (
+            <span className={IN_LIST}>
+              <Check size={16} aria-hidden="true" />
+              In your list: {listStatus.label}
+            </span>
+          ) : (
+            <>
+              {renderAddButton("watching", "+ Watchlist")}
+              {renderAddButton("plan to watch", "+ Plan to Watch")}
+            </>
+          )}
         </div>
 
         <p aria-live="polite" className="min-h-5 text-sm">

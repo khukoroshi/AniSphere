@@ -8,6 +8,7 @@ import NumberStepper from "../../common/NumberStepper";
 import { X } from "../../common/icons";
 import cx from "../../../utils/cx";
 import FavoriteButton from "../../../features/favorites/FavoriteButton";
+import ConfirmDialog from "../../common/ConfirmDialog";
 
 const WHOLE = /^\d+$/;
 
@@ -39,20 +40,48 @@ function validate(form, total) {
   return errors;
 }
 
-function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
-  const uid = useId();
-  const formId = `${uid}-form`;
-  const total = Number(anime.anim_total_episode) || 0;
-  const hasImage = Boolean(anime.anim_img_url);
-
-  const [form, setForm] = useState({
+function buildForm(anime) {
+  return {
     status: anime.anim_status ?? "watching",
     score: anime.anim_score == null ? "" : String(Number(anime.anim_score)),
     eps: String(anime.anim_current_episode ?? 0),
     tier: anime.anim_tier ?? "",
     rewatches: String(anime.anim_rewatches ?? 0),
     notes: anime.anim_personal_notes ?? "",
-  });
+  };
+}
+
+// "8", "8.0" and "8,0" are the same value; "" is null; other text stays text.
+function toComparableNumber(value) {
+  const text = String(value ?? "")
+    .trim()
+    .replace(",", ".");
+  if (text === "") return null;
+  const n = Number(text);
+  return Number.isNaN(n) ? text : n;
+}
+
+// Same rules as the payload sent on Save (blank notes = no notes).
+function toComparable(form) {
+  return {
+    status: form.status,
+    score: toComparableNumber(form.score),
+    eps: toComparableNumber(form.eps),
+    tier: form.tier || "",
+    rewatches: toComparableNumber(form.rewatches),
+    notes: form.notes.trim() ? form.notes : "",
+  };
+}
+
+function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
+  const uid = useId();
+  const formId = `${uid}-form`;
+  const total = Number(anime.anim_total_episode) || 0;
+  const hasImage = Boolean(anime.anim_img_url);
+  const [form, setForm] = useState(() => buildForm(anime));
+  // Snapshot taken once when the modal opens; "dirty" compares against it.
+  const [initial] = useState(() => toComparable(buildForm(anime)));
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -72,6 +101,21 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
 
   const setField = (name, value) =>
     setForm((prev) => ({ ...prev, [name]: value }));
+
+  const current = toComparable(form);
+  const dirty = Object.keys(initial).some(
+    (key) => initial[key] !== current[key],
+  );
+
+  // X, Escape, backdrop and Cancel all end up here (Modal calls onClose).
+  const requestClose = () => {
+    if (saving || removing) return;
+    if (dirty) {
+      setConfirmingDiscard(true);
+      return;
+    }
+    onClose();
+  };
 
   const handleStatusChange = (event) => {
     const status = event.target.value;
@@ -212,183 +256,195 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
   );
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={anime.anim_title}
-      size="xl"
-      sheetOnMobile
-      header={renderHeader}
-      footerClassName="lg:hidden"
-      footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={saving || removing}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form={formId}
-            className="flex-1"
-            loading={saving}
-            disabled={removing}
-          >
-            {saving ? "Saving..." : "Save"}
-          </Button>
-        </>
-      }
-    >
-      <form
-        id={formId}
-        onSubmit={handleSubmit}
-        noValidate
-        className="space-y-4 pt-4"
+    <>
+      <Modal
+        open
+        onClose={requestClose}
+        title={anime.anim_title}
+        size="xl"
+        sheetOnMobile
+        header={renderHeader}
+        footerClassName="lg:hidden"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={requestClose}
+              disabled={saving || removing}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              className="flex-1"
+              loading={saving}
+              disabled={removing}
+            >
+              {saving ? "Saving..." : "Save"}
+            </Button>
+          </>
+        }
       >
-        {error && (
-          <div
-            role="alert"
-            className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
-          >
-            {error}
-          </div>
-        )}
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Select
-            id={`${uid}-status`}
-            label="Status"
-            name="status"
-            value={form.status}
-            onChange={handleStatusChange}
-            data-autofocus
-          >
-            <option value="watching">Watching</option>
-            <option value="completed">Completed</option>
-            <option value="plan to watch">Plan to Watch</option>
-            <option value="dropped">Dropped</option>
-          </Select>
-
-          <NumberStepper
-            id={`${uid}-score`}
-            label="Score"
-            value={form.score}
-            onChange={(v) => setField("score", v)}
-            min={1}
-            max={10}
-            step={0.5}
-            allowEmpty
-            placeholder="Not rated"
-            decreaseLabel="Decrease score"
-            increaseLabel="Increase score"
-            error={errors.score}
-          />
-
-          <NumberStepper
-            id={`${uid}-eps`}
-            label="Episode progress"
-            value={form.eps}
-            onChange={(v) => setField("eps", v)}
-            min={0}
-            max={total > 0 ? total : undefined}
-            step={1}
-            suffix={total > 0 ? `/ ${total}` : undefined}
-            hint={total > 0 ? undefined : "Total unknown"}
-            decreaseLabel="Decrease episode"
-            increaseLabel="Increase episode"
-            error={errors.eps}
-          />
-
-          <Select
-            id={`${uid}-tier`}
-            label="Tier"
-            name="tier"
-            value={form.tier}
-            onChange={(e) => setField("tier", e.target.value)}
-          >
-            <option value="">None</option>
-            {["S", "A", "B", "C", "D"].map((tier) => (
-              <option key={tier} value={tier}>
-                {tier}
-              </option>
-            ))}
-          </Select>
-
-          <NumberStepper
-            id={`${uid}-rewatches`}
-            label="Total rewatches"
-            value={form.rewatches}
-            onChange={(v) => setField("rewatches", v)}
-            min={0}
-            max={999}
-            step={1}
-            decreaseLabel="Decrease rewatches"
-            increaseLabel="Increase rewatches"
-            error={errors.rewatches}
-          />
-
-          <Textarea
-            id={`${uid}-notes`}
-            label="Notes"
-            className="lg:col-span-3"
-            rows={4}
-            maxLength={2000}
-            showCount
-            value={form.notes}
-            onChange={(e) => setField("notes", e.target.value)}
-            placeholder="Write a note about this anime..."
-          />
-        </div>
-      </form>
-
-      {/* DELETE (inline confirmation, no stacked modal) */}
-      <div className="mt-6 flex justify-end border-t border-border pt-4">
-        {confirmingDelete ? (
-          <div
-            role="group"
-            aria-labelledby={`${uid}-remove-q`}
-            className="flex w-full flex-col gap-3 rounded-md border border-danger/40 p-3 sm:w-auto"
-          >
-            <p id={`${uid}-remove-q`} className="font-medium text-fg">
-              Remove this anime from your list?
-            </p>
-            {removeError && (
-              <p role="alert" className="text-xs font-medium text-danger">
-                {removeError}
-              </p>
-            )}
-            <div className="flex justify-end gap-2">
-              <Button
-                ref={cancelRemoveRef}
-                variant="secondary"
-                onClick={cancelRemove}
-                disabled={removing}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="danger"
-                onClick={handleRemove}
-                loading={removing}
-              >
-                {removing ? "Removing..." : "Remove"}
-              </Button>
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4 pt-4"
+        >
+          {error && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+            >
+              {error}
             </div>
+          )}
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Select
+              id={`${uid}-status`}
+              label="Status"
+              name="status"
+              value={form.status}
+              onChange={handleStatusChange}
+              data-autofocus
+            >
+              <option value="watching">Watching</option>
+              <option value="completed">Completed</option>
+              <option value="plan to watch">Plan to Watch</option>
+              <option value="dropped">Dropped</option>
+            </Select>
+
+            <NumberStepper
+              id={`${uid}-score`}
+              label="Score"
+              value={form.score}
+              onChange={(v) => setField("score", v)}
+              min={1}
+              max={10}
+              step={0.5}
+              allowEmpty
+              placeholder="Not rated"
+              decreaseLabel="Decrease score"
+              increaseLabel="Increase score"
+              error={errors.score}
+            />
+
+            <NumberStepper
+              id={`${uid}-eps`}
+              label="Episode progress"
+              value={form.eps}
+              onChange={(v) => setField("eps", v)}
+              min={0}
+              max={total > 0 ? total : undefined}
+              step={1}
+              suffix={total > 0 ? `/ ${total}` : undefined}
+              hint={total > 0 ? undefined : "Total unknown"}
+              decreaseLabel="Decrease episode"
+              increaseLabel="Increase episode"
+              error={errors.eps}
+            />
+
+            <Select
+              id={`${uid}-tier`}
+              label="Tier"
+              name="tier"
+              value={form.tier}
+              onChange={(e) => setField("tier", e.target.value)}
+            >
+              <option value="">None</option>
+              {["S", "A", "B", "C", "D"].map((tier) => (
+                <option key={tier} value={tier}>
+                  {tier}
+                </option>
+              ))}
+            </Select>
+
+            <NumberStepper
+              id={`${uid}-rewatches`}
+              label="Total rewatches"
+              value={form.rewatches}
+              onChange={(v) => setField("rewatches", v)}
+              min={0}
+              max={999}
+              step={1}
+              decreaseLabel="Decrease rewatches"
+              increaseLabel="Increase rewatches"
+              error={errors.rewatches}
+            />
+
+            <Textarea
+              id={`${uid}-notes`}
+              label="Notes"
+              className="lg:col-span-3"
+              rows={4}
+              maxLength={2000}
+              showCount
+              value={form.notes}
+              onChange={(e) => setField("notes", e.target.value)}
+              placeholder="Write a note about this anime..."
+            />
           </div>
-        ) : (
-          <Button
-            ref={deleteRef}
-            variant="danger"
-            onClick={() => setConfirmingDelete(true)}
-            disabled={saving}
-          >
-            Delete
-          </Button>
-        )}
-      </div>
-    </Modal>
+        </form>
+
+        {/* DELETE (inline confirmation, no stacked modal) */}
+        <div className="mt-6 flex justify-end border-t border-border pt-4">
+          {confirmingDelete ? (
+            <div
+              role="group"
+              aria-labelledby={`${uid}-remove-q`}
+              className="flex w-full flex-col gap-3 rounded-md border border-danger/40 p-3 sm:w-auto"
+            >
+              <p id={`${uid}-remove-q`} className="font-medium text-fg">
+                Remove this anime from your list?
+              </p>
+              {removeError && (
+                <p role="alert" className="text-xs font-medium text-danger">
+                  {removeError}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <Button
+                  ref={cancelRemoveRef}
+                  variant="secondary"
+                  onClick={cancelRemove}
+                  disabled={removing}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={handleRemove}
+                  loading={removing}
+                >
+                  {removing ? "Removing..." : "Remove"}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              ref={deleteRef}
+              variant="danger"
+              onClick={() => setConfirmingDelete(true)}
+              disabled={saving}
+            >
+              Delete
+            </Button>
+          )}
+        </div>
+      </Modal>
+      <ConfirmDialog
+        open={confirmingDiscard}
+        title="Discard changes?"
+        message="Your changes to this entry have not been saved."
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        danger
+        onConfirm={() => onClose()}
+        onCancel={() => setConfirmingDiscard(false)}
+      />
+    </>
   );
 }
 

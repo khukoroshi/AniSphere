@@ -12,6 +12,11 @@ const SIZES = {
   xl: "max-w-4xl",
 };
 
+// Open modals, bottom to top. Only the top one reacts to the keyboard, and
+// the page scroll lock is released only when the last one closes.
+const openModals = [];
+let bodyOverflowBeforeLock = "";
+
 export default function Modal({
   open,
   onClose,
@@ -36,9 +41,13 @@ export default function Modal({
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
 
+    const entry = {};
     const previouslyFocused = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (openModals.length === 0) {
+      bodyOverflowBeforeLock = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    openModals.push(entry);
 
     const getFocusable = () =>
       Array.from(dialog.querySelectorAll(FOCUSABLE)).filter(
@@ -53,6 +62,7 @@ export default function Modal({
     ).focus();
 
     function handleKeyDown(event) {
+      if (openModals[openModals.length - 1] !== entry) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         onCloseRef.current?.();
@@ -85,7 +95,10 @@ export default function Modal({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      openModals.splice(openModals.indexOf(entry), 1);
+      if (openModals.length === 0) {
+        document.body.style.overflow = bodyOverflowBeforeLock;
+      }
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
     };
   }, [open]);

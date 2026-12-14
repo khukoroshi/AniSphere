@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D8B, D8C, L3, Phase 3
+- **Berikutnya:** D8C, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -49,18 +49,17 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B.
 
 Urutan yang tersisa:
 
-1. D8B: konfirmasi perubahan belum disimpan (modal edit), alert +1 episode jadi pesan inline, ErrorApiPage (token warna), FeaturedSlide memakai WatchlistProvider, aksi hover MyList di layar sentuh, balon error hati karakter.
-2. D8C: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), aria-pressed FavoriteButton, pratinjau /design diperbarui, duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil, kosong list publik, tinggi skeleton Characters, audit kontras dan fokus.
-3. L3: pesan 500 generik di produksi.
-4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-5. Relations di Detail (tugas kecil, belum dijadwalkan).
-6. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. D8C: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), aria-pressed FavoriteButton, pratinjau /design diperbarui, duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil, kosong list publik, tinggi skeleton Characters, audit kontras dan fokus.
+2. L3: pesan 500 generik di produksi.
+3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+4. Relations di Detail (tugas kecil, belum dijadwalkan).
+5. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -69,11 +68,8 @@ Urutan yang tersisa:
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik); bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com).
 - Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
-- Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
+- Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton.
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
-- MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
-- FeaturedSlide (Home) masih memakai state "In your list" lokal, belum memakai WatchlistProvider; rapikan di D8 atau tugas kecil.
-- Alert +1 episode di MyList masih memakai window alert; ganti di D8. Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
@@ -97,14 +93,6 @@ Urutan yang tersisa:
 - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register).
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 
-- **2026-12-11** — D6C-3 (frontend: kartu "Last anime updates")
-  - Selesai: kartu "Last anime updates" di profil memakai data nyata: GET /users/:username/anime?limit=5 lewat useProfileAnimeList(username, canShowFavorites, { limit: 5 }), dipanggil sekali di Profile.jsx. Item: seluruh baris tautan ke /anime/<externalId>, poster 48x72 (alt kosong, lazy, fallback "No image"), judul, label status berwarna (watchStatus), "n/total eps" ("?" bila total 0), "Score: x" bila ada, "Updated <tanggal>" (formatIsoDate). "View all" ke /u/:username/list hanya bila total > 5. State: skeleton, kosong (pemilik: pesan + "Browse anime"; pengunjung: "No anime updates yet."), error umum, 429 (pesan server), 403 tanpa Retry, 404 sebagai error umum. Profil privat milik orang lain: kartu tidak dirender dan tanpa request. ComingSoonListCard.jsx terhapus (git grep tidak menemukan pemakai lain).
-  - File diubah: frontend/src/pages/Profile.jsx, frontend/src/features/profile/ProfileStats.jsx, docs/DESIGN.md
-  - File baru: frontend/src/features/profile/{LastUpdatesCard.jsx,LastUpdateItem.jsx}
-  - File dihapus: frontend/src/features/profile/ComingSoonListCard.jsx
-  - Keputusan baru: tidak ada perubahan hook, profileApi, backend, API.md, atau library. Kartu memakai bentuk anim\_\* dari publicAnimeAdapter. Tanggal lewat formatIsoDate karena updatedAt berupa string ISO. xl:items-start dihapus dari grid statistik supaya kedua kartu sama tinggi di xl (kartu Anime stats mendapat ruang kosong di bawah).
-  - Utang: Konstanta LIMIT = 5 ada di LastUpdatesCard dan Profile.jsx, jaga tetap sama. Data lama migrasi 001 punya updatedAt sama, jadi urutannya jatuh ke id sampai diubah pengguna (bukan bug). Profil memuat daftar ini hanya saat dibuka (tidak ikut berubah bila MyList diubah di tab lain).
-  - Berikutnya: D7 (Login dan Register), D8 (poles), L3 (pesan 500 generik), Relations di Detail. Sidebar laci ?limit=3 tetap tugas FE terpisah. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-11** — D7 (frontend: tampilan Login dan Register)
   - Selesai: halaman /login dan /register memakai AuthCard (Card, token warna, max-w-sm, ponsel dulu), H1 "Log in" / "Create account", tautan silang. Form noValidate dengan validasi klien sesuai API.md (nama: regex dan 3-50; email: format, maks 100; password baru: 8-72, huruf dan angka; login: email valid dan password terisi). Kolom "Confirm password" hanya di klien (tidak dikirim). Tombol lihat/sembunyikan password di semua kolom password (aria-label, aria-pressed). Teks bantu aturan nama dan password terhubung lewat aria-describedby. Error per kolom (aria-invalid), fokus ke kolom pertama yang salah, error server di region role="alert", tombol "Logging in..." / "Creating account...", atribut autocomplete (email, new-password, current-password; username). Perilaku lama dipertahankan: login ke state.from (path internal) atau "/", register ke /login tanpa auto-login, pengguna yang sudah login tidak dialihkan.
   - File diubah: frontend/src/components/features/auth/{LoginForm,RegisterForm}.jsx, frontend/src/components/common/icons.jsx (Eye, EyeOff), docs/DESIGN.md
@@ -121,3 +109,11 @@ Urutan yang tersisa:
   - Keputusan baru: state level kartu dan daftar memakai StateBlocks; halaman penuh (ProfileError, ErrorApiPage, ProfilePrivatePanel, kosong list publik berbentuk Card) tetap terpisah karena desainnya berbeda. Characters memakai gaya profil (teks muted, Retry primary). Error Characters tetap berupa string dari useAnimeCharacters (hook tidak diubah) dan masuk lewat prop message. Tanpa perubahan backend, API.md, atau library.
   - Utang: ProfileError (ProfileStatus) belum memakai ErrorState (memakai H1 dan Card). ErrorApiPage masih memakai warna mentah (text-red-600, text-[#666]) dan dipakai Home, jadi dirapikan di D8B. Halaman edit profil memakai ProfileSkeleton, bukan skeleton bentuk formulir. Kondisi kosong list publik masih Card tersendiri. Skeleton Characters berukuran tetap h-20 (tinggi kartu asli bisa lebih besar). PublicListTable dan PublicListCard masih menduplikasi sebagian MyList.
   - Berikutnya: D8B, D8C, L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3). Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-14** — D8B (poles interaksi)
+  - Selesai: butir 1 sampai 6 selesai penuh, tidak ada yang ditunda. (1) Modal edit menghitung dirty secara numerik terhadap snapshot awal (episode, skor, status, tier, rewatches, catatan) dan membuka ConfirmDialog "Discard changes?" saat ditutup lewat X, Escape, klik latar, atau Cancel; dialog tidak muncul setelah Save, Delete, atau perubahan hati favorit. (2) window.alert pada +1 episode diganti pesan inline role="alert" di AnimeCard (hilang setelah sekitar 6 detik atau pada aksi berikutnya); git grep tidak menemukan alert, confirm, atau prompt lain. (3) ErrorApiPage memakai token text-danger dan text-muted. (4) FeaturedSlide memakai WatchlistProvider (findByExternalId) dan menampilkan "In your list: <status>" sebagai ganti dua tombol tambah. (5) Aksi poster tabel MyList selalu terlihat di perangkat tanpa hover (scrim dihilangkan); mouse tetap hover atau fokus. (6) Balon error hati karakter ditutup saat scroll dan resize; aria-live tidak berubah.
+  - File diubah: frontend/src/components/common/Modal.jsx, frontend/src/components/common/ErrorApiPage.jsx, frontend/src/components/features/anime/{EditAnimeModal,AnimeList,AnimeCard}.jsx, frontend/src/features/anime/{FeaturedSlide,CharacterFavoriteButton}.jsx, frontend/src/features/watchlist/MyListTable.jsx, docs/DESIGN.md
+  - File baru: -
+  - File dihapus: -
+  - Keputusan baru: Modal memakai tumpukan modal tingkat modul (openModals); hanya modal teratas yang menangani Escape dan Tab, dan kunci gulir body dilepas saat modal terakhir tertutup. Tidak ada prop baru di Modal atau ConfirmDialog. Menutup modal edit saat Save atau Delete berjalan diabaikan. Pesan +1 episode memakai <p role="alert" text-danger> seperti startError, bukan ErrorState (teks ErrorState berwarna muted). Pengganti alert tanpa toast global. Slide carousel menampilkan penanda status saja, tanpa tombol edit. Tanpa perubahan backend, API.md, atau library.
+  - Utang: Tombol aksi poster di tabel MyList berukuran 32px (size sm) di layar sentuh lebar 1024px ke atas; kartu di bawah lg sudah 44px. Kegagalan +1 episode hanya tampil di kartu Currently Watching. Balon hati karakter ditutup oleh scroll apa pun, termasuk scroll yang tidak terkait. Frontend belum punya test runner (semua diuji manual).
+  - Berikutnya: D8C, L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3. DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi.

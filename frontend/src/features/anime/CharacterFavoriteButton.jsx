@@ -62,6 +62,25 @@ function CharacterFavoriteButton({ externalId, name }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // The bubble is position: fixed, so it would float away from its heart.
+  // Close it on scroll (any scroll container) and on resize.
+  const bubbleOpen = bubble !== null;
+  useEffect(() => {
+    if (!bubbleOpen) return undefined;
+
+    const hide = () => {
+      clearTimeout(timer.current);
+      setBubble(null);
+    };
+
+    window.addEventListener("scroll", hide, { capture: true, passive: true });
+    window.addEventListener("resize", hide);
+    return () => {
+      window.removeEventListener("scroll", hide, { capture: true });
+      window.removeEventListener("resize", hide);
+    };
+  }, [bubbleOpen]);
+
   // A disabled button loses keyboard focus: give it back when the request ends.
   useEffect(() => {
     if (!busy && restoreFocus.current) {
