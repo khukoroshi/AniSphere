@@ -26,7 +26,7 @@ export default function Input({
           {label}
         </label>
       )}
-      <div>
+      <div className="relative">
         <input
           ref={ref}
           id={inputId}

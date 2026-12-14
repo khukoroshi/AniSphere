@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D8C, L3, Phase 3
+- **Berikutnya:** D8C-1b, D8C-2, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -49,11 +49,11 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1.
 
 Urutan yang tersisa:
 
-1. D8C-1: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), pola aria tombol toggle (label tetap + aria-pressed: FavoriteButton, CharacterFavoriteButton, tombol mata, dll.), target sentuh 44px untuk aksi poster tabel MyList, pratinjau /design diperbarui, audit kontras dan fokus.
+1. D8C-1b: pratinjau /design memuat FavoriteButton dan EditAnimeModal (konteks palsu), audit kontras yang tertunda (FeaturedSlide, Select, Textarea, Badge, Header, NavDrawer, NotFound), cincin fokus di atas foto.
 2. D8C-2: duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil berbentuk form, kosong list publik ke EmptyState, tinggi skeleton Characters.
 3. L3: pesan 500 generik di produksi.
 4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
