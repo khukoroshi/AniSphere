@@ -53,13 +53,14 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. D8C: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), aria-pressed FavoriteButton, pratinjau /design diperbarui, duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil, kosong list publik, tinggi skeleton Characters, audit kontras dan fokus.
-2. L3: pesan 500 generik di produksi.
-3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-4. Relations di Detail (tugas kecil, belum dijadwalkan).
-5. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. D8C-1: halaman auth (tautan ke Home, alihkan pengguna yang sudah login, offset tombol mata), pola aria tombol toggle (label tetap + aria-pressed: FavoriteButton, CharacterFavoriteButton, tombol mata, dll.), target sentuh 44px untuk aksi poster tabel MyList, pratinjau /design diperbarui, audit kontras dan fokus.
+2. D8C-2: duplikasi tabel/kartu list publik vs MyList, ProfileError ke ErrorState, skeleton halaman edit profil berbentuk form, kosong list publik ke EmptyState, tinggi skeleton Characters.
+3. L3: pesan 500 generik di produksi.
+4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+5. Relations di Detail (tugas kecil, belum dijadwalkan).
+6. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -70,6 +71,7 @@ Urutan yang tersisa:
 - Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton.
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
+- Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
