@@ -23,7 +23,6 @@ const procedureExists = async (name) => {
 };
 
 const expectRetiredState = async () => {
-  expect(await tableExists("animes_legacy")).toBe(true);
   expect(await tableExists("animes")).toBe(false);
   expect(await procedureExists("sp_insert_anime")).toBe(false);
   expect(await procedureExists("sp_update_anime")).toBe(false);
@@ -68,14 +67,14 @@ const expectAccentColumn = async () => {
   expect(String(rows[0].columnDefault)).toBe("default");
 };
 
-describe("migration 004 (retire legacy animes)", () => {
+describe("migrations 001, 002, 004 (no legacy animes table)", () => {
   let connection;
 
   afterAll(async () => {
     if (connection) await connection.end();
   });
 
-  it("leaves animes_legacy, no animes, and only sp_insert_user", async () => {
+  it("leaves no animes table and only sp_insert_user", async () => {
     await expectRetiredState();
   });
 
@@ -90,13 +89,14 @@ describe("migration 004 (retire legacy animes)", () => {
     await expectRetiredState();
   });
 
-  it("file 004 itself is idempotent when forced to run again", async () => {
+  it("files 001, 002, and 004 are idempotent when forced to run again", async () => {
     connection ??= await createConnectionFromEnv();
     const [[{ name }]] = await connection.query("SELECT DATABASE() AS name");
     assertSafeDatabaseName(name);
 
     await connection.query(
-      "DELETE FROM schema_migrations WHERE filename LIKE '004_%'",
+      `DELETE FROM schema_migrations
+       WHERE filename LIKE '001_%' OR filename LIKE '002_%' OR filename LIKE '004_%'`,
     );
     await expect(
       runMigrations(connection, { log: () => {} }),

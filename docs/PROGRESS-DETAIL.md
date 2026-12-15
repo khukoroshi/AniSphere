@@ -14,7 +14,7 @@
 - Fitur yang ada: `auth`, `watchlist` (modul di modules/watchlist), `anime` (katalog, sudah modul di modules/anime), users (modul di modules/users: controller, service, model, routes, validator; profil dan follow).
 - `backend/public/` berisi frontend statis lama (HTML/JS/CSS), kemungkinan sudah tidak dipakai.
 - `backend/api_test/` berisi koleksi uji endpoint (format YAML).
-- Tes backend: `backend/vitest.config.mjs`, `backend/tests/` (base-schema.sql, base-legacy-animes.sql, global-setup.mjs, setup.mjs, support/, {auth,auth-cookie,watchlist,catalog,catalog-featured,rateLimit,db,architecture,users,follow}.test.mjs).
+- Tes backend: `backend/vitest.config.mjs`, `backend/tests/` (base-schema.sql, global-setup.mjs, setup.mjs, support/, {auth,auth-cookie,watchlist,catalog,catalog-featured,rateLimit,db,architecture,users,follow}.test.mjs).
 - Folder yang diizinkan di src/: config, db, integrations, middlewares, modules, utils, plus app.mjs (dijaga tests/architecture.test.mjs).
 - Katalog (T1): modules/anime/{catalog.service.mjs (toCatalogRow, aturan judul romaji), catalog.refresh.service.mjs (refreshCatalog)}; integrations/anilist menambah getAnimeBatches (id_in per 50, jeda, retry 429); CLI db/refresh-catalog.mjs (pnpm catalog:refresh [--dry-run]). Tes: tests/catalog-refresh.test.mjs.
 
@@ -59,10 +59,9 @@
 
 ## 3. Database Saat Ini
 
-- Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B), `user_favorite_anime` (migrasi 007; FK ke users dan anime_catalog, ON DELETE CASCADE).
+- Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B), `user_favorite_anime` (migrasi 007; FK ke users dan anime_catalog, ON DELETE CASCADE).
 - Stored procedure: hanya `sp_insert_user` (dipakai auth).
 - Migrasi: 001 sampai 008. Berikutnya 009.
-- DROP MANUAL animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi, lalu catat di sini.
 
 ## 4. Status Checklist Phase 0 (selesai)
 
@@ -84,7 +83,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - `frontend/package.json` bernama `react-starter-kit`, ganti jadi `anisphere-frontend`.
 - Nama file dan komentar campur Indonesia dan Inggris (`aunt`). Rapikan saat refactor modul.
 - Daftar filter katalog ada di dua tempat (validator backend dan frontend/src/utils/catalogFilters.js). Jaga tetap sama.
-- tests/base-schema.sql dan tests/base-legacy-animes.sql menyalin skema users dan animes. Hapus base-legacy-animes.sql saat animes_legacy di-drop; rapikan project_akhir_blk.sql dan migrasi 001/002 jika sudah tidak dibutuhkan.
+- tests/base-schema.sql menyalin skema users dan sp_insert_user dari project_akhir_blk.sql; jaga tetap sama.
 - Perilaku belum tercatat di API.md: isi data pada respons DELETE; hasil PATCH saat episode sudah sama dengan total.
 - Batas minimal JWT_SECRET (16) ada di dua tempat (env.mjs dan tests/support/env.mjs), jaga tetap sama.
 - Katalog hanya disegarkan saat ada yang menambahkan anime itu (tidak ada penyegaran terjadwal, MyList tidak memicu penyegaran).
@@ -276,3 +275,11 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - Keputusan baru: Modal memakai tumpukan modal tingkat modul (openModals); hanya modal teratas yang menangani Escape dan Tab, dan kunci gulir body dilepas saat modal terakhir tertutup. Tidak ada prop baru di Modal atau ConfirmDialog. Menutup modal edit saat Save atau Delete berjalan diabaikan. Pesan +1 episode memakai <p role="alert" text-danger> seperti startError, bukan ErrorState (teks ErrorState berwarna muted). Pengganti alert tanpa toast global. Slide carousel menampilkan penanda status saja, tanpa tombol edit. Tanpa perubahan backend, API.md, atau library.
   - Utang: Kegagalan +1 episode hanya tampil di kartu Currently Watching. Balon hati karakter ditutup oleh scroll apa pun, termasuk scroll yang tidak terkait. Frontend belum punya test runner (semua diuji manual).
   - Berikutnya: D8C, L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3. DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi.
+- **2026-12-14** — D8C-1 (auth, aria toggle, target sentuh, pratinjau, audit)
+  - Selesai: butir 1, 2, 3, 4, 5, 7, 8 selesai penuh. (1) GuestRoute mengalihkan pengguna yang sudah login dari /login dan /register ke "/" (replace); keputusan diambil sekali saat status auth selesai dimuat, jadi login di halaman itu tetap ke state.from. (2) AuthCard punya tautan "Back to home". (3) Tombol mata diposisikan di pembungkus relative yang hanya membungkus input (Input menerima endAdornment). (4) Aturan toggle: nama tetap + aria-pressed, atau nama berganti tanpa aria-pressed. FavoriteButton, CharacterFavoriteButton, dan tombol mata memakai nama tetap; FollowButton tanpa aria-pressed. (5) Aksi poster tabel MyList 44x44 di perangkat tanpa hover. (7) Keempat outline-none punya pengganti fokus atau bukan kontrol interaktif; dua pelanggaran kontras kecil diperbaiki. (8) DESIGN.md diperbarui. Butir 6 sebagian: StateBlocks, ConfirmDialog, AuthCard, dan PasswordInput masuk pratinjau /design; FavoriteButton dan modal edit ditunda ke D8C-1b.
+  - File diubah: frontend/src/App.jsx, frontend/src/components/common/{Input,Button}.jsx, frontend/src/components/features/auth/{AuthCard,PasswordInput}.jsx, frontend/src/components/features/anime/EditAnimeModal.jsx, frontend/src/features/favorites/FavoriteButton.jsx, frontend/src/features/anime/{AnimeHero,CharacterFavoriteButton}.jsx, frontend/src/features/profile/FollowButton.jsx, frontend/src/features/watchlist/{MyListParts,MyListTable}.jsx, frontend/src/pages/{DesignPreview,NotFound}.jsx, docs/DESIGN.md
+  - File baru: frontend/src/components/common/GuestRoute.jsx
+  - File dihapus: -
+  - Keputusan baru: GuestRoute memutuskan sekali (state wasAuthenticated) dan tidak bereaksi pada perubahan auth berikutnya, karena login() dan navigate(from) berjalan bersamaan dan urutan render tidak dijamin. Pengunjung dengan cookie csrf sisa melihat layar kosong singkat sampai cek sesi selesai. FavoriteButton menerima prop name. Input menerima endAdornment. AuthCard menerima fullScreen (false hanya di /design). IconAction punya ukuran "poster" (32px, 44px di perangkat tanpa hover). Poster tabel MyList melebar ke 64px di perangkat tanpa hover. NotFound memakai text-muted; kotak error modal edit memakai bg-subtle; hover tombol danger memakai bg-danger/5. Tanpa perubahan backend, API.md, atau library.
+  - Utang: Pratinjau /design belum memuat FavoriteButton dan EditAnimeModal (butuh konteks palsu: FavoritesContext.js dan useFavorites.js belum diperiksa). Cincin fokus accent pada kontrol di header modal edit berlatar foto dapat di bawah 3:1 pada poster terang. IconAction memakai outline putih; pada perangkat sentuh tanpa scrim kontrasnya bergantung pada poster. FeaturedSlide (text-white/85 di atas scrim), Select, Textarea, Badge, Header, dan NavDrawer belum diaudit kontrasnya karena berkasnya belum diperiksa. Baris tabel MyList di perangkat sentuh lebar 1024px ke atas lebih tinggi (poster 96px). Halaman NotFound belum diaudit selain baris 8.
+  - Berikutnya: D8C-1b (pratinjau FavoriteButton dan EditAnimeModal), D8C-2, L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3. DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi.

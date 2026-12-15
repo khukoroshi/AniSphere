@@ -5,81 +5,21 @@ pnpm test && pnpm test
 pnpm catalog:refresh --dry-run  
 pnpm catalog:refresh            
 
+Database (pada atau setelah 2026-12-16, di KEDUA perangkat, satu per satu):
 
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  tests/watchlist.test.mjs > field lama ditolak (C3) > 400: POST dengan field lama 'title'
-AssertionError: expected 'Field \'title\' is not recognized. Th…' to contain 'Katalog diisi server dari AniList'
-
-Expected: "Katalog diisi server dari AniList"
-Received: "Field 'title' is not recognized. The catalog is filled by the server from AniList"
-
- ❯ tests/watchlist.test.mjs:858:32
-    856|       expectError(res, 400);
-    857|       expect(res.body.message).toContain(`'${field}'`);
-    858|       expect(res.body.message).toContain("Katalog diisi server dari AniList");
-       |                                ^
-    859|       expect(await countWatchlist()).toBe(0);
-    860|       expect(anilist.calls).toEqual([]); // rejected before AniList is called
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
-
- FAIL  tests/watchlist.test.mjs > field lama ditolak (C3) > 400: POST dengan field lama 'imgUrl'
-AssertionError: expected 'Field \'imgUrl\' is not recognized. T…' to contain 'Katalog diisi server dari AniList'
-
-Expected: "Katalog diisi server dari AniList"
-Received: "Field 'imgUrl' is not recognized. The catalog is filled by the server from AniList"
-
- ❯ tests/watchlist.test.mjs:858:32
-    856|       expectError(res, 400);
-    857|       expect(res.body.message).toContain(`'${field}'`);
-    858|       expect(res.body.message).toContain("Katalog diisi server dari AniList");
-       |                                ^
-    859|       expect(await countWatchlist()).toBe(0);
-    860|       expect(anilist.calls).toEqual([]); // rejected before AniList is called
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
-
- FAIL  tests/watchlist.test.mjs > field lama ditolak (C3) > 400: POST dengan field lama 'totalEps'
-AssertionError: expected 'Field \'totalEps\' is not recognized.…' to contain 'Katalog diisi server dari AniList'
-
-Expected: "Katalog diisi server dari AniList"
-Received: "Field 'totalEps' is not recognized. The catalog is filled by the server from AniList"
-
- ❯ tests/watchlist.test.mjs:858:32
-    856|       expectError(res, 400);
-    857|       expect(res.body.message).toContain(`'${field}'`);
-    858|       expect(res.body.message).toContain("Katalog diisi server dari AniList");
-       |                                ^
-    859|       expect(await countWatchlist()).toBe(0);
-    860|       expect(anilist.calls).toEqual([]); // rejected before AniList is called
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
-
- FAIL  tests/watchlist.test.mjs > field lama ditolak (C3) > 400: POST dengan field lama 'type'
-AssertionError: expected 'Field \'type\' is not recognized. The…' to contain 'Katalog diisi server dari AniList'
-
-Expected: "Katalog diisi server dari AniList"
-Received: "Field 'type' is not recognized. The catalog is filled by the server from AniList"
-
- ❯ tests/watchlist.test.mjs:858:32
-    856|       expectError(res, 400);
-    857|       expect(res.body.message).toContain(`'${field}'`);
-    858|       expect(res.body.message).toContain("Katalog diisi server dari AniList");
-       |                                ^
-    859|       expect(await countWatchlist()).toBe(0);
-    860|       expect(anilist.calls).toEqual([]); // rejected before AniList is called
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
-
-
- Test Files  1 failed | 10 passed (11)
-      Tests  4 failed | 363 passed (367)
-   Start at  01:39:42
-   Duration  198.66s (tests 78%, import 16%, setup 5%, transform 1%)
-
-    Isolate  11 workers spawned · ~1.21s startup each (spawn + environment, per file)
-             at least ~12.09s faster with isolate: false — reuses workers across files instead of one per file
-
-[ELIFECYCLE] Test failed. See above for more details.
+Cek nama database di .env backend (DB_NAME atau sejenisnya).
+Backup dulu. Di Windows, jalankan dari terminal Laragon atau beri path penuh mysqldump:
+mysqldump -u root -p NAMA_DB > backup-sebelum-drop-animes-legacy.sql
+Masuk ke MySQL dan pakai database itu:
+mysql -u root -p NAMA_DB
+Periksa tidak ada tabel lain yang bergantung padanya (hasilnya harus kosong):
+sql
+SELECT TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME = 'animes_legacy';
+Bandingkan jumlah baris sebagai pemeriksaan kewajaran (angkanya tidak harus sama, karena sejak migrasi kamu menambah dan menghapus data):
+sql
+SELECT (SELECT COUNT(*) FROM animes_legacy) AS legacy_rows, (SELECT COUNT(*) FROM user_anime) AS user_anime_rows, (SELECT COUNT(*) FROM anime_catalog) AS catalog_rows;
+Hapus:
+sql
+DROP TABLE IF EXISTS animes_legacy;
+Keluar (exit), jalankan aplikasi, lalu uji cepat: login, MyList, Home, Detail anime.
+Ulangi langkah 1 sampai 7 di perangkat satunya. Database test (*_test) tidak perlu diapa-apakan, karena itu dibangun ulang oleh tes.
