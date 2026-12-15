@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-11.
+> Terakhir diperbarui: 2026-12-16.
 
 ## 1. Konvensi Umum
 
@@ -31,6 +31,8 @@ Endpoint daftar menambah `"results": <jumlah>`.
 ```
 
 Saat `NODE_ENV=development`, response error juga memuat `stack`.
+
+Saat `NODE_ENV=production`, error tak terduga (status 500) selalu memakai `message` "Internal server error", tanpa `stack` atau detail lain; detailnya hanya ada di log server. Pesan 4xx, 502, dan 504 tidak berubah. Frontend tidak boleh bergantung pada teks pesan 500.
 
 **Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 429, 500, 502, 504.
 
@@ -396,3 +398,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-08: Katalog (D4B-1): `GET /catalog/anime/:id` kini mengirim juga `season`, `seasonYear`, `source`, `popularity`, `favourites`, `studios`, `externalLinks`, `trailer`, dan `coverImage.color` (sebelumnya tidak diminta ke AniList, sehingga sidebar Detail tampil "-"). Endpoint baru `GET /catalog/anime/:id/characters` (publik, `page`, `perPage` 1-25, pengisi suara Jepang, cache 5 menit, memakai pembatas katalog). Perbaikan dokumen: baris Error `GET /catalog/anime` dan `/featured`, titik ganda di Catatan. Kontrak lain tidak berubah.
 - 2026-12-09: Favorit karakter (F2A): GET /favorites/characters, POST /favorites/characters (body `{ externalId }`), DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20 favorit per user, 409 bila penuh, katalog karakter diisi server dari AniList hanya saat belum ada, pembatas laju 60/15 menit per user bersama untuk POST dan DELETE). Endpoint baru GET /users/:username/favorites/characters (auth opsional, privasi sama dengan favorit anime); pembatas laju `userLists` kini dibagi tiga endpoint. Kontrak lain tidak berubah.
 - 2026-12-10: Profil (D6C-1): `GET /users/:username/anime` menerima `limit` opsional (1-50, 400 bila tidak valid); dengan `limit`, urutan = terakhir diperbarui dulu dan respons menambah `total`. Semua item menambah `updatedAt` (ISO 8601). Respons tanpa `limit` tidak berubah selain field `updatedAt`.
+- 2026-12-16: L3: di production, error tak terduga (500) mengembalikan message "Internal server error" tanpa stack; pesan 4xx, 502, dan 504 tidak berubah. Di luar production perilaku tidak berubah. Struktur respons dan kode status tidak berubah.
