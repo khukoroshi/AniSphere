@@ -1,33 +1,23 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import Badge from "../../components/common/Badge";
 import Card from "../../components/common/Card";
-import {
-  Pencil,
-  Play,
-  Repeat,
-  Star,
-  StickyNote,
-} from "../../components/common/icons";
-import { watchStatus } from "../../utils/animeLabels";
+import { Pencil, Play, StickyNote } from "../../components/common/icons";
 import cx from "../../utils/cx";
 import { IconAction } from "./MyListParts";
+import { CardBadges, CardFooter } from "./ListShared";
 
 export default function MyListCardRow({ anime, onEdit, onStart, startingId }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const notesId = useId();
 
-  const status = watchStatus(anime.anim_status);
   const isPlan = anime.anim_status === "plan to watch";
   const notes = anime.anim_personal_notes?.trim() || "";
-  const hasRewatches = anime.anim_rewatches > 0;
-  const total = anime.anim_total_episode > 0 ? anime.anim_total_episode : "?";
   const detailPath = `/anime/${anime.external_id}`;
 
   return (
     <Card as="li" className="flex flex-col overflow-hidden">
       {/* POSTER */}
-      <div className="relative aspect-[2/3] overflow-hidden border-b border-border bg-subtle">
+      <div className="relative aspect-2/3 overflow-hidden border-b border-border bg-subtle">
         {/* The title link below is the accessible one, so this link is skipped. */}
         <Link
           to={detailPath}
@@ -46,42 +36,7 @@ export default function MyListCardRow({ anime, onEdit, onStart, startingId }) {
         </Link>
 
         {/* Top row: score | tier + rewatches | type */}
-        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1">
-          <Badge className="shrink-0">
-            {anime.anim_score != null ? (
-              <>
-                <Star
-                  className="size-3 fill-current text-attention"
-                  aria-hidden="true"
-                />
-                <span className="sr-only">Score </span>
-                {Number(anime.anim_score).toFixed(1)}
-              </>
-            ) : (
-              "N/A"
-            )}
-          </Badge>
-
-          <div className="flex min-w-0 flex-1 justify-center gap-1 overflow-hidden">
-            {anime.anim_tier && (
-              <Badge>
-                <span className="sr-only">Tier </span>
-                {anime.anim_tier}
-              </Badge>
-            )}
-            {hasRewatches && (
-              <Badge>
-                <Repeat className="size-3" aria-hidden="true" />
-                <span className="sr-only">Rewatches </span>
-                {anime.anim_rewatches}
-              </Badge>
-            )}
-          </div>
-
-          {anime.anim_type && (
-            <Badge className="shrink-0">{anime.anim_type}</Badge>
-          )}
-        </div>
+        <CardBadges anime={anime} />
 
         {/* Actions, bottom right (always visible: touch screens have no hover) */}
         <div className="absolute bottom-2 right-2 flex gap-1.5">
@@ -142,20 +97,13 @@ export default function MyListCardRow({ anime, onEdit, onStart, startingId }) {
           <p
             id={notesId}
             hidden={!notesOpen}
-            className="mt-2 whitespace-pre-wrap break-words rounded-md border border-border bg-canvas p-2 text-xs text-muted"
+            className="mt-2 whitespace-pre-wrap wrap-break-words rounded-md border border-border bg-canvas p-2 text-xs text-muted"
           >
             {notes}
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted">
-          <span className="shrink-0 tabular-nums">
-            {anime.anim_current_episode}/{total} eps
-          </span>
-          <span className={cx("truncate font-medium", status.text)}>
-            {status.label}
-          </span>
-        </div>
+        <CardFooter anime={anime} />
       </div>
     </Card>
   );

@@ -11,7 +11,7 @@ function ProfileStats({ stats, isSelf, username, lastUpdates }) {
         </h2>
 
         {/* No items-start: both cards stretch to the same height at xl. */}
-        <div className="mt-3 grid gap-4 xl:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 xl:grid-cols-2">
           <AnimeStatsCard stats={stats} isSelf={isSelf} />
           <LastUpdatesCard
             updates={lastUpdates}

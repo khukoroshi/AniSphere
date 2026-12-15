@@ -1,6 +1,10 @@
 import { useEffect, useId } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ErrorState, LoadingState } from "../components/common/StateBlocks";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "../components/common/StateBlocks";
 
 import MainLayout from "../layouts/MainLayout";
 import Button from "../components/common/Button";
@@ -94,7 +98,7 @@ function ProfileAnimeList() {
     } else if (list.items.length === 0) {
       body = (
         <Card className="p-10 text-center">
-          <p className="text-muted">No anime in this list yet.</p>
+          <EmptyState message="No anime in this list yet." />
         </Card>
       );
     } else {

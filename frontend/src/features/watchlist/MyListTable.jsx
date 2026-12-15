@@ -1,78 +1,14 @@
-import { Link } from "react-router-dom";
-import Badge from "../../components/common/Badge";
-import Card from "../../components/common/Card";
-import {
-  ArrowDown,
-  ArrowUp,
-  Pencil,
-  Play,
-} from "../../components/common/icons";
-import { watchStatus } from "../../utils/animeLabels";
-import cx from "../../utils/cx";
-import { formatIsoDate } from "../../utils/formatDate";
-import { IconAction, Poster, Progress } from "./MyListParts";
-import { SORT_OPTIONS } from "./sortAnime";
-
-export function SortHeader({
-  label,
-  column,
-  sort,
-  dir,
-  onSort,
-  ariaLabel,
-  center = false,
-}) {
-  const active = sort === column;
-  const ariaSort = active
-    ? dir === "asc"
-      ? "ascending"
-      : "descending"
-    : "none";
-  const Icon = dir === "asc" ? ArrowUp : ArrowDown;
-
-  return (
-    <th
-      scope="col"
-      aria-sort={ariaSort}
-      className={cx(
-        "px-3 py-1 font-semibold",
-        center ? "w-16 text-center" : "text-left",
-      )}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(column)}
-        aria-label={ariaLabel}
-        title={ariaLabel}
-        className={cx(
-          "inline-flex min-h-11 items-center gap-1 rounded-md px-1 hover:text-accent",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          active ? "text-fg" : "text-muted",
-        )}
-      >
-        {label}
-        {active && <Icon size={14} aria-hidden="true" />}
-      </button>
-    </th>
-  );
-}
+import { Pencil, Play } from "../../components/common/icons";
+import { IconAction, Poster } from "./MyListParts";
+import { ListTable, StatCells, StatusIndexCell, TitleCell } from "./ListShared";
 
 function Row({ anime, index, onEdit, onStart, startingId }) {
-  const status = watchStatus(anime.anim_status);
   const isPlan = anime.anim_status === "plan to watch";
   const notes = anime.anim_personal_notes?.trim() || "";
 
   return (
     <tr className="group border-b border-border last:border-b-0 hover:bg-border/30">
-      {/* The left bar shows the status colour; the text is in the title cell for screen readers. */}
-      <td
-        className={cx(
-          "w-16 border-l-4 px-3 py-2 text-center tabular-nums text-muted",
-          status.bar,
-        )}
-      >
-        {index + 1}
-      </td>
+      <StatusIndexCell anime={anime} index={index} />
 
       <td className="px-3 py-2">
         <div className="relative w-12 overflow-hidden rounded-md [@media(hover:none)]:w-16">
@@ -102,48 +38,16 @@ function Row({ anime, index, onEdit, onStart, startingId }) {
         </div>
       </td>
 
-      <td className="min-w-56 max-w-sm px-3 py-2">
-        <Link
-          to={`/anime/${anime.external_id}`}
-          className="rounded-sm font-semibold text-fg hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {anime.anim_title}
-        </Link>
-        <span className="sr-only"> Status: {status.label}.</span>
+      <TitleCell anime={anime}>
         {notes && (
           <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-muted">
             <span className="sr-only">Notes: </span>
             {notes}
           </p>
         )}
-      </td>
+      </TitleCell>
 
-      <td className="px-3 py-2 text-fg">
-        {anime.anim_score != null ? (
-          <>
-            <span aria-hidden="true">★ </span>
-            {anime.anim_score}
-          </>
-        ) : (
-          "-"
-        )}
-      </td>
-      <td className="px-3 py-2 text-fg">{anime.anim_type || "-"}</td>
-      <td className="w-32 px-3 py-2">
-        <Progress
-          current={anime.anim_current_episode}
-          total={anime.anim_total_episode}
-        />
-      </td>
-      <td className="px-3 py-2">
-        {anime.anim_tier ? <Badge>{anime.anim_tier}</Badge> : "-"}
-      </td>
-      <td className="px-3 py-2 tabular-nums text-fg">
-        {anime.anim_rewatches > 0 ? anime.anim_rewatches : "-"}
-      </td>
-      <td className="whitespace-nowrap px-3 py-2 text-muted">
-        {formatIsoDate(anime.anim_created_at)}
-      </td>
+      <StatCells anime={anime} />
     </tr>
   );
 }
@@ -157,53 +61,18 @@ export default function MyListTable({
   onStart,
   startingId,
 }) {
-  const sortLabel =
-    SORT_OPTIONS.find((option) => option.value === sort)?.label ?? "Added";
-  const header = { sort, dir, onSort };
-
   return (
-    <Card className="hidden overflow-hidden lg:block">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <caption className="sr-only">
-            {`Your anime list, sorted by ${sortLabel}, ${dir === "asc" ? "ascending" : "descending"}`}
-          </caption>
-          <thead>
-            <tr className="border-b border-border">
-              {/* "#" has no sort of its own, so it sorts by status. */}
-              <SortHeader
-                label="#"
-                column="status"
-                ariaLabel="Sort by status"
-                center
-                {...header}
-              />
-              <th scope="col" className="w-20 px-3 py-1">
-                <span className="sr-only">Poster</span>
-              </th>
-              <SortHeader label="Title" column="title" {...header} />
-              <SortHeader label="Score" column="score" {...header} />
-              <SortHeader label="Type" column="type" {...header} />
-              <SortHeader label="Progress" column="progress" {...header} />
-              <SortHeader label="Tier" column="tier" {...header} />
-              <SortHeader label="Rewatches" column="rewatches" {...header} />
-              <SortHeader label="Added" column="added" {...header} />
-            </tr>
-          </thead>
-          <tbody>
-            {animeList.map((anime, index) => (
-              <Row
-                key={anime.anim_id}
-                anime={anime}
-                index={index}
-                onEdit={onEdit}
-                onStart={onStart}
-                startingId={startingId}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+    <ListTable caption="Your anime list" sort={sort} dir={dir} onSort={onSort}>
+      {animeList.map((anime, index) => (
+        <Row
+          key={anime.anim_id}
+          anime={anime}
+          index={index}
+          onEdit={onEdit}
+          onStart={onStart}
+          startingId={startingId}
+        />
+      ))}
+    </ListTable>
   );
 }

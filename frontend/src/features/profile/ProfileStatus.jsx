@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 
-import Button from "../../components/common/Button";
+// import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Skeleton from "../../components/common/Skeleton";
 import { LINK_BUTTON_PRIMARY } from "../../components/common/linkButtonClasses";
 import ProfileLayout from "./ProfileLayout";
+import { ErrorState, LoadingState } from "../../components/common/StateBlocks";
 
 // Same grid as the real page, so nothing jumps when data arrives.
 export function ProfileSkeleton() {
@@ -44,6 +45,57 @@ export function ProfileSkeleton() {
   );
 }
 
+// Same outer box as ProfileEditForm, so nothing jumps when data arrives.
+export function ProfileEditSkeleton() {
+  return (
+    <LoadingState
+      label="Loading profile…"
+      className="mx-auto max-w-2xl space-y-6 rounded-md border border-border bg-subtle p-6"
+    >
+      <Skeleton className="h-8 w-40" />
+
+      <div className="space-y-1.5">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+      </div>
+
+      <div className="space-y-1.5">
+        <Skeleton className="h-5 w-12" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 space-y-1">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+        <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+      </div>
+
+      <div className="space-y-2">
+        <Skeleton className="h-5 w-28" />
+        <div className="flex gap-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="size-11 rounded-full" />
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-5 w-20" />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-11 w-24" />
+        <Skeleton className="h-5 w-28" />
+      </div>
+    </LoadingState>
+  );
+}
+
 export function ProfilePrivatePanel() {
   return (
     <Card
@@ -61,42 +113,44 @@ export function ProfilePrivatePanel() {
   );
 }
 
+// ganti seluruh fungsi ProfileError
 export function ProfileError({ error, onRetry }) {
   const isNotFound = error.status === 404 || error.status === 400;
-  const isRateLimited = error.status === 429;
-  const isNetworkError = error.status === null;
 
   let title = "Something went wrong";
-  let message =
-    error.message ?? "The profile can't be loaded right now. Try again later.";
 
   if (isNotFound) {
     title = "User not found";
-    message = "Check the username in the address and try again.";
-  } else if (isRateLimited) {
+  } else if (error.status === 429) {
     title = "Too many requests";
-    message = error.message ?? "Too many requests. Try again later.";
-  } else if (isNetworkError) {
+  } else if (error.status === null) {
     title = "Can't connect";
-    message = "Can't reach the server. Check your internet connection.";
   }
 
   return (
-    <Card role="alert" className="p-8 text-center">
+    <Card className="p-8 text-center">
       <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted">{message}</p>
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        {isNotFound && (
-          <Link to="/" className={LINK_BUTTON_PRIMARY}>
-            Back to Home
-          </Link>
-        )}
-
-        {!isNotFound && !isRateLimited && (
-          <Button onClick={onRetry}>Retry</Button>
-        )}
-      </div>
+      {isNotFound ? (
+        <>
+          <ErrorState
+            message="Check the username in the address and try again."
+            className="mt-2"
+          />
+          <div className="mt-5 flex justify-center">
+            <Link to="/" className={LINK_BUTTON_PRIMARY}>
+              Back to Home
+            </Link>
+          </div>
+        </>
+      ) : (
+        <ErrorState
+          error={error}
+          noun="The profile"
+          onRetry={onRetry}
+          className="mt-2"
+        />
+      )}
     </Card>
   );
 }

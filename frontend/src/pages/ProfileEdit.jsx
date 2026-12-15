@@ -3,7 +3,7 @@ import { useAuth } from "../context/useAuth";
 import useProfile from "../features/profile/useProfile";
 import ProfileEditForm from "../features/profile/ProfileEditForm";
 import {
-  ProfileSkeleton,
+  ProfileEditSkeleton,
   ProfileError,
 } from "../features/profile/ProfileStatus";
 
@@ -14,7 +14,7 @@ function ProfileEdit() {
   let content;
 
   if (loading) {
-    content = <ProfileSkeleton />;
+    content = <ProfileEditSkeleton />;
   } else if (error) {
     content = <ProfileError error={error} onRetry={refetch} />;
   } else {
