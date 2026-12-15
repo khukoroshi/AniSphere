@@ -233,3 +233,4 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - PasswordInput: tombol mata (type="button", aria-label "Show/Hide password", aria-pressed).
 - Ruang untuk "Continue with Google" nanti: pemisah dan tombol masuk sebagai anak AuthCard di bawah form. Belum dirender.
 - Perilaku lama tidak berubah: login ke `state.from` (path internal) atau `/`, register ke `/login`.
+- Pengguna yang sudah login dan membuka /login atau /register dialihkan ke / (replace) oleh GuestRoute; keputusan diambil sekali saat status auth selesai dimuat, sehingga login di halaman itu tetap menuju state.from. AuthCard punya tautan 'Back to home'.
