@@ -48,7 +48,7 @@ function CharacterFavoriteButton({ externalId, name }) {
     refresh,
   } = useCharacterFavorites();
 
-  const [bubble, setBubble] = useState(null); // { text, left, top|bottom }
+  const [bubble, setBubble] = useState(null);
   const timer = useRef(null);
   const buttonRef = useRef(null);
   const restoreFocus = useRef(false);
@@ -57,9 +57,6 @@ function CharacterFavoriteButton({ externalId, name }) {
   const busy = isPending(externalId);
   const disabled = busy || listLoading || authLoading;
   const label = `Favorite ${name}`;
-  // const label = favorite
-  //   ? `Remove ${name} from favorites`
-  //   : `Add ${name} to favorites`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -159,7 +156,7 @@ function CharacterFavoriteButton({ externalId, name }) {
         disabled={disabled}
         onClick={handleClick}
         className={cx(
-          "group absolute bottom-1 right-1 z-10 inline-flex size-6 items-center justify-center rounded-full bg-canvas transition-colors after:absolute after:-inset-2.5 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
+          "group absolute bottom-1 right-1 z-10 inline-flex size-6 items-center justify-center rounded-full transition-colors after:absolute after:-inset-2.5 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
           favorite ? "text-danger" : "text-muted",
         )}
       >
@@ -170,7 +167,7 @@ function CharacterFavoriteButton({ externalId, name }) {
             "transition-colors motion-reduce:transition-none",
             favorite
               ? "fill-danger"
-              : "fill-transparent group-hover:fill-danger",
+              : "fill-border-strong group-hover:fill-danger",
           )}
         />
       </button>
