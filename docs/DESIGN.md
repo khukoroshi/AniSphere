@@ -233,7 +233,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Rute publik `/login` dan `/register`, halaman penuh tanpa MainLayout: `AuthCard` (Card, max-w-sm, dipusatkan, H1) dengan tautan silang di bawah. Komponen di `components/features/auth/` (AuthCard, PasswordInput, authValidation.js).
 - Form `noValidate`; validasi klien hanya aturan yang terdokumentasi di API.md (name regex, email maks 100, password 8-72 dengan huruf dan angka). "Confirm password" hanya di klien dan tidak dikirim.
 - Error per kolom lewat Input (aria-invalid, aria-describedby); fokus pindah ke kolom pertama yang salah. Error server (400/409/429) tampil apa adanya di region role="alert" di atas form. Pesan duplikat register tidak dipetakan ke kolom (frontend tidak boleh membandingkan teks pesan).
-- PasswordInput: tombol mata (type="button", aria-label "Show/Hide password", aria-pressed).
+- PasswordInput: tombol mata (type="button", aria-label "Show password", aria-pressed).
 - Ruang untuk "Continue with Google" nanti: pemisah dan tombol masuk sebagai anak AuthCard di bawah form. Belum dirender.
 - Perilaku lama tidak berubah: login ke `state.from` (path internal) atau `/`, register ke `/login`.
 - Pengguna yang sudah login dan membuka /login atau /register dialihkan ke / (replace) oleh GuestRoute; keputusan diambil sekali saat status auth selesai dimuat, sehingga login di halaman itu tetap menuju state.from. AuthCard punya tautan 'Back to home'.

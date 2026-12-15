@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** L3, Phase 3
+- **Berikutnya:** DB1, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -53,12 +53,13 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. L3: pesan 500 generik di produksi.
-2. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-3. Relations di Detail (tugas kecil, belum dijadwalkan).
-4. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. DB1: pensiun animes_legacy. DROP manual di kedua perangkat (setelah backup) pada atau setelah 2026-12-16, lalu rapikan kode (tests/base-legacy-animes.sql, project_akhir_blk.sql, migrasi 001/002/004).
+2. L3: pesan 500 generik di produksi.
+3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+4. Relations di Detail (tugas kecil, belum dijadwalkan).
+5. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -69,7 +70,8 @@ Urutan yang tersisa:
 - Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
-- kontras dihitung dari token, belum diukur di browser pada poster nyata (Lighthouse atau axe).
+- Kontras dihitung dari token, belum diukur di browser pada poster nyata (Lighthouse atau axe). ProfileEditSkeleton berukuran perkiraan, perlu diukur di browser. Pagination: hover:bg-subtle tidak terlihat bila dipasang di atas bilah bg-subtle.
+- Frontend belum punya test runner (UI diuji manual).
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
