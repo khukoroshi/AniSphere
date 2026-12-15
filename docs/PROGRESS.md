@@ -54,9 +54,9 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 Urutan yang tersisa:
 
 1. L3: pesan 500 generik di produksi.
-2. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-3. Relations di Detail (tugas kecil, belum dijadwalkan).
-4. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+2. Relations di Detail (tugas kecil, belum dijadwalkan).
+3. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
 6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
@@ -86,7 +86,7 @@ Urutan yang tersisa:
 ### Ringkasan riwayat (lengkap: docs/PROGRESS-DETAIL.md)
 
 - Phase 0: audit, hapus Jikan, perbaikan keamanan (DOMPurify, Zod, cookie HttpOnly + CSRF + CORS, rate limiter), migrasi database, test runner, katalog diisi server dari AniList, UX katalog (pagination, filter, Back).
-- Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D). Phase 2: profil dan follow (2A sampai 2D).
+- Refactor: pensiun tabel animes (animes_legacy; DROP manual dan kode dirapikan di DB1).
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
@@ -99,7 +99,7 @@ Urutan yang tersisa:
   - File baru: frontend/src/pages/DesignPreviewFakes.jsx
   - File dihapus: -
   - Keputusan baru: pratinjau memakai provider palsu lokal di DesignPreviewFakes.jsx; provider produksi dan komponen produksi tidak diubah demi pratinjau. Kontrol interaktif di atas foto memakai focus-ring-on-image, bukan cincin accent. Utilitas memakai !important karena Button membawa kelas outline accent sendiri. Kontras IconAction tidak bergantung pada poster karena tombol punya latar bg-black/75. Tanpa perubahan backend, API.md, atau library.
-  - Utang: AuthContext palsu hanya memuat field yang dibaca FavoriteButton (user, isAuthenticated, loading, login, logout). Mode gagal pratinjau berlaku terus sampai dikembalikan ke "Berhasil". Kontras dihitung dari token dan kelas, belum diukur di browser pada poster nyata. focus-ring-on-image memakai warna mentah (pengecualian foto).
+  - Utang: Baris tabel MyList di perangkat sentuh lebar 1024px ke atas lebih tinggi (poster 96px).
   - Berikutnya: D8C-2, tugas DROP manual animes_legacy pada atau setelah 2026-12-16 (setelah backup, di luar runner migrasi), L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3.
 - **2026-12-15** — D8C-2 (dedupe list, state sisa, audit kontras)
   - Selesai: butir 1 sampai 7 selesai penuh, tidak ada yang ditunda. (1) Kosong list publik memakai EmptyState di dalam Card. (2) Skeleton Characters berbentuk kartu CharacterCard (potret, dua baris teks, satu baris pengisi suara, min-h-20), jumlah placeholder sama. (3) ProfileEditSkeleton berbentuk formulir dipakai halaman edit profil; ProfileSkeleton tetap untuk halaman profil. (4) ProfileError tetap Card + H1, isi pesan memakai ErrorState; 404 dan 400 memakai prop message dan tautan Home; 429 kini punya Retry. (5) Audit kontras NumberStepper dan Pagination: tidak ada pelanggaran (tepi border-strong 3,3 sampai 3,6; teks dan ikon di atas 4,5; fokus accent di atas 4,8; disabled dikecualikan). (6) Dedupe: ListShared.jsx dipakai MyList dan list publik. (7) DESIGN.md diperbarui.
