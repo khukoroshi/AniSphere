@@ -57,7 +57,7 @@ index 3a61fde..01970aa 100644
 +  - Utang: Baris tabel MyList di perangkat sentuh lebar 1024px ke atas lebih tinggi (poster 96px).
 +  - Berikutnya: D8C-2, tugas DROP manual animes_legacy pada atau setelah 2026-12-16 (setelah backup, di luar runner migrasi), L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3.
 diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
-index 24b3da6..8bf5aa0 100644
+index 24b3da6..314de01 100644
 --- a/docs/PROGRESS.md
 +++ b/docs/PROGRESS.md
 @@ -2,13 +2,13 @@
@@ -77,7 +77,11 @@ index 24b3da6..8bf5aa0 100644
  
  ## 2. Stack Aktual (sesuai repo)
  
-@@ -49,16 +49,15 @@
+@@ -46,19 +46,23 @@
+ - GET /users/:username/anime: ?limit= (1-50) mengurutkan terakhir diperbarui dulu dan menambah total; tanpa limit perilaku lama (id DESC, tanpa total). Item selalu memuat updatedAt. Baris lama migrasi 001 punya updatedAt sama sampai diubah.
+ - Halaman list publik: rute /u/:username/list (read-only, bisa dibuka siapa saja); PublicAnime diadaptasi ke bentuk anim\_\* oleh publicAnimeAdapter agar komponen MyList dipakai ulang; MyList milik pemilik tidak berubah.
+ - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
++- Lingkup Phase 3 (2026-12-16): irisan pertama post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar (avatar, banner) menyusul.
  
  ## 4. Rencana Berikutnya
  
@@ -94,13 +98,17 @@ index 24b3da6..8bf5aa0 100644
 -6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 +1. Relations di Detail (tugas kecil, belum dijadwalkan).
 +2. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-+3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-+4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-+5. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
++3. P3A (Backend): migrasi 010, post + tautan anime + like, feed publik dan Following
++4. P3B (Backend): komentar + satu tingkat balasan
++5. P3C (Frontend): feed, tab Following, buat post, like
++6. P3D (Frontend): komentar
++7. P3E Upload avatar dan banner
++8. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
++9. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
  
  ## 5. Pengingat dan Utang Penting
  
-@@ -90,17 +89,9 @@ Urutan yang tersisa:
+@@ -90,17 +94,9 @@ Urutan yang tersisa:
  - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
  - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
  - Watchlist: W1 (Total Rewatches, migrasi 006).
@@ -119,7 +127,7 @@ index 24b3da6..8bf5aa0 100644
  - **2026-12-15** — D8C-2 (dedupe list, state sisa, audit kontras)
    - Selesai: butir 1 sampai 7 selesai penuh, tidak ada yang ditunda. (1) Kosong list publik memakai EmptyState di dalam Card. (2) Skeleton Characters berbentuk kartu CharacterCard (potret, dua baris teks, satu baris pengisi suara, min-h-20), jumlah placeholder sama. (3) ProfileEditSkeleton berbentuk formulir dipakai halaman edit profil; ProfileSkeleton tetap untuk halaman profil. (4) ProfileError tetap Card + H1, isi pesan memakai ErrorState; 404 dan 400 memakai prop message dan tautan Home; 429 kini punya Retry. (5) Audit kontras NumberStepper dan Pagination: tidak ada pelanggaran (tepi border-strong 3,3 sampai 3,6; teks dan ikon di atas 4,5; fokus accent di atas 4,8; disabled dikecualikan). (6) Dedupe: ListShared.jsx dipakai MyList dan list publik. (7) DESIGN.md diperbarui.
    - File diubah: frontend/src/pages/{ProfileAnimeList,ProfileEdit}.jsx, frontend/src/features/profile/{ProfileStatus,PublicListTable,PublicListCard}.jsx, frontend/src/features/anime/CharactersSkeleton.jsx, frontend/src/features/watchlist/{MyListTable,MyListCardRow}.jsx, docs/DESIGN.md
-@@ -116,3 +107,11 @@ Urutan yang tersisa:
+@@ -116,3 +112,11 @@ Urutan yang tersisa:
    - Keputusan baru: migrasi lama boleh diedit selama efeknya pada database yang sudah ada tidak berubah, karena migrate.mjs hanya mencatat nama berkas (tanpa checksum). Langkah yang bergantung pada tabel lama memakai pola information_schema + PREPARE (tanpa DROP, tanpa DELIMITER). Tes db.test.mjs memeriksa animes tidak ada dan hanya sp_insert_user yang tersisa; keberadaan animes_legacy tidak lagi diperiksa. project_akhir_blk.sql hanya membuat users dan sp_insert_user.
    - Utang: skrip pnpm catalog:refresh (T1) belum dijalankan di tiap perangkat (backup, lalu --dry-run, lalu sungguhan); setelah itu skrip, refreshCatalog, getAnimeBatches, dan tesnya dihapus. Komentar sejarah tentang animes_legacy tersisa di 004 dan di dokumen arsip. Database test lama yang masih punya animes_legacy tidak dirapikan otomatis (DROP manual bila diinginkan).
    - Berikutnya: L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3.

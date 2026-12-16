@@ -15,6 +15,7 @@ import {
   getUserAnimeListHandler,
   getUserFavoriteCharactersHandler,
 } from "./users.controller.mjs";
+import { listPostsQuerySchema } from "../posts/index.mjs";
 
 // Factory because the per-user limiter is injected from app.mjs.
 export const createUsersRoutes = (limiters) => {
@@ -67,6 +68,16 @@ export const createUsersRoutes = (limiters) => {
     limiters.follow,
     validate(usernameParamSchema, "params"),
     followUserHandler,
+  );
+
+  // The public list routes share ONE limiter instance (per IP).
+  router.get(
+    "/:username/posts",
+    limiters.userLists,
+    optionalAuth,
+    validate(usernameParamSchema, "params"),
+    validate(listPostsQuerySchema, "query"),
+    getUserPostsHandler,
   );
 
   router.delete(

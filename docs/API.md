@@ -34,6 +34,8 @@ Saat `NODE_ENV=development`, response error juga memuat `stack`.
 
 Saat `NODE_ENV=production`, error tak terduga (status 500) selalu memakai `message` "Internal server error", tanpa `stack` atau detail lain; detailnya hanya ada di log server. Pesan 4xx, 502, dan 504 tidak berubah. Frontend tidak boleh bergantung pada teks pesan 500.
 
+Body JSON yang rusak di request mana pun: 400, `status` "error", `message` "Request body is not valid JSON".
+
 **Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 429, 500, 502, 504.
 
 **Pembatasan laju (rate limit)**
@@ -52,7 +54,9 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
 | `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
 | `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 | `POST` / `DELETE /favorites/characters` (`DELETE .../:externalId`)                                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
-| `GET /users/:username/favorites/anime`, `GET /users/:username/favorites/characters`, `GET /users/:username/anime`  | 60 / 1 menit   | IP          | satu batas untuk ketiganya; berlaku juga bagi pemanggil login                           |
+| `GET /users/:username/favorites/anime`, `.../favorites/characters`, `.../anime`, `.../posts`                       | 60 / 1 menit   | IP          | satu batas untuk keempatnya; berlaku juga bagi pemanggil login                          |
+| `POST /posts`                                                                                                      | 10 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+| `POST` / `DELETE /posts/:id/like`                                                                                  | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -334,15 +338,78 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Catatan:** urutan dari AniList: `sort: [ROLE, RELEVANCE, ID]` (MAIN dulu). `voiceActors` hanya berisi pengisi suara berbahasa Jepang; karakter tanpa pengisi suara Jepang punya `[]`. Anime tanpa karakter: 200 dengan `data: []`. `Character.id` adalah ID karakter AniList dan menjadi kunci untuk favorit karakter (F2), jangan diubah. `meta.total` null bila AniList tidak mengirimnya. Di-cache 5 menit per kombinasi `id:page:perPage`. Timeout 10 detik. Rute ini memakai pembatas katalog yang sama dengan endpoint katalog lain.
 - **Error:** 400 `id`, `page`, atau `perPage` tidak valid (parameter lain ditolak), 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
 
+### Post dan Like
+
+> Post adalah teks biasa (1-1000 karakter) dan WAJIB dirender sebagai teks, bukan HTML. Visibilitas mengikuti privasi penulis: post penulis berprofil privat hanya terlihat oleh penulisnya (tamu, pengguna lain, dan pengikut tidak melihatnya, juga di tab Following). Menjadi privat langsung menyembunyikan post lama; kembali publik memunculkannya lagi.
+> Bentuk objek `Post`:
+> `{ id: number, content: string, createdAt: string (ISO 8601), author: { username: string, displayName: string (default = username), accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" }, anime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music" }|null, likesCount: number, likedByMe: boolean, isOwner: boolean }`
+> Daftar post (semua endpoint GET di bawah) memakai query `page` (bilangan bulat 1-1000, default 1) dan `limit` (bilangan bulat 1-50, default 20), terbaru dulu. Respons: `results`, `meta: { page, limit, hasNextPage }`, `data: [Post]`. Query strict: parameter lain, nilai tidak valid, atau parameter berulang = 400 ("Page must be a whole number from 1 to 1000" / "Limit must be a whole number from 1 to 50" / "Unknown parameter: ..."). Paginasi memakai offset, jadi post baru yang masuk saat pengguna menggulir bisa menggeser item antar halaman.
+
+#### `GET /posts`
+
+- **Auth:** opsional (cookie valid mengisi `likedByMe` dan `isOwner`; tanpa cookie atau cookie tidak valid = tamu)
+- **Sukses 200:** post dari penulis berprofil publik (atau belum punya baris profil) plus post milik pemanggil.
+- **Error:** 400 query tidak valid, 429 pembatas laju global
+
+#### `GET /posts/following`
+
+- **Auth:** ya
+- **Sukses 200:** post dari pengguna yang diikuti (hanya yang profilnya publik) plus post milik sendiri.
+- **Error:** 400 query tidak valid, 401 belum login, 429 pembatas laju global
+
+#### `POST /posts`
+
+- **Auth:** ya (CSRF wajib)
+- **Body** (strict, field lain ditolak 400):
+
+| Field             | Tipe   | Wajib | Aturan Zod                                             |
+| ----------------- | ------ | ----- | ------------------------------------------------------ |
+| `content`         | string | ya    | trim, 1-1000 karakter                                  |
+| `animeExternalId` | number | tidak | bilangan bulat positif, maks 2147483647 (null ditolak) |
+
+- **Sukses 201:** `data: Post`
+- **Error:** 400 validasi gagal, 401 belum login, 403 Invalid CSRF token, 404 anime tidak ada di AniList (hanya bila baris katalog belum ada), 429 pembatas laju server (10 per 15 menit per user) atau AniList membatasi, 502 / 504 AniList gagal atau timeout (hanya bila baris katalog belum ada)
+- **Catatan:** `animeExternalId` = ID AniList. Katalog diisi SERVER dengan fungsi yang sama seperti `POST /anime` (hanya bila baris belum ada atau lebih tua dari 7 hari; penyegaran yang gagal pada baris yang sudah ada tidak menjadi error). Post tidak dibuat bila pengisian katalog gagal. Tidak memengaruhi watchlist atau favorit.
+
+#### `DELETE /posts/:id`
+
+- **Auth:** ya (CSRF wajib)
+- **Param:** `id` bilangan bulat positif, maks 4294967295 (selain itu 400)
+- **Sukses 200:** `data: { id, deleted: true }`. Like pada post ikut terhapus.
+- **Error:** 400 `id` tidak valid, 401 belum login, 403 "You can only delete your own posts" (post terlihat tetapi bukan milik pemanggil), 403 Invalid CSRF token, 404 "Post not found" (tidak ada atau tidak boleh dilihat pemanggil)
+- **Catatan:** BUKAN idempotent: menghapus post yang sudah terhapus = 404.
+
+#### `POST /posts/:id/like`
+
+- **Auth:** ya (CSRF wajib)
+- **Param:** sama seperti DELETE post
+- **Body:** tidak ada
+- **Sukses 200:** `data: { postId, isLiked: true, likesCount }`
+- **Error:** 400 `id` tidak valid, 401 belum login, 403 Invalid CSRF token, 404 "Post not found" (tidak ada atau tidak boleh dilihat, mis. penulis berprofil privat), 429 pembatas laju (60 per 15 menit per user, dibagi dengan DELETE)
+- **Catatan:** idempotent, bukan toggle. Menyukai post sendiri diperbolehkan.
+
+#### `DELETE /posts/:id/like`
+
+- **Auth:** ya (CSRF wajib)
+- **Param / Body:** sama seperti POST like
+- **Sukses 200:** `data: { postId, isLiked: false, likesCount }`
+- **Error:** sama seperti POST like
+- **Catatan:** idempotent: tetap 200 meski belum pernah menyukai.
+
+#### `GET /users/:username/posts`
+
+- **Auth:** opsional
+- **Param:** `username` string, trim, 3-50 karakter. Query `page` dan `limit` seperti di atas.
+- **Sukses 200:** `results`, `meta`, `data: [Post]` milik pengguna itu, terbaru dulu.
+- **Error:** 400 username atau query tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan tiga endpoint daftar profil lain)
+- **Catatan:** aturan privasi sama dengan favorit: profil publik terlihat semua orang; profil privat hanya pemilik (tamu, pengguna lain, dan pengikut mendapat 403).
+
 ---
 
 ## 3. Endpoint Rencana (dari PRD, belum ada)
 
 | Method | Path (PRD)                   | Fase | Catatan                            |
 | ------ | ---------------------------- | ---- | ---------------------------------- |
-| GET    | `/posts?page=&limit=`        | 3    | feed berpaginasi                   |
-| POST   | `/posts`                     | 3    | buat post                          |
-| POST   | `/posts/:id/like`            | 3    | toggle like                        |
 | GET    | `/posts/:id/comments`        | 3    | thread komentar                    |
 | POST   | `/posts/:id/comments`        | 3    | komentar atau balasan              |
 | GET    | `/catalog/anime/:id/reviews` | 4    | review per anime (id = ID AniList) |
@@ -399,3 +466,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-09: Favorit karakter (F2A): GET /favorites/characters, POST /favorites/characters (body `{ externalId }`), DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20 favorit per user, 409 bila penuh, katalog karakter diisi server dari AniList hanya saat belum ada, pembatas laju 60/15 menit per user bersama untuk POST dan DELETE). Endpoint baru GET /users/:username/favorites/characters (auth opsional, privasi sama dengan favorit anime); pembatas laju `userLists` kini dibagi tiga endpoint. Kontrak lain tidak berubah.
 - 2026-12-10: Profil (D6C-1): `GET /users/:username/anime` menerima `limit` opsional (1-50, 400 bila tidak valid); dengan `limit`, urutan = terakhir diperbarui dulu dan respons menambah `total`. Semua item menambah `updatedAt` (ISO 8601). Respons tanpa `limit` tidak berubah selain field `updatedAt`.
 - 2026-12-16: L3: di production, error tak terduga (500) mengembalikan message "Internal server error" tanpa stack; pesan 4xx, 502, dan 504 tidak berubah. Di luar production perilaku tidak berubah. Struktur respons dan kode status tidak berubah.
+- 2026-12-16: Post dan like (P3A): GET /posts (auth opsional), GET /posts/following, POST /posts, DELETE /posts/:id, POST dan DELETE /posts/:id/like (idempotent, bukan toggle seperti rencana awal PRD), GET /users/:username/posts (privasi seperti favorit). Pembatas laju baru: buat post 10/15 menit per user; like dan unlike 60/15 menit per user (bersama); `userLists` kini dibagi empat endpoint. Body JSON rusak kini 400 dengan `status` "error" (sebelumnya `status` berupa angka 400) dan pesan "Request body is not valid JSON". Kontrak lain tidak berubah.

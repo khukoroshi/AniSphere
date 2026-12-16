@@ -123,6 +123,8 @@ const RATE_LIMIT_DEFAULTS = {
   follow: { env: "FOLLOW", max: 60, windowMin: 15 },
   favorite: { env: "FAVORITE", max: 60, windowMin: 15 },
   favoriteCharacter: { env: "FAVORITE_CHARACTER", max: 60, windowMin: 15 },
+  createPost: { env: "CREATE_POST", max: 10, windowMin: 15 },
+  postLike: { env: "POST_LIKE", max: 60, windowMin: 15 },
   userLists: { env: "USER_LISTS", max: 60, windowMin: 1 },
 };
 

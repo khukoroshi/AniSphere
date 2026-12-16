@@ -13,6 +13,7 @@ const logServerError = (err, req, statusCode) => {
 
 const errorHandler = (err, req, res, next) => {
   const statusCode = err?.statusCode || 500;
+  const INVALID_JSON_MESSAGE = "Request body is not valid JSON";
 
   if (statusCode >= 500) logServerError(err, req, statusCode);
 
@@ -25,8 +26,11 @@ const errorHandler = (err, req, res, next) => {
   }
 
   res.status(statusCode).json({
-    status: err?.status || "error",
-    message: err?.message || "Internal Server Error",
+    status: "error", // always "error", also for errors from body-parser
+    message:
+      err?.type === "entity.parse.failed"
+        ? INVALID_JSON_MESSAGE
+        : err?.message || "Internal Server Error",
     ...(env.nodeEnv === "development" && { stack: err?.stack }),
   });
 };

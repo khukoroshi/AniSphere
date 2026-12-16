@@ -7,6 +7,7 @@ import {
   MAX_FAVORITE_CHARACTERS,
 } from "../favorites/index.mjs";
 import User from "./users.model.mjs";
+import { listPostsByAuthor } from "../posts/index.mjs";
 
 export const isEmailTaken = (email) => User.emailExists(email);
 export const findUserByEmail = (email) => User.findByEmail(email);
@@ -126,4 +127,9 @@ export const getUserFavoriteCharacters = async (username, viewerId) => {
   const row = await findViewableProfile(username, viewerId);
   const data = await listFavoriteCharacters(row.us_id);
   return { data, limit: MAX_FAVORITE_CHARACTERS };
+};
+
+export const getUserPosts = async (username, viewerId, query) => {
+  const row = await findViewableProfile(username, viewerId); // 404 / 403
+  return listPostsByAuthor(row.us_id, viewerId, query);
 };

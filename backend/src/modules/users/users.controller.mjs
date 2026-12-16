@@ -6,6 +6,7 @@ import {
   getUserFavorites,
   getUserAnimeList,
   getUserFavoriteCharacters,
+  getUserPosts,
 } from "./users.service.mjs";
 
 export const getUserProfile = async (req, res) => {
@@ -65,4 +66,13 @@ export const getUserFavoriteCharactersHandler = async (req, res) => {
   res
     .status(200)
     .json({ status: "success", results: data.length, limit, data });
+};
+
+export const getUserPostsHandler = async (req, res) => {
+  const { data, meta } = await getUserPosts(
+    req.params.username.trim(),
+    req.user?.id,
+    req.query,
+  );
+  res.status(200).json({ status: "success", results: data.length, meta, data });
 };
