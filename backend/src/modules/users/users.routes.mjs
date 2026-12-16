@@ -14,6 +14,7 @@ import {
   getUserFavoritesHandler,
   getUserAnimeListHandler,
   getUserFavoriteCharactersHandler,
+  getUserPostsHandler,
 } from "./users.controller.mjs";
 import { listPostsQuerySchema } from "../posts/index.mjs";
 
@@ -61,14 +62,6 @@ export const createUsersRoutes = (limiters) => {
     validate(userAnimeQuerySchema, "query"),
     getUserAnimeListHandler,
   );
-  // The three public list routes share ONE limiter instance (per IP).
-  router.post(
-    "/:username/follow",
-    protect,
-    limiters.follow,
-    validate(usernameParamSchema, "params"),
-    followUserHandler,
-  );
 
   // The public list routes share ONE limiter instance (per IP).
   router.get(
@@ -78,6 +71,15 @@ export const createUsersRoutes = (limiters) => {
     validate(usernameParamSchema, "params"),
     validate(listPostsQuerySchema, "query"),
     getUserPostsHandler,
+  );
+
+  // The three public list routes share ONE limiter instance (per IP).
+  router.post(
+    "/:username/follow",
+    protect,
+    limiters.follow,
+    validate(usernameParamSchema, "params"),
+    followUserHandler,
   );
 
   router.delete(

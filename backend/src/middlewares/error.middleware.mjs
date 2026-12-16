@@ -1,6 +1,7 @@
 import env from "../config/env.mjs";
 
 const GENERIC_500_MESSAGE = "Internal server error";
+const INVALID_JSON_MESSAGE = "Request body is not valid JSON";
 
 // Logs only method, path (without query string), status, and stack.
 // Never logs the body, cookies, headers, or tokens.
@@ -13,7 +14,6 @@ const logServerError = (err, req, statusCode) => {
 
 const errorHandler = (err, req, res, next) => {
   const statusCode = err?.statusCode || 500;
-  const INVALID_JSON_MESSAGE = "Request body is not valid JSON";
 
   if (statusCode >= 500) logServerError(err, req, statusCode);
 

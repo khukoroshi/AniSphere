@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** Phase 3 (P3B, P3C, P3D, P3E )
+- **Berikutnya:** Phase 3 (P3B, P3C, P3D, P3E)
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -47,6 +47,7 @@
 - Halaman list publik: rute /u/:username/list (read-only, bisa dibuka siapa saja); PublicAnime diadaptasi ke bentuk anim\_\* oleh publicAnimeAdapter agar komponen MyList dipakai ulang; MyList milik pemilik tidak berubah.
 - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
 - Lingkup Phase 3 (2026-12-16): irisan pertama post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar (avatar, banner) menyusul.
+- Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
 
 ## 4. Rencana Berikutnya
 
@@ -57,7 +58,7 @@ Urutan yang tersisa:
 1. P3B (Backend): komentar + satu tingkat balasan
 2. P3C (Frontend): feed, tab Following, buat post, like
 3. P3D (Frontend): komentar
-4. P3E Upload avatar dan banner
+4. P3E: upload avatar dan banner (Cloudinary).
 5. Relations di Detail (tugas kecil, belum dijadwalkan).
 6. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
 7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
@@ -116,5 +117,5 @@ Urutan yang tersisa:
   - File baru: backend/src/db/migrations/010_create_posts_and_post_likes.sql, backend/src/modules/posts/{index,posts.model,posts.service,posts.controller,posts.routes,posts.validator}.mjs, backend/tests/{posts,invalidJson}.test.mjs
   - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/app.mjs, backend/src/middlewares/error.middleware.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/tests/support/db.mjs, docs/API.md, docs/PROGRESS.md
   - Keputusan baru: privasi post = privasi penulis, ditegakkan di SQL (penulis publik atau penulis = pemanggil); post penulis privat tidak tampil di feed siapa pun kecuali penulisnya, termasuk tab Following; menjadi privat langsung menyembunyikan post lama. Like dan unlike idempotent (POST/DELETE), bukan toggle PRD. Kolom is_spoiler PRD tidak dibuat (di luar P3A). Kolom user di post_likes memakai us_id (sama dengan favorit), bukan user_id seperti draf PRD. DELETE post: 404 bila tidak ada atau tidak boleh dilihat, 403 bila terlihat tetapi bukan milik. Paginasi OFFSET (maks page 1000); LIMIT dan OFFSET disisipkan ke teks SQL setelah dicek bilangan bulat, bukan lewat tanda tanya. users.service memanggil listPostsByAuthor dari posts/index.mjs, dan skema query dibagi lewat posts/index.mjs. Query daftar post strict (parameter asing 400). error.middleware: status selalu "error"; JSON rusak = "Request body is not valid JSON".
-  - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E). Tes belum dijalankan oleh perencana; jalankan pnpm migrate (backup dulu, kedua perangkat) dan pnpm test.
+  - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E). jalankan pnpm migrate (backup dulu, kedua perangkat) dan pnpm test.
   - Berikutnya: P3B (komentar + satu tingkat balasan).
