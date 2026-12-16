@@ -54,13 +54,13 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. Relations di Detail (tugas kecil, belum dijadwalkan).
-2. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-3. P3A (Backend): migrasi 010, post + tautan anime + like, feed publik dan Following
-4. P3B (Backend): komentar + satu tingkat balasan
-5. P3C (Frontend): feed, tab Following, buat post, like
-6. P3D (Frontend): komentar
-7. P3E Upload avatar dan banner
+1. P3A (Backend): migrasi 010, post + tautan anime + like, feed publik dan Following
+2. P3B (Backend): komentar + satu tingkat balasan
+3. P3C (Frontend): feed, tab Following, buat post, like
+4. P3D (Frontend): komentar
+5. P3E Upload avatar dan banner
+6. Relations di Detail (tugas kecil, belum dijadwalkan).
+7. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
 8. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
 9. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
@@ -68,7 +68,7 @@ Urutan yang tersisa:
 
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 009. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
-- Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik); bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com).
+- Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan pengumpulan log server; bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com).
 - Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
