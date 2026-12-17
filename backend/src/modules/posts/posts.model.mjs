@@ -12,7 +12,7 @@ const toSqlInt = (value) => {
 const pageSql = ({ limit, offset }) =>
   `LIMIT ${toSqlInt(limit)} OFFSET ${toSqlInt(offset)}`;
 
-// The first `?` is the viewer id for liked_by_me.
+// The first three `?` are the viewer id: liked_by_me, then comments_count (x2).
 const SELECT_POST = `
   SELECT p.id, p.user_id, p.content, p.created_at,
          u.us_name, up.display_name, up.accent,
@@ -23,11 +23,24 @@ const SELECT_POST = `
          (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS likes_count,
          EXISTS(
            SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.us_id = ?
-         ) AS liked_by_me
+         ) AS liked_by_me,
+         (SELECT COUNT(*)
+            FROM post_comments pcm
+            LEFT JOIN user_profiles pcp ON pcp.user_id = pcm.user_id
+            LEFT JOIN post_comments par ON par.id = pcm.parent_comment_id
+            LEFT JOIN user_profiles parp ON parp.user_id = par.user_id
+           WHERE pcm.post_id = p.id
+             AND (pcm.user_id = ? OR COALESCE(pcp.is_private, FALSE) = FALSE)
+             AND (pcm.parent_comment_id IS NULL
+                  OR par.user_id = ?
+                  OR COALESCE(parp.is_private, FALSE) = FALSE)
+         ) AS comments_count
   FROM posts p
   JOIN users u ON u.us_id = p.user_id
   LEFT JOIN user_profiles up ON up.user_id = p.user_id
   LEFT JOIN anime_catalog c ON c.id = p.anime_id`;
+
+const selectParams = (v) => [v, v, v];
 
 // THE visibility rule for posts: public author (or no profile row yet),
 // or the viewer is the author. Contains one `?` (viewer id).
@@ -51,7 +64,19 @@ const Post = {
     const v = viewer(viewerId);
     const [rows] = await db.execute(
       `${SELECT_POST} WHERE p.id = ? AND ${VISIBLE}`,
-      [v, postId, v],
+      [...selectParams(v), postId, v],
+    );
+    return rows[0] ?? null;
+  },
+
+  // Light check for other modules: only id and author, same visibility rule.
+  findVisibleRef: async (postId, viewerId) => {
+    const [rows] = await db.execute(
+      `SELECT p.id, p.user_id
+       FROM posts p
+       LEFT JOIN user_profiles up ON up.user_id = p.user_id
+       WHERE p.id = ? AND ${VISIBLE}`,
+      [postId, viewer(viewerId)],
     );
     return rows[0] ?? null;
   },
@@ -67,7 +92,7 @@ const Post = {
     const v = viewer(viewerId);
     const [rows] = await db.execute(
       `${SELECT_POST} WHERE ${VISIBLE} ${ORDER} ${pageSql(page)}`,
-      [v, v],
+      [...selectParams(v), v],
     );
     return rows;
   },
@@ -82,7 +107,7 @@ const Post = {
                 SELECT following_id FROM follows WHERE follower_id = ?
               ))
        ${ORDER} ${pageSql(page)}`,
-      [viewerId, viewerId, viewerId, viewerId],
+      [...selectParams(viewerId), viewerId, viewerId, viewerId],
     );
     return rows;
   },
@@ -91,7 +116,7 @@ const Post = {
   listByAuthor: async (authorId, viewerId, page) => {
     const [rows] = await db.execute(
       `${SELECT_POST} WHERE p.user_id = ? ${ORDER} ${pageSql(page)}`,
-      [viewer(viewerId), authorId],
+      [...selectParams(viewer(viewerId)), authorId],
     );
     return rows;
   },

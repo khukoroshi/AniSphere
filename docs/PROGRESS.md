@@ -2,13 +2,13 @@
 
 > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
 > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-16.
+> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-17.
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** Phase 3 (P3B, P3C, P3D, P3E)
+- **Berikutnya:** Phase 3 (P3C, P3D, P3E)
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -51,22 +51,21 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B.
 
 Urutan yang tersisa:
 
-1. P3B (Backend): komentar + satu tingkat balasan
-2. P3C (Frontend): feed, tab Following, buat post, like
-3. P3D (Frontend): komentar
-4. P3E: upload avatar dan banner (Cloudinary).
-5. Relations di Detail (tugas kecil, belum dijadwalkan).
-6. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. P3C (Frontend): feed, tab Following, buat post, like
+2. P3D (Frontend): komentar
+3. P3E: upload avatar dan banner (Cloudinary).
+4. Relations di Detail (tugas kecil, belum dijadwalkan).
+5. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
-- Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 010. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
+- Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 011. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan pengumpulan log server; bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com).
 - Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
@@ -95,15 +94,8 @@ Urutan yang tersisa:
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
 - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register), D8A (keadaan halaman konsisten), D8B (poles interaksi), D8C-1 (auth, aria toggle, target sentuh, pratinjau, audit), D8C-1b (pratinjau, audit kontras, cincin fokus di atas foto), D8C-2 (dedupe list, state sisa, audit kontras).
-- Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
+- Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil), DB1 (pensiun animes_legacy).
 
-- **2026-12-15** — DB1 (pensiun animes_legacy)
-  - Selesai: animes_legacy di-DROP manual di Windows dan Linux (di luar runner migrasi, setelah backup, 2026-12-15, satu hari lebih awal dari jadwal 2026-12-16). Migrasi 001 dan 002 kini menjalankan langkah salin dan sinkron dari animes hanya bila tabel itu ada (information_schema + PREPARE), selain itu SELECT 1. Efek pada database yang sudah ada tidak berubah (migrasi tercatat per nama berkas; bila animes ada, SQL-nya identik). Instalasi baru (project_akhir_blk.sql + pnpm migrate) berhasil sampai migrasi 009 tanpa animes maupun animes_legacy. Database test dibangun dari base-schema.sql + migrasi saja.
-  - File diubah: backend/src/db/migrations/{001,002,004}\_\*.sql (004 hanya komentar), backend/src/db/project_akhir_blk.sql, backend/tests/global-setup.mjs, backend/tests/db.test.mjs, docs/PROGRESS.md, docs/PROGRESS-DETAIL.md
-  - File dihapus: backend/tests/base-legacy-animes.sql. Tabel animes dihapus dari project_akhir_blk.sql. Pengingat DROP animes_legacy dihapus dari PROGRESS bagian 5.
-  - Keputusan baru: migrasi lama boleh diedit selama efeknya pada database yang sudah ada tidak berubah, karena migrate.mjs hanya mencatat nama berkas (tanpa checksum). Langkah yang bergantung pada tabel lama memakai pola information_schema + PREPARE (tanpa DROP, tanpa DELIMITER). Tes db.test.mjs memeriksa animes tidak ada dan hanya sp_insert_user yang tersisa; keberadaan animes_legacy tidak lagi diperiksa. project_akhir_blk.sql hanya membuat users dan sp_insert_user.
-  - Utang: skrip pnpm catalog:refresh (T1) belum dijalankan di tiap perangkat (backup, lalu --dry-run, lalu sungguhan); setelah itu skrip, refreshCatalog, getAnimeBatches, dan tesnya dihapus. Komentar sejarah tentang animes_legacy tersisa di 004 dan di dokumen arsip. Database test lama yang masih punya animes_legacy tidak dirapikan otomatis (DROP manual bila diinginkan).
-  - Berikutnya: L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah), Phase 3.
 - **2026-12-16** — L3 (pesan 500 generik di produksi)
   - Selesai: butir 1 sampai 6 selesai penuh. (1) Di NODE_ENV=production, error berstatus 500 mengembalikan { status: "error", message: "Internal server error" } tanpa stack. (2) Error berstatus >= 500 dicatat di log server (method, path tanpa query string, status, stack); body, cookie, header, dan token tidak dicatat. (3) anime.controller.mjs tidak lagi membungkus error menjadi AppError baru; error diteruskan apa adanya ke error middleware. (4) Di luar production perilaku sama seperti sebelumnya. (5) Tes errorHandler.test.mjs: 500 production generik, 500 test/development tetap, 400/404/429/502/504 production tidak berubah, isi log. (6) API.md diperbarui (format error dan log perubahan).
   - File diubah: backend/src/middlewares/error.middleware.mjs, backend/src/modules/anime/anime.controller.mjs, docs/API.md, docs/PROGRESS.md
@@ -119,3 +111,11 @@ Urutan yang tersisa:
   - Keputusan baru: privasi post = privasi penulis, ditegakkan di SQL (penulis publik atau penulis = pemanggil); post penulis privat tidak tampil di feed siapa pun kecuali penulisnya, termasuk tab Following; menjadi privat langsung menyembunyikan post lama. Like dan unlike idempotent (POST/DELETE), bukan toggle PRD. Kolom is_spoiler PRD tidak dibuat (di luar P3A). Kolom user di post_likes memakai us_id (sama dengan favorit), bukan user_id seperti draf PRD. DELETE post: 404 bila tidak ada atau tidak boleh dilihat, 403 bila terlihat tetapi bukan milik. Paginasi OFFSET (maks page 1000); LIMIT dan OFFSET disisipkan ke teks SQL setelah dicek bilangan bulat, bukan lewat tanda tanya. users.service memanggil listPostsByAuthor dari posts/index.mjs, dan skema query dibagi lewat posts/index.mjs. Query daftar post strict (parameter asing 400). error.middleware: status selalu "error"; JSON rusak = "Request body is not valid JSON".
   - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E). jalankan pnpm migrate (backup dulu, kedua perangkat) dan pnpm test.
   - Berikutnya: P3B (komentar + satu tingkat balasan).
+- **2026-12-17** — P3B (komentar dan satu tingkat balasan, backend)
+  - Selesai: butir 1 sampai 8 selesai penuh. (1) Migrasi 011: tabel post_comments (parent_comment_id, FK CASCADE). (2) GET /posts/:id/comments (tamu boleh): komentar utama terlama dulu dengan paginasi page/limit (default 20, maks 50), tiap komentar memuat replies. (3) POST /posts/:id/comments: content 1-500 karakter plain text, parentCommentId opsional; induk dari post lain = 400, membalas balasan = 400, induk tidak ada atau tersembunyi = 404, balasan ke-51 = 409. (4) DELETE /posts/:id/comments/:commentId oleh penulis komentar atau pemilik post; balasan ikut terhapus. (5) Post tidak terlihat = 404; komentar penulis privat hanya terlihat olehnya dan balasan di bawahnya ikut tersembunyi. (6) Objek Post bertambah commentsCount (hanya yang terlihat pemanggil, termasuk balasan). (7) Pembatas laju createComment 20/15 menit per user. (8) Tes comments.test.mjs, API.md diperbarui.
+  - File baru: backend/src/db/migrations/011_create_post_comments.sql, backend/src/modules/comments/{index,comments.model,comments.service,comments.controller,comments.routes,comments.validator}.mjs, backend/tests/comments.test.mjs
+  - File diubah: backend/src/modules/posts/{index,posts.model,posts.service}.mjs, backend/src/app.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/db.mjs, backend/tests/posts.test.mjs (daftar kunci Post), docs/API.md, docs/PROGRESS.md
+  - File dihapus: -
+  - Keputusan baru: modul terpisah modules/comments/ (sesuai PRD); rutenya dipasang di /api/posts sebelum router posts. comments hanya mengimpor posts/index.mjs (requireVisiblePost), tidak sebaliknya. Tabel post_comments memakai kolom user_id (seperti posts). Aturan visibilitas komentar = aturan post (penulis publik atau penulis = pemanggil), plus balasan hanya terlihat bila induknya terlihat; aturan yang sama ditulis di SQL commentsCount (posts.model) dan di comments.model, dijaga tes. Batas 50 balasan memakai transaksi dengan SELECT ... FOR UPDATE pada baris induk; semua balasan dihitung, termasuk yang tersembunyi. Induk tidak ada atau tersembunyi = 404, induk post lain = 400. Hapus: penulis komentar atau pemilik post (403 untuk lainnya), tidak idempotent (404 bila sudah hilang). Komentar memuat canDelete agar frontend tahu kapan tombol hapus tampil. Balasan memuat replies: [] supaya satu bentuk Comment. GET komentar hanya kena pembatas global. Asumsi: config/db.mjs adalah pool mysql2 (getConnection).
+  - Utang: daftar balasan tidak dipaginasi (maks 50 per komentar, jadi satu halaman bisa memuat hingga 50 x limit balasan). commentsCount memakai subquery per baris di semua daftar post; perlu diukur bila ramai (Phase 5). Panjang komentar dihitung dalam unit UTF-16 (emoji = 2). Belum ada edit komentar dan belum ada commentsCount di respons POST komentar (frontend menghitung sendiri atau muat ulang). app.mjs memasang createFavoritesRoutes dua kali (tidak berbahaya, tetapi mubazir; rapikan di tugas lain). Jalankan pnpm migrate (backup dulu, kedua perangkat) dan pnpm test.
+  - Berikutnya: P3C.

@@ -33,6 +33,7 @@ const toPostItem = (row, viewerId) => ({
         },
   likesCount: Number(row.likes_count),
   likedByMe: Boolean(Number(row.liked_by_me)),
+  commentsCount: Number(row.comments_count),
   isOwner: viewerId != null && row.user_id === viewerId,
 });
 
@@ -105,4 +106,11 @@ export const unlikePost = async (userId, postId) => {
   }
   await Post.removeLike(userId, postId);
   return { postId, isLiked: false, likesCount: await Post.countLikes(postId) };
+};
+
+// For other modules (comments). 404 if missing or not visible to the viewer.
+export const requireVisiblePost = async (postId, viewerId) => {
+  const row = await Post.findVisibleRef(postId, viewerId);
+  if (!row) throw new AppError(POST_NOT_FOUND, 404);
+  return { id: row.id, authorId: row.user_id };
 };

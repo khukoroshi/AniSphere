@@ -10,6 +10,7 @@ import { createWatchlistRoutes } from "./modules/watchlist/index.mjs";
 import { catalogRoutes } from "./modules/anime/index.mjs";
 import { createUsersRoutes } from "./modules/users/index.mjs";
 import { createFavoritesRoutes } from "./modules/favorites/index.mjs";
+import { createCommentsRoutes } from "./modules/comments/index.mjs";
 import { createPostsRoutes } from "./modules/posts/index.mjs";
 
 export const createApp = ({
@@ -38,6 +39,8 @@ export const createApp = ({
   app.use("/api/favorites", createFavoritesRoutes(limiters));
   app.use("/api/catalog", catalogRoutes);
   app.use("/api/favorites", createFavoritesRoutes(limiters));
+  // Comments routes first: /api/posts/:id/comments. Other paths fall through.
+  app.use("/api/posts", createCommentsRoutes(limiters));
   app.use("/api/posts", createPostsRoutes(limiters));
 
   // Endpoint utama

@@ -123,6 +123,7 @@ describe("POST /api/posts", () => {
     expect(Object.keys(res.body.data).sort()).toEqual([
       "anime",
       "author",
+      "commentsCount",
       "content",
       "createdAt",
       "id",
@@ -137,6 +138,7 @@ describe("POST /api/posts", () => {
       likesCount: 0,
       likedByMe: false,
       isOwner: true,
+      commentsCount: 0,
     });
     expect(new Date(res.body.data.createdAt).toISOString()).toBe(
       res.body.data.createdAt,
