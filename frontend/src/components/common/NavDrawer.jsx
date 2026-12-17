@@ -3,7 +3,15 @@ import { createPortal } from "react-dom";
 import { Link, NavLink } from "react-router-dom";
 
 import cx from "../../utils/cx";
-import { House, ListVideo, LogOut, Pencil, UserRound, X } from "./icons";
+import {
+  House,
+  ListVideo,
+  LogOut,
+  MessagesSquare,
+  Pencil,
+  UserRound,
+  X,
+} from "./icons";
 import {
   LINK_BUTTON_PRIMARY,
   LINK_BUTTON_SECONDARY,
@@ -111,6 +119,14 @@ export default function NavDrawer({
           <NavLink to="/" end className={itemClass} onClick={onClose}>
             <House size={18} aria-hidden="true" className="text-muted" />
             Home
+          </NavLink>
+          <NavLink to="/community" className={itemClass} onClick={onClose}>
+            <MessagesSquare
+              size={18}
+              aria-hidden="true"
+              className="text-muted"
+            />
+            Community
           </NavLink>
           {username && (
             <NavLink to="/myList" className={itemClass} onClick={onClose}>

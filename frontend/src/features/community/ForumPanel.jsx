@@ -1,11 +1,12 @@
 import { useId } from "react";
+import { Link } from "react-router-dom";
 
 import Card from "../../components/common/Card";
 import { MessagesSquare } from "../../components/common/icons";
+import { LINK_BUTTON_SECONDARY } from "../../components/common/linkButtonClasses";
 import cx from "../../utils/cx";
 
-// posts: [{ id, title, author }]. Empty until Phase 3. Rendered as plain text.
-function ForumPanel({ posts = [], className = "" }) {
+function ForumPanel({ className = "" }) {
   const titleId = useId();
 
   return (
@@ -19,26 +20,19 @@ function ForumPanel({ posts = [], className = "" }) {
           <MessagesSquare className="size-5" aria-hidden="true" />
         </span>
         <h2 id={titleId} className="text-lg font-semibold text-fg">
-          Discussion forum
+          Community
         </h2>
       </div>
-
-      {posts.length === 0 ? (
-        <p className="text-sm leading-6 text-muted">
-          Coming soon: talk about your favorite anime with other users.
-        </p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {posts.map((post) => (
-            <li key={post.id} className="py-2">
-              <p className="truncate text-sm font-medium text-fg">
-                {post.title}
-              </p>
-              <p className="truncate text-xs text-muted">{post.author}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <p className="text-sm leading-6 text-muted">
+        Talk about your favorite anime with other fans. Share a post and like
+        what others share.
+      </p>
+      <Link
+        to="/community"
+        className={cx(LINK_BUTTON_SECONDARY, "mt-auto self-start")}
+      >
+        Open community
+      </Link>
     </Card>
   );
 }

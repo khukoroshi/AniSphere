@@ -101,6 +101,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 - List bersama (D8C-2): features/watchlist/ListShared.jsx memuat SortHeader, ListTable (Card + caption + header terurut; baris sebagai children), StatusIndexCell, TitleCell (children = catatan MyList), StatCells, CardBadges, CardFooter. MyListTable/MyListCardRow dan PublicListTable/PublicListCard memakainya; sel poster, aksi, dan tombol catatan tetap di masing-masing. Perubahan tampilan tabel atau kartu list cukup di satu tempat.
 - Error halaman profil: ProfileError = Card + H1 + ErrorState inline (404/400 memakai prop message dan tautan Home; selain itu mapping ErrorState; 429 punya Retry). ProfileEditSkeleton (kotak yang sama dengan ProfileEditForm) dipakai halaman edit profil; ProfileSkeleton untuk halaman profil.
 - Audit kontras NumberStepper dan Pagination (D8C-2): lulus dari token (tepi border-strong 3,3 sampai 3,6; teks dan ikon di atas 4,5; fokus accent di atas 4,8). Disabled dikecualikan.
+- Tombol like (P3C, LikeButton): nama aksesibel TETAP "Like post by <displayName>" + aria-pressed; jumlah like ikut dibaca lewat teks sr-only. Saat request berjalan memakai aria-disabled (bukan disabled) agar fokus keyboard tidak hilang. Hati terisi memakai token danger (pengecualian semantik yang sama dengan favorit). Pembaruan optimistis, dikembalikan bila gagal.
 
 ## 8. Uji manual (ulang di akhir tiap chat desain)
 
@@ -148,6 +149,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | T1     | Judul romaji di server (skrip catalog:refresh)                                                                                                                                                                                                                                                                    | selesai                                  |
 | L1     | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                                                                                                                                                                                                                                             | selesai (kerangka; MainLayout menyusul). |
 | L2     | Terjemahan pesan server ke bahasa Inggris                                                                                                                                                                                                                                                                         | selesai                                  |
+| P3C    | Feed komunitas: /community, tab All dan Following, kartu post, form buat post, like, hapus post, Load more                                                                                                                                                                                                        | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -155,7 +157,7 @@ Urutan: baris unggulan (carousel + panel forum), hero, kotak hasil, isi.
 
 - Baris unggulan: grid 3 kolom di lg (carousel lg:col-span-2, panel forum 1 kolom); di bawah lg satu kolom (carousel dulu, panel forum ringkas di bawahnya).
 - Carousel: slide dari GET /catalog/anime/featured (maks 8). Gambar banner (fallback sampul besar), lencana skor dan format di kiri atas, judul, tombol (Details, + Watchlist, + Plan to Watch), titik indikator. Scroll-snap dan geser di ponsel, panah di laptop. role="region" aria-roledescription="carousel", slide diberi "n of total". Autoplay maks 6 detik per slide, berhenti saat hover, fokus, atau sentuh, ada tombol jeda, mati bila prefers-reduced-motion. Gambar slide pertama dimuat prioritas, sisanya lazy; rasio tetap agar tidak bergeser. Teks di atas gambar memakai putih dengan scrim gelap (pengecualian token). Item yang sudah ada di list pengguna menampilkan penanda "In your list: <status>" (dari WatchlistProvider) sebagai ganti dua tombol tambah.
-- Panel forum: wadah "Discussion forum - Coming soon" tanpa isi palsu; komponen menerima daftar postingan agar Phase 3 tinggal mengisi.
+- Panel komunitas (ForumPanel): kartu "Community" berisi satu kalimat ajakan dan tautan "Open community" ke /community. Tidak memuat daftar post.
 - Hero: wadah bg-subtle, border, tanpa kolom cari; teks, tab kategori di dalam wadah, dan chip "Results for ..." (dengan tombol hapus) saat ada ?q=.
 - Kotak hasil: bilah bg-subtle berisi ikon, label kecil, judul bagian, kontrol halaman (ikon panah, "Page N", label aksesibel), dan tombol tampilan grid/daftar. Kontrol halaman juga di bawah isi.
 - Grid kartu: 2 (default), 3 (sm), 4 (md), 6 (lg) kolom. Daftar: 1 (default), 2 (md), 3 (lg) kolom. Parameter URL: ?view=list (grid default) di samping ?q, ?page, ?filter.
@@ -237,3 +239,11 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Ruang untuk "Continue with Google" nanti: pemisah dan tombol masuk sebagai anak AuthCard di bawah form. Belum dirender.
 - Perilaku lama tidak berubah: login ke `state.from` (path internal) atau `/`, register ke `/login`.
 - Pengguna yang sudah login dan membuka /login atau /register dialihkan ke / (replace) oleh GuestRoute; keputusan diambil sekali saat status auth selesai dimuat, sehingga login di halaman itu tetap menuju state.from. AuthCard punya tautan 'Back to home'.
+
+## 17. Halaman Community (P3C)
+
+- Rute publik `/community` (satu kolom, `max-w-3xl`, dipusatkan). Tautan "Community" di header (mulai lg) dan di laci navigasi (semua ukuran), di bawah Home. Urutan: hero (H1), form buat post (tamu: kartu ajakan Log in / Sign up), H2 "Posts", tab, daftar.
+- Tab "All" dan "Following" berupa tautan (aria-current) di URL `?tab=following` (default `all`, memakai replace). Tab hanya tampil bagi yang login; tamu dengan ?tab=following dianggap `all`. CommunityFeed di-remount (key) saat status login berubah.
+- Kartu post (PostCard, `<article>` dalam `<ul>`): penulis (avatar dekoratif + displayName + @username, satu tautan ke /u/<username>), tanggal (`<time>`), teks (`whitespace-pre-wrap break-words`, teks biasa), anime tertaut (poster 48x72, judul romaji dari server, tautan ke /anime/<externalId>), like, jumlah komentar (tampilan saja, bukan tombol), "Delete" bila `isOwner` (ConfirmDialog; fokus pindah ke H2 "Posts" setelah berhasil).
+- Form (PostComposer): Textarea maks 1000 dengan penghitung (readOnly saat mengirim, draf tetap bila gagal), AnimePicker opsional (pencarian katalog GET /catalog/anime?q=, debounce 400 ms, minimal 2 huruf, maks 6 hasil, chip dengan tombol hapus). Pesan error dari server tampil di role="alert"; sukses lewat role="status".
+- Daftar: GET /posts atau /posts/following dengan page/limit=20; "Load more" menambah halaman berikutnya dan membuang id ganda; error halaman berikutnya tampil inline dengan tombol "Try again". Post baru masuk paling atas. Keadaan loading, kosong, dan error memakai StateBlocks (429 = pesan server + Retry).
