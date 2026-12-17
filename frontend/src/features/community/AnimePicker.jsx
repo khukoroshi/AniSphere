@@ -130,7 +130,7 @@ function AnimePicker({ value, onChange, disabled = false }) {
                       <span className="h-12 w-8 shrink-0 rounded-sm bg-border/60" />
                     )}
                     <span className="min-w-0">
-                      <span className="line-clamp-2 block break-words text-sm font-medium text-fg">
+                      <span className="line-clamp-2 block wrap-break-words text-sm font-medium text-fg">
                         {getAnimeTitle(item.title)}
                       </span>
                       <span className="block text-xs text-muted">

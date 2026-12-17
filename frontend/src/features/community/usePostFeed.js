@@ -92,7 +92,11 @@ export default function usePostFeed(tab) {
 
   const updatePost = useCallback((id, patch) => {
     setPosts((list) =>
-      list.map((post) => (post.id === id ? { ...post, ...patch } : post)),
+      list.map((post) => {
+        if (post.id !== id) return post;
+        const next = typeof patch === "function" ? patch(post) : patch;
+        return { ...post, ...next };
+      }),
     );
   }, []);
 

@@ -1,4 +1,8 @@
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
+// ...impor lain tetap...
+import cx from "../../utils/cx";
+import CommentSection from "./CommentSection";
 
 import Avatar from "../../components/common/Avatar";
 import Button from "../../components/common/Button";
@@ -27,9 +31,17 @@ const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 // Post text is plain text (PRD rule 11): never HTML. Line breaks are kept.
-function PostCard({ post, onLikeChange, onDelete }) {
+function PostCard({ post, onLikeChange, onCommentsChange, onDelete }) {
   const { author, anime } = post;
   const comments = post.commentsCount;
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const panelId = useId();
+  const countId = `${panelId}-count`;
+
+  const handleCommentsChange = (delta) =>
+    onCommentsChange?.(post.id, (current) => ({
+      commentsCount: Math.max(0, current.commentsCount + delta),
+    }));
 
   return (
     <Card as="article" className="p-4">
@@ -57,11 +69,9 @@ function PostCard({ post, onLikeChange, onDelete }) {
           {formatIsoDate(post.createdAt)}
         </time>
       </div>
-
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-fg">
+      <p className="mt-3 whitespace-pre-wrap wrap-break-words text-sm leading-6 text-fg">
         {post.content}
       </p>
-
       {anime && (
         <Link
           to={`/anime/${anime.externalId}`}
@@ -83,23 +93,34 @@ function PostCard({ post, onLikeChange, onDelete }) {
           )}
           <span className="min-w-0 flex-1 py-1.5 pr-3">
             <span className="block text-xs text-muted">Linked anime</span>
-            <span className="line-clamp-2 block break-words text-sm font-medium text-fg">
+            <span className="line-clamp-2 block wrap-break-words text-sm font-medium text-fg">
               {anime.title}
             </span>
             <span className="block text-xs text-muted">{anime.type}</span>
           </span>
         </Link>
       )}
-
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2">
         <LikeButton post={post} onChange={onLikeChange} />
-        <span className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted lg:min-h-9">
+        <button
+          type="button"
+          aria-expanded={commentsOpen}
+          aria-controls={commentsOpen ? panelId : undefined}
+          aria-describedby={countId}
+          aria-label={`Comments on post by ${author.displayName}`}
+          onClick={() => setCommentsOpen((open) => !open)}
+          className={cx(
+            "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm lg:min-h-9",
+            "hover:bg-border/40 focus-visible:outline-2 focus-visible:outline-accent",
+            commentsOpen ? "text-fg" : "text-muted hover:text-fg",
+          )}
+        >
           <MessagesSquare size={18} aria-hidden="true" />
           <span className="tabular-nums">{formatNumber(comments)}</span>
-          <span className="sr-only">
+          <span id={countId} className="sr-only">
             {comments === 1 ? "comment" : "comments"}
           </span>
-        </span>
+        </button>
         {post.isOwner && (
           <Button
             variant="danger"
@@ -112,6 +133,13 @@ function PostCard({ post, onLikeChange, onDelete }) {
           </Button>
         )}
       </div>
+      {commentsOpen && (
+        <CommentSection
+          id={panelId}
+          post={post}
+          onCountChange={handleCommentsChange}
+        />
+      )}
     </Card>
   );
 }

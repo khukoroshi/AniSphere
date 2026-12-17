@@ -121,6 +121,7 @@ function CommunityFeed({ tab, isAuthenticated }) {
               <PostCard
                 post={post}
                 onLikeChange={feed.updatePost}
+                onCommentsChange={feed.updatePost}
                 onDelete={setDeleteTarget}
               />
             </li>
