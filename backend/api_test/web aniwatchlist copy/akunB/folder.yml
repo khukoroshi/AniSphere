@@ -4,4 +4,7 @@ info:
   seq: 3
 
 request:
+  headers:
+    - name: X-CSRF-Token
+      value: "{{csrf2}}"
   auth: inherit

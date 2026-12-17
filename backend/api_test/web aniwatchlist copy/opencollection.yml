@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: web aniwatchlist copy
+  name: AniSphere
 config:
   proxy:
     inherit: true
@@ -13,6 +13,11 @@ config:
         username: ""
         password: ""
       bypassProxy: ""
+
+request:
+  headers:
+    - name: X-CSRF-Token
+      value: "{{csrf}}"
 bundled: false
 extensions:
   bruno:

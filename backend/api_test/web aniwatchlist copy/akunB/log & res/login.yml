@@ -5,19 +5,20 @@ info:
 
 http:
   method: POST
-  url: "{{base_url}}/auth/login"
+  url: "{{baseUrl2}}/auth/login"
   body:
     type: json
-    data: '{"email":"testing2@gmail.com","password":"testing123"}'
+    data: '{"email":"bob@example.com","password":"Password123"}'
   auth: inherit
 
 runtime:
   scripts:
     - type: after-response
       code: |-
-        const cookies = res.getHeader("set-cookie") || [];
-        const hit = cookies.map(c => c.match(/csrf_token=([^;]+)/)).find(Boolean);
-        if (hit) bru.setEnvVar("csrf2", hit[1]);
+        const raw = res.getHeader("set-cookie") || [];
+        const cookies = Array.isArray(raw) ? raw : [raw];
+        const csrf = cookies.find((c) => c.startsWith("csrf_token="));
+        if (csrf) bru.setEnvVar("csrf2", csrf.split(";")[0].split("=")[1]);
 
 settings:
   encodeUrl: true

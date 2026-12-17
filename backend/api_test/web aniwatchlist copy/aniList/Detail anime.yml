@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{base_url}}/catalog/anime?q=naruto"
+  url: http://[::1]:3000/api/catalog/anime?q=naruto
   params:
     - name: q
       value: naruto

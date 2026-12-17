@@ -1,0 +1,24 @@
+info:
+  name: Buat post
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/posts"
+  body:
+    type: json
+    data: '{ "content": "Post untuk tes komentar" }'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("postId", res.body.data.id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

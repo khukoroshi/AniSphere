@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{base_url}}/auth/profile"
+  url: "{{baseUrl2}}/auth/profile"
   headers:
     - name: X-CSRF-Token
       value: "{{csrf2}}"

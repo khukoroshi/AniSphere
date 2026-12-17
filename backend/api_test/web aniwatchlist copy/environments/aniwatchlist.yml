@@ -7,6 +7,20 @@ variables:
       type: number
       data: "20"
   - name: csrf
-    value: 67bf918a64d1526fffa0c93b0e1195485e3aa781ecd2fc1f46369205525e16a0
+    value: f55a744a43f92490d62fb308e862b45ed0b365b6d1823754be6ce96e4b9505b6
   - name: csrf2
-    value: 92b111b6ed8b27e2fe0396652789e480bda89e24fe6f26e2f910d0f7f266eba5
+    value: be4c6e22506062b86c8eb67f0b348b1924eaca818788ce352bf8791058f4765f
+  - name: postId
+    value:
+      type: number
+      data: "15"
+  - name: replyId
+    value:
+      type: number
+      data: "2"
+  - name: baseUrl2
+    value: http://127.0.0.1:3000/api
+  - name: commentId
+    value:
+      type: number
+      data: "1"

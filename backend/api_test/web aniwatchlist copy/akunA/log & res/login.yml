@@ -8,16 +8,17 @@ http:
   url: "{{base_url}}/auth/login"
   body:
     type: json
-    data: '{"email":"khukoroshi@gmail.com","password":"Khuk0r0SH!"}'
+    data: '{"email":"alice@example.com","password":"Password123"}'
   auth: inherit
 
 runtime:
   scripts:
     - type: after-response
       code: |-
-        const cookies = res.getHeader("set-cookie") || [];
-        const hit = cookies.map(c => c.match(/csrf_token=([^;]+)/)).find(Boolean);
-        if (hit) bru.setEnvVar("csrf", hit[1]);
+        const raw = res.getHeader("set-cookie") || [];
+        const cookies = Array.isArray(raw) ? raw : [raw];
+        const csrf = cookies.find((c) => c.startsWith("csrf_token="));
+        if (csrf) bru.setEnvVar("csrf", csrf.split(";")[0].split("=")[1]);
 
 settings:
   encodeUrl: true

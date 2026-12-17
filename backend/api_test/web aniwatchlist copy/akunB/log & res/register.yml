@@ -1,14 +1,14 @@
 info:
   name: register
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: POST
-  url: "{{base_url}}/auth/register"
+  url: "{{baseUrl2}}/auth/register"
   body:
     type: json
-    data: '{"name":"testing2","email":"testing2@gmail.com","password":"testing123"}'
+    data: '{ "name": "bob", "email": "bob@example.com", "password": "Password123" }'
   auth: inherit
 
 settings:

@@ -1,0 +1,24 @@
+info:
+  name: Buat balasan
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl2}}/posts/{{postId}}/comments"
+  body:
+    type: json
+    data: '{ "content": "Hi", "parentCommentId": {{commentId}} }'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("replyId", res.body.data.id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
