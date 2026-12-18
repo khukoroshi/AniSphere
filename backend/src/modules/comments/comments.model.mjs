@@ -13,7 +13,7 @@ const pageSql = ({ limit, offset }) =>
 
 const SELECT_COMMENT = `
   SELECT c.id, c.post_id, c.user_id, c.parent_comment_id, c.content,
-         c.created_at, u.us_name, up.display_name, up.accent
+        c.created_at, u.us_name, up.display_name, up.accent, up.avatar_url
   FROM post_comments c
   JOIN users u ON u.us_id = c.user_id
   LEFT JOIN user_profiles up ON up.user_id = c.user_id`;

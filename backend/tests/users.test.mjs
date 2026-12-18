@@ -72,6 +72,8 @@ describe("GET /api/users/:username", () => {
         "joinedAt",
         "stats",
         "username",
+        "avatarUrl",
+        "bannerUrl",
       ].sort(),
     );
     expect(res.body.data).toMatchObject({

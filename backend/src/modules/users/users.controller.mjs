@@ -7,6 +7,8 @@ import {
   getUserAnimeList,
   getUserFavoriteCharacters,
   getUserPosts,
+  setProfileImage,
+  removeProfileImage,
 } from "./users.service.mjs";
 
 export const getUserProfile = async (req, res) => {
@@ -75,4 +77,14 @@ export const getUserPostsHandler = async (req, res) => {
     req.query,
   );
   res.status(200).json({ status: "success", results: data.length, meta, data });
+};
+
+export const uploadImageHandler = (kind) => async (req, res) => {
+  const data = await setProfileImage(req.user.id, kind, req.file);
+  res.status(200).json({ status: "success", data });
+};
+
+export const removeImageHandler = (kind) => async (req, res) => {
+  const data = await removeProfileImage(req.user.id, kind);
+  res.status(200).json({ status: "success", data });
 };

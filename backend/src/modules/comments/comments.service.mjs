@@ -27,6 +27,8 @@ const toCommentItem = (row, viewerId, postAuthorId) => {
       username: row.us_name,
       displayName: row.display_name ?? row.us_name,
       accent: row.accent ?? "default",
+      accent: row.accent ?? "default",
+      avatarUrl: row.avatar_url ?? null,
     },
     isOwner,
     canDelete: isOwner || (viewerId != null && viewerId === postAuthorId),

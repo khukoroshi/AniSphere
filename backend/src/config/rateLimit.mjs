@@ -111,6 +111,10 @@ export const createRateLimiters = ({ enabled, limits }) => {
       keyGenerator: userKey,
       subject: "comment creation requests",
     }),
+    upload: make("upload", {
+      keyGenerator: userKey,
+      subject: "image upload requests",
+    }),
     userLists: make("userLists", { subject: "profile list requests" }),
   };
 };

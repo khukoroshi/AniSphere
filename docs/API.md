@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-17.
+> Terakhir diperbarui: 2026-12-18.
 
 ## 1. Konvensi Umum
 
@@ -36,7 +36,7 @@ Saat `NODE_ENV=production`, error tak terduga (status 500) selalu memakai `messa
 
 Body JSON yang rusak di request mana pun: 400, `status` "error", `message` "Request body is not valid JSON".
 
-**Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 429, 500, 502, 504.
+**Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 413, 429, 500, 502, 503, 504.
 
 **Pembatasan laju (rate limit)**
 
@@ -58,6 +58,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
 | `POST /posts`                                                                                                      | 10 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
 | `POST` / `DELETE /posts/:id/like`                                                                                  | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 | `POST /posts/:id/comments`                                                                                         | 20 / 15 menit  | user (sesi) | semua request ber-sesi dihitung; GET dan DELETE hanya kena batas global                 |
+| `PUT` / `DELETE /users/profile/avatar`, `PUT` / `DELETE /users/profile/banner`                                     | 10 / 15 menit  | user (sesi) | satu batas untuk keempatnya; semua request ber-sesi dihitung                            |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -159,7 +160,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 > Username = `users.us_name`. Respons camelCase dan TIDAK PERNAH memuat email, hash password, atau us_id.
 > Bentuk objek `Profile`:
-> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null }`
+> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null, avatarUrl: string|null, bannerUrl: string|null (selalu ada; null bila belum diunggah) }`
 > `Stats`: `{ total: number, byStatus: { "watching", "completed", "dropped", "plan to watch": number } (keempatnya selalu ada), episodesWatched: number, meanScore: number|null (1 desimal), scoreDistribution: { "1".."10": number } (selalu 10 kunci; kunci = bagian bulat skor, 8.5 masuk "8") }`
 
 #### `GET /users/:username`
@@ -183,7 +184,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 | `accent`      | string           | tidak | salah satu: `default` `violet` `teal` `orange` `pink` `green` (hanya KUNCI; null dan nilai lain 400). Bila tidak dikirim, nilai tersimpan tidak berubah (baris baru: `default`) |
 
 - **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
-- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...), 400 "Display name must be at most 20 characters"
+- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: ubah lewat endpoint gambar di bawah), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...), 400 "Display name must be at most 20 characters"
 - **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil.
 
 #### `POST /users/:username/follow`
@@ -203,6 +204,23 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Sukses 200:** `data: { username, isFollowing: false, followersCount }`
 - **Error:** sama seperti POST (400 diri sendiri memakai pesan yang sama)
 - **Catatan:** idempotent: berhenti mengikuti saat tidak mengikuti tetap 200.
+
+#### `PUT /users/profile/avatar` dan `PUT /users/profile/banner`
+
+- **Auth:** ya (CSRF wajib)
+- **Body:** `multipart/form-data` dengan SATU file di field `file`. Jangan set header Content-Type secara manual (biarkan browser/Axios mengisi boundary). Field teks lain atau file kedua ditolak 400.
+- **Aturan file:** hanya JPG, PNG, WebP, divalidasi dari isi file (bukan nama atau Content-Type). Avatar maks 2 MB, banner maks 4 MB. Server memperkecil gambar besar (avatar maks 512 px, banner maks 1600 px), tidak pernah memperbesar.
+- **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
+- **Error:** 400 file tidak ada, field salah, atau isi bukan JPG/PNG/WebP ("Image must be a JPG, PNG, or WebP file"), 401 belum login, 403 Invalid CSRF token, 413 file terlalu besar ("Avatar must be at most 2 MB" / "Banner must be at most 4 MB"), 429 pembatas laju (10 per 15 menit per user, dibagi empat endpoint gambar) atau Cloudinary sibuk, 502 / 504 Cloudinary gagal atau timeout, 503 "Image uploads are not available right now" (server tanpa konfigurasi Cloudinary)
+- **Catatan:** idempotent: mengunggah lagi menimpa gambar lama. URL berubah setiap unggahan (memuat versi), jadi cache tidak basi. Membuat baris profil bila belum ada (nilai lain tidak berubah). Gambar dirender lewat `<img>`; tetap perlakukan `avatarUrl`/`bannerUrl` sebagai URL dari server, bukan HTML.
+
+#### `DELETE /users/profile/avatar` dan `DELETE /users/profile/banner`
+
+- **Auth:** ya (CSRF wajib)
+- **Body:** tidak ada
+- **Sukses 200:** `data: Profile` (`avatarUrl` atau `bannerUrl` menjadi null)
+- **Error:** 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (dibagi dengan PUT), 502 / 504 Cloudinary gagal (URL tetap tersimpan, aman diulang), 503 bila ada gambar tetapi server tanpa konfigurasi Cloudinary
+- **Catatan:** idempotent: tanpa gambar tetap 200 dan Cloudinary tidak dipanggil. Juga menghapus file di Cloudinary.
 
 #### `GET /users/:username/favorites/anime`
 
@@ -343,7 +361,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 > Post adalah teks biasa (1-1000 karakter) dan WAJIB dirender sebagai teks, bukan HTML. Visibilitas mengikuti privasi penulis: post penulis berprofil privat hanya terlihat oleh penulisnya (tamu, pengguna lain, dan pengikut tidak melihatnya, juga di tab Following). Menjadi privat langsung menyembunyikan post lama; kembali publik memunculkannya lagi.
 > Bentuk objek `Post`:
-> `{ id: number, content: string, createdAt: string (ISO 8601), author: { username: string, displayName: string (default = username), accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" }, anime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music" }|null, likesCount: number, likedByMe: boolean, commentsCount: number, isOwner: boolean }`
+> `{ id: number, content: string, createdAt: string (ISO 8601), author: { username: string, displayName: string (default = username), accent: "default"|"violet"|"teal"|"orange"|"pink"|"green", avatarUrl: string|null }, anime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music" }|null, likesCount: number, likedByMe: boolean, commentsCount: number, isOwner: boolean }`
 > Daftar post (semua endpoint GET di bawah) memakai query `page` (bilangan bulat 1-1000, default 1) dan `limit` (bilangan bulat 1-50, default 20), terbaru dulu. Respons: `results`, `meta: { page, limit, hasNextPage }`, `data: [Post]`. Query strict: parameter lain, nilai tidak valid, atau parameter berulang = 400 ("Page must be a whole number from 1 to 1000" / "Limit must be a whole number from 1 to 50" / "Unknown parameter: ..."). Paginasi memakai offset, jadi post baru yang masuk saat pengguna menggulir bisa menggeser item antar halaman.
 > commentsCount = jumlah komentar utama dan balasan yang TERLIHAT bagi pemanggil (komentar penulis berprofil privat hanya terhitung bagi penulisnya; balasan di bawah komentar tersembunyi ikut tidak terhitung).
 
@@ -505,3 +523,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-16: L3: di production, error tak terduga (500) mengembalikan message "Internal server error" tanpa stack; pesan 4xx, 502, dan 504 tidak berubah. Di luar production perilaku tidak berubah. Struktur respons dan kode status tidak berubah.
 - 2026-12-16: Post dan like (P3A): GET /posts (auth opsional), GET /posts/following, POST /posts, DELETE /posts/:id, POST dan DELETE /posts/:id/like (idempotent, bukan toggle seperti rencana awal PRD), GET /users/:username/posts (privasi seperti favorit). Pembatas laju baru: buat post 10/15 menit per user; like dan unlike 60/15 menit per user (bersama); `userLists` kini dibagi empat endpoint. Body JSON rusak kini 400 dengan `status` "error" (sebelumnya `status` berupa angka 400) dan pesan "Request body is not valid JSON". Kontrak lain tidak berubah.
 - 2026-12-17: Komentar (P3B): GET, POST /posts/:id/comments dan DELETE /posts/:id/comments/:commentId (satu tingkat balasan, maks 50 balasan per komentar, teks biasa 1-500 karakter). Objek `Post` bertambah `commentsCount`. Pembatas laju baru: buat komentar 20/15 menit per user. Kontrak lain tidak berubah.
+- 2026-12-18: Gambar profil (P3E-1): PUT dan DELETE /users/profile/avatar dan /banner (multipart, file di memori, JPG/PNG/WebP dicek dari isi, avatar maks 2 MB, banner maks 4 MB, 413 bila terlalu besar, 503 bila Cloudinary tidak dikonfigurasi, pembatas laju 10/15 menit per user bersama untuk keempat endpoint). Objek `Profile` bertambah `avatarUrl` dan `bannerUrl`; `author` pada `Post` dan `Comment` bertambah `avatarUrl`. Kode status 413 dan 503 dipakai. Kontrak lain tidak berubah.

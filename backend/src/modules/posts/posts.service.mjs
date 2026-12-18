@@ -21,6 +21,7 @@ const toPostItem = (row, viewerId) => ({
     username: row.us_name,
     displayName: row.display_name ?? row.us_name,
     accent: row.accent ?? "default",
+    avatarUrl: row.avatar_url ?? null,
   },
   anime:
     row.anime_external_id == null

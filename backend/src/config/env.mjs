@@ -126,6 +126,7 @@ const RATE_LIMIT_DEFAULTS = {
   createPost: { env: "CREATE_POST", max: 10, windowMin: 15 },
   postLike: { env: "POST_LIKE", max: 60, windowMin: 15 },
   createComment: { env: "CREATE_COMMENT", max: 20, windowMin: 15 },
+  upload: { env: "UPLOAD", max: 10, windowMin: 15 },
   userLists: { env: "USER_LISTS", max: 60, windowMin: 1 },
 };
 
@@ -147,6 +148,27 @@ const rateLimitLimits = Object.fromEntries(
   }),
 );
 
+const parseCloudinary = () => {
+  const read = (key) => process.env[key]?.trim() || "";
+  const folder = read("CLOUDINARY_FOLDER") || "anisphere";
+  if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(folder)) {
+    throw new Error(
+      "Konfigurasi tidak valid: CLOUDINARY_FOLDER hanya boleh huruf, angka, _, -, dan / di tengah.",
+    );
+  }
+  const cloudName = read("CLOUDINARY_CLOUD_NAME");
+  const apiKey = read("CLOUDINARY_API_KEY");
+  const apiSecret = read("CLOUDINARY_API_SECRET");
+  return {
+    cloudName,
+    apiKey,
+    apiSecret,
+    folder,
+    // Server runs without Cloudinary: uploads answer 503.
+    enabled: Boolean(cloudName && apiKey && apiSecret),
+  };
+};
+
 const env = {
   port: process.env.PORT || 3000,
   nodeEnv: process.env.NODE_ENV || "development",
@@ -167,6 +189,7 @@ const env = {
     sameSite: parseCookieSameSite(process.env.COOKIE_SAMESITE, cookieSecure),
   },
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  cloudinary: parseCloudinary(),
   rateLimit: {
     enabled: parseBoolean(
       "RATE_LIMIT_ENABLED",

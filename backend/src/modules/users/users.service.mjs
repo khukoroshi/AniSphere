@@ -8,6 +8,12 @@ import {
 } from "../favorites/index.mjs";
 import User from "./users.model.mjs";
 import { listPostsByAuthor } from "../posts/index.mjs";
+import {
+  isCloudinaryConfigured,
+  uploadProfileImage,
+  deleteProfileImage,
+} from "../../integrations/cloudinary/index.mjs";
+import { detectImageType } from "../../utils/imageType.mjs";
 
 export const isEmailTaken = (email) => User.emailExists(email);
 export const findUserByEmail = (email) => User.findByEmail(email);
@@ -37,6 +43,8 @@ const buildProfile = async (row, viewerId) => {
     bio: row.bio ?? null,
     isPrivate,
     accent: row.accent ?? "default",
+    avatarUrl: row.avatar_url ?? null,
+    bannerUrl: row.banner_url ?? null,
     joinedAt: new Date(row.us_created_at).toISOString(),
     isSelf,
     followersCount: counts.followersCount,
@@ -75,6 +83,39 @@ export const updateOwnProfile = async (userId, input) => {
   const row = await User.findProfileById(userId);
   if (!row) throw new AppError(USER_NOT_FOUND, 404);
   return buildProfile(row, userId);
+};
+
+// kind is "avatar" | "banner" (fixed by the routes, never from the client).
+export const setProfileImage = async (userId, kind, file) => {
+  if (!detectImageType(file?.buffer)) {
+    throw new AppError("Image must be a JPG, PNG, or WebP file", 400);
+  }
+  const { url } = await uploadProfileImage({
+    userId,
+    kind,
+    buffer: file.buffer,
+  });
+  await User.setImageUrl(userId, kind, url);
+  const row = await User.findProfileById(userId);
+  if (!row) throw new AppError(USER_NOT_FOUND, 404);
+  return buildProfile(row, userId);
+};
+
+// Idempotent. Cloudinary first: if it fails, the DB keeps the URL and the
+// user can retry (no orphan file).
+export const removeProfileImage = async (userId, kind) => {
+  const row = await User.findProfileById(userId);
+  if (!row) throw new AppError(USER_NOT_FOUND, 404);
+  const column = `${kind}_url`;
+
+  if (row[column]) {
+    if (!isCloudinaryConfigured()) {
+      throw new AppError("Image uploads are not available right now", 503);
+    }
+    await deleteProfileImage({ userId, kind });
+    await User.setImageUrl(userId, kind, null);
+  }
+  return buildProfile({ ...row, [column]: null }, userId);
 };
 
 const resolveFollowTarget = async (viewerId, username) => {

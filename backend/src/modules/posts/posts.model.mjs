@@ -15,7 +15,7 @@ const pageSql = ({ limit, offset }) =>
 // The first three `?` are the viewer id: liked_by_me, then comments_count (x2).
 const SELECT_POST = `
   SELECT p.id, p.user_id, p.content, p.created_at,
-         u.us_name, up.display_name, up.accent,
+         u.us_name, up.display_name, up.accent, up.avatar_url,
          c.external_id AS anime_external_id,
          c.title AS anime_title,
          c.cover_image AS anime_cover,

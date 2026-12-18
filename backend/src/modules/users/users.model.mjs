@@ -2,10 +2,12 @@ import db from "../../config/db.mjs";
 
 const PROFILE_SELECT = `
   SELECT u.us_id, u.us_name, u.us_created_at,
-         p.display_name, p.bio, p.is_private, p.accent
+        p.display_name, p.bio, p.is_private, p.accent,
+        p.avatar_url, p.banner_url
   FROM users u
   LEFT JOIN user_profiles p ON p.user_id = u.us_id`;
 
+const IMAGE_COLUMNS = { avatar: "avatar_url", banner: "banner_url" };
 const User = {
   // Existence check only, so it selects a single column.
   emailExists: async (email) => {
@@ -101,6 +103,18 @@ const User = {
          is_private = VALUES(is_private),
          accent = COALESCE(?, accent)`,
       [userId, displayName, bio, isPrivate, accent, accent],
+    );
+  },
+
+  // Creates the profile row if missing. url = null clears the image.
+  // The column name comes from IMAGE_COLUMNS, never from user input.
+  setImageUrl: async (userId, kind, url) => {
+    const column = IMAGE_COLUMNS[kind];
+    if (!column) throw new Error(`Unknown image kind "${kind}"`);
+    await db.execute(
+      `INSERT INTO user_profiles (user_id, ${column}) VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE ${column} = VALUES(${column})`,
+      [userId, url],
     );
   },
 

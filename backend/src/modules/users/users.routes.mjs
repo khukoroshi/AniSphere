@@ -15,8 +15,11 @@ import {
   getUserAnimeListHandler,
   getUserFavoriteCharactersHandler,
   getUserPostsHandler,
+  uploadImageHandler,
+  removeImageHandler,
 } from "./users.controller.mjs";
 import { listPostsQuerySchema } from "../posts/index.mjs";
+import { receiveImage } from "./users.upload.mjs";
 
 // Factory because the per-user limiter is injected from app.mjs.
 export const createUsersRoutes = (limiters) => {
@@ -29,6 +32,23 @@ export const createUsersRoutes = (limiters) => {
     validate(updateProfileSchema),
     updateMyProfile,
   );
+
+  // One limiter instance for all four image routes (per user).
+  for (const kind of ["avatar", "banner"]) {
+    router.put(
+      `/profile/${kind}`,
+      protect,
+      limiters.upload,
+      ...receiveImage(kind),
+      uploadImageHandler(kind),
+    );
+    router.delete(
+      `/profile/${kind}`,
+      protect,
+      limiters.upload,
+      removeImageHandler(kind),
+    );
+  }
 
   router.get(
     "/:username",
