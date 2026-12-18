@@ -46,9 +46,9 @@
 - GET /users/:username/anime: ?limit= (1-50) mengurutkan terakhir diperbarui dulu dan menambah total; tanpa limit perilaku lama (id DESC, tanpa total). Item selalu memuat updatedAt. Baris lama migrasi 001 punya updatedAt sama sampai diubah.
 - Halaman list publik: rute /u/:username/list (read-only, bisa dibuka siapa saja); PublicAnime diadaptasi ke bentuk anim\_\* oleh publicAnimeAdapter agar komponen MyList dipakai ulang; MyList milik pemilik tidak berubah.
 - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
-- Lingkup Phase 3 (2026-12-16): irisan pertama post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar (avatar, banner) menyusul.
+- Lingkup Phase 3 (2026-12-16): post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar: P3E-1 (backend) selesai, P3E-2 (frontend) berikutnya.
 - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
-- Rencana publish (usulan, setelah Relations dan laci navigasi): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
+- Rencana publish (usulan, setelah Relations, halaman /users dan /about, dan laci navigasi): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
 
 ## 4. Rencana Berikutnya
 
@@ -56,11 +56,15 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. P3E: upload avatar dan banner (Cloudinary).
+1. P3E-2 (frontend): unggah avatar dan banner di edit profil; tampilkan avatar di profil, PostCard, dan komentar.
 2. Relations di Detail (tugas kecil, belum dijadwalkan).
-3. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-5. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+3. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
+4. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
+5. A1 (frontend): halaman /about, isi sementara.
+6. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+7. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+8. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+9. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -115,7 +119,7 @@ Urutan yang tersisa:
   - Utang: paginasi offset: menghapus komentar utama saat Load more masih tersedia bisa membuat satu komentar terlewat (kursor dipertimbangkan di Phase 5). Daftar balasan tidak dipaginasi (maks 50 per komentar, mengikuti API). Hitungan setelah hapus 404 hanya perkiraan sampai muat ulang. Belum ada edit komentar. Avatar komentar masih inisial (menunggu P3E). moreCommentsMessage menduplikasi moreErrorMessage di Community.jsx (bisa digabung ke satu helper bersama). Pesan 500 production ("Internal server error") ditampilkan apa adanya pada aksi komentar. Belum diuji di browser: asumsi bentuk toLoadError dan toActionMessage dari profileErrors.js.
   - Berikutnya: P3E (upload avatar dan banner, Cloudinary).
 - **2026-12-18** — P3E-1 (upload avatar dan banner ke Cloudinary, backend)
-  - Selesai: (1) Migrasi 012 TIDAK diperlukan: avatar_url dan banner_url sudah ada sejak migrasi 005. (2) PUT dan DELETE /users/profile/avatar dan /banner (auth + CSRF), multipart field "file", file di memori (multer memoryStorage), tidak ke disk. (3) JPG/PNG/WebP dicek dari byte awal file (utils/imageType.mjs), avatar maks 2 MB, banner maks 4 MB; terlalu besar 413, format salah 400. (4) integrations/cloudinary: public_id tetap <CLOUDINARY_FOLDER>/<avatar|banner>-<userId> (overwrite), URL tersimpan = secure_url berversi, DELETE ikut menghapus di Cloudinary. (5) avatarUrl dan bannerUrl di objek Profile; avatarUrl dan bannerUrl di objek Profile; avatarUrl di author Post dan Comment. (6) Pembatas laju upload 10/15 menit per user. (7) Tanpa env Cloudinary server tetap jalan, upload = 503. (8) Tes profileImages.test.mjs (Cloudinary di-mock), tes profileImages.test.mjs juga mencakup avatarUrl penulis komentar, API.md dan .env.example diperbarui.
+  - Selesai: (1) Migrasi 012 TIDAK diperlukan: avatar_url dan banner_url sudah ada sejak migrasi 005. (2) PUT dan DELETE /users/profile/avatar dan /banner (auth + CSRF), multipart field "file", file di memori (multer memoryStorage), tidak ke disk. (3) JPG/PNG/WebP dicek dari byte awal file (utils/imageType.mjs), avatar maks 2 MB, banner maks 4 MB; terlalu besar 413, format salah 400. (4) integrations/cloudinary: public_id tetap <CLOUDINARY_FOLDER>/<avatar|banner>-<userId> (overwrite), URL tersimpan = secure_url berversi, DELETE ikut menghapus di Cloudinary. (5) avatarUrl dan bannerUrl di objek Profile; avatarUrl di author Post dan Comment. (6) Pembatas laju upload 10/15 menit per user. (7) Tanpa env Cloudinary server tetap jalan, upload = 503. (8) Tes profileImages.test.mjs (Cloudinary di-mock, juga mencakup avatarUrl penulis komentar), API.md dan .env.example diperbarui.
   - File baru: backend/src/utils/imageType.mjs, backend/src/integrations/cloudinary/{index,cloudinary.client}.mjs, backend/src/modules/users/users.upload.mjs, backend/tests/profileImages.test.mjs
   - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/modules/users/{users.model,users.service,users.controller,users.routes}.mjs, backend/src/modules/posts/{posts.model,posts.service}.mjs, backend/tests/users.test.mjs (daftar kunci profil), backend/.env.example, backend/package.json (multer, cloudinary), backend/src/modules/comments/{comments.model,comments.service}.mjs, docs/API.md, docs/PROGRESS.md
   - File dihapus: -
