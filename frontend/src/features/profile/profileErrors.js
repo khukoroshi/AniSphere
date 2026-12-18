@@ -27,3 +27,34 @@ export function toLoadError(error) {
     message: error.response?.data?.message ?? null,
   };
 }
+
+// Messages for avatar/banner upload and remove (by status code, not text).
+export function toImageActionMessage(error) {
+  const status = error?.response?.status;
+  const serverMessage = error?.response?.data?.message;
+
+  if (status === 401) return null;
+
+  if (!error?.response) {
+    return "Can't reach the server. Check your connection and try again.";
+  }
+
+  switch (status) {
+    case 400:
+      return (
+        serverMessage ||
+        "This file can't be used. Choose a JPG, PNG, or WebP image."
+      );
+    case 413:
+      return "That image is too large. Choose a smaller one.";
+    case 429:
+      return serverMessage || "Too many image changes. Try again later.";
+    case 502:
+    case 504:
+      return "The image service isn't responding. Try again in a moment.";
+    case 503:
+      return "Image uploads aren't available right now. Try again later.";
+    default:
+      return toActionMessage(error);
+  }
+}

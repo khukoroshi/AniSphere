@@ -32,7 +32,12 @@ function CommentItem({ comment, isAuthenticated, onReply, onDelete }) {
           className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md ${FOCUS}`}
         >
           <span aria-hidden="true">
-            <Avatar name={author.displayName} size="sm" />
+            <Avatar
+              src={author.avatarUrl}
+              name={author.displayName}
+              size="sm"
+              decorative
+            />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-fg">

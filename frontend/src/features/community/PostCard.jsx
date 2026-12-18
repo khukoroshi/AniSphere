@@ -51,7 +51,12 @@ function PostCard({ post, onLikeChange, onCommentsChange, onDelete }) {
           className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md ${FOCUS}`}
         >
           <span aria-hidden="true">
-            <Avatar name={author.displayName} size="md" />
+            <Avatar
+              src={author.avatarUrl}
+              name={author.displayName}
+              size="md"
+              decorative
+            />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-fg">

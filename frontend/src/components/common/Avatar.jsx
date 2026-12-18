@@ -17,9 +17,16 @@ function getInitials(name) {
     .join("");
 }
 
-export default function Avatar({ src, name, size = "md", className = "" }) {
+export default function Avatar({
+  src,
+  name,
+  size = "md",
+  decorative = false,
+  className = "",
+}) {
   const [failedSrc, setFailedSrc] = useState(null);
   const showImage = Boolean(src) && src !== failedSrc;
+  const labelled = !decorative && Boolean(name);
 
   return (
     <span
@@ -32,12 +39,18 @@ export default function Avatar({ src, name, size = "md", className = "" }) {
       {showImage ? (
         <img
           src={src}
-          alt={name ?? ""}
+          alt={decorative ? "" : (name ?? "")}
           className="size-full object-cover"
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <span aria-label={name || undefined}>{getInitials(name)}</span>
+        <span
+          role={labelled ? "img" : undefined}
+          aria-label={labelled ? name : undefined}
+          aria-hidden={decorative || undefined}
+        >
+          {getInitials(name)}
+        </span>
       )}
     </span>
   );

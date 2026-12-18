@@ -75,3 +75,19 @@ export async function getProfileAnimeList(username, { signal, limit } = {}) {
     total: Number.isFinite(body.total) ? body.total : items.length,
   };
 }
+
+// kind: "avatar" | "banner" (internal constant, never user input).
+export async function uploadProfileImage(kind, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await api.put(`/users/profile/${kind}`, formData);
+
+  return response.data.data;
+}
+
+export async function removeProfileImage(kind) {
+  const response = await api.delete(`/users/profile/${kind}`);
+
+  return response.data.data;
+}

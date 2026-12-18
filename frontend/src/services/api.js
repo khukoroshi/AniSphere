@@ -31,6 +31,11 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // FormData: let the browser set multipart + boundary itself.
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  }
+
   if (CSRF_METHODS.includes(config.method?.toLowerCase())) {
     const csrfToken = getCookie("csrf_token");
 

@@ -66,11 +66,13 @@ function Profile() {
     content = (
       <ProfileLayout
         accent={profile.accent}
-        banner={<ProfileBanner />}
+        banner={<ProfileBanner src={profile.bannerUrl} />}
         avatar={
           <Avatar
+            src={profile.avatarUrl}
             name={profile.displayName}
             size="xl"
+            decorative
             className="lg:size-56 lg:text-7xl"
           />
         }

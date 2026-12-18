@@ -2,13 +2,13 @@
 
 > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
 > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-18.
+> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-19.
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** Phase 3 (P3E-2)
+- **Berikutnya:** Relations di Detail
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -48,23 +48,22 @@
 - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
 - Lingkup Phase 3 (2026-12-16): post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar: P3E-1 (backend) selesai, P3E-2 (frontend) berikutnya.
 - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
-- Rencana publish (usulan, setelah Relations, halaman /users dan /about, dan laci navigasi): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
+- Rencana publish (usulan, setelah Relations, halaman /users dan /about, laci navigasi, lalu buat README.MD di repo): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2.
 
 Urutan yang tersisa:
 
-1. P3E-2 (frontend): unggah avatar dan banner di edit profil; tampilkan avatar di profil, PostCard, dan komentar.
-2. Relations di Detail (tugas kecil, belum dijadwalkan).
-3. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
-4. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
-5. A1 (frontend): halaman /about, isi sementara.
-6. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-7. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-8. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-9. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. Relations di Detail (tugas kecil, belum dijadwalkan).
+2. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
+3. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
+4. A1 (frontend): halaman /about, isi sementara.
+5. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -100,16 +99,8 @@ Urutan yang tersisa:
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 - Database: DB1 (pensiun animes_legacy).
 - Keamanan: L3 (pesan 500 generik di produksi).
-- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend).
+- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend).
 
-- **2026-12-17** — P3C (feed komunitas, frontend)
-  - Selesai: butir 1 sampai 10 selesai penuh. (1) Halaman /community, tautan "Community" di header (lg) dan laci; ForumPanel diubah dari placeholder menjadi kartu dengan tautan ke /community. (2) Tab All dan Following (?tab=, replace; Following hanya bila login). (3) PostCard: penulis, tanggal, teks biasa (baris baru terjaga), anime tertaut, like, jumlah komentar (tampilan saja). (4) PostComposer: maks 1000 dengan penghitung, AnimePicker lewat GET /catalog/anime?q=, tamu melihat ajakan login. (5) Like dan unlike optimistis dengan rollback, cegah klik ganda. (6) Hapus post sendiri lewat ConfirmDialog. (7) Load more dengan dedupe id. (8) Keadaan loading, kosong, error, 429 lewat StateBlocks. (9) Bahasa Inggris, token warna, aksesibel. (10) DESIGN.md diperbarui (bagian 7, 9, 10, 17).
-  - File baru: frontend/src/pages/Community.jsx, frontend/src/features/community/{usePostFeed.js,PostCard.jsx,PostComposer.jsx,AnimePicker.jsx,LikeButton.jsx}
-  - File diubah: frontend/src/App.jsx, frontend/src/components/common/{Header,NavDrawer}.jsx, frontend/src/features/community/ForumPanel.jsx, docs/DESIGN.md, docs/PROGRESS.md
-  - File dihapus: -
-  - Keputusan baru: tab disimpan di URL (?tab=following); tamu hanya melihat feed All tanpa tab. Like memakai update optimistis lalu disamakan dengan respons server; tombol memakai aria-disabled saat pending agar fokus tidak hilang. Post baru dari form langsung ditaruh paling atas feed aktif (dedupe id). CommunityFeed di-remount (key) saat status login berubah agar likedByMe dan isOwner selalu segar. Pencarian anime di form memakai debounce 400 ms dan batas laju katalog yang sama (60/menit per IP). ForumPanel tidak lagi menerima prop posts. Tidak ada library baru dan tidak ada perubahan backend atau API.md.
-  - Utang: paginasi offset bisa menggeser item bila ada post baru saat menggulir (id ganda dibuang, tetapi satu item bisa terlewat; kursor dipertimbangkan di Phase 5). Pesan 500 production ("Internal server error") ditampilkan apa adanya pada aksi like, hapus, dan buat post. Setelah "Load more" halaman terakhir, tombol hilang dan fokus kembali ke body. Avatar penulis masih inisial (menunggu P3E). Judul tab browser untuk /community belum diatur.
-  - Berikutnya: P3D (komentar, frontend).
 - **2026-12-17** — P3D (komentar di feed, frontend)
   - Selesai: butir 1 sampai 7 selesai penuh. (1) Jumlah komentar di PostCard jadi tombol buka/tutup (aria-expanded); komentar baru diambil saat dibuka. (2) Komentar utama terlama dulu dengan "Load more comments", balasan satu tingkat. (3) Form komentar dan balasan (maks 500 dengan penghitung), tamu melihat ajakan Log in. (4) Hapus bila canDelete lewat ConfirmDialog. (5) commentsCount di feed +1 setelah tambah, -(1 + jumlah balasan) setelah hapus. (6) Keadaan loading, kosong, error, 404, 409, 429; teks biasa, UI Inggris, token warna, tanpa library baru. (7) DESIGN.md diperbarui (bagian 7, 9, 17).
   - File baru: frontend/src/features/community/{useComments.js,CommentSection.jsx,CommentItem.jsx,CommentForm.jsx}
@@ -126,3 +117,11 @@ Urutan yang tersisa:
   - Keputusan baru: upload memakai PUT (idempotent, menimpa), bukan POST. Satu pembatas `upload` dipakai PUT dan DELETE kedua jenis gambar (DELETE juga memanggil Cloudinary). Urutan middleware: protect, pembatas laju, cek Cloudinary aktif (503), multer, cek isi file. DELETE memanggil Cloudinary lebih dulu, baru mengosongkan database (gagal = URL tetap, aman diulang); DELETE tanpa gambar tersimpan tidak memanggil Cloudinary dan tidak butuh konfigurasi. Gambar diperkecil di Cloudinary (avatar maks 512 px, banner maks 1600 px, mode limit) dan allowed_formats jpg/png/webp sebagai lapis kedua. Nilai CLOUDINARY_FOLDER divalidasi saat start. Gambar profil privat tetap tampil di profil (seperti displayName dan bio); post penulis privat sudah disembunyikan oleh aturan post. PUT /users/profile tetap menolak avatarUrl/bannerUrl (strict). Migrasi terbaru tetap 011.
   - Utang: Cek byte awal tidak membuktikan gambar utuh (Cloudinary menolak yang rusak: 400 "Image could not be processed"). Belum ada penghapusan file Cloudinary saat akun dihapus (belum ada fitur hapus akun). Upload 4 MB ditampung di memori per permintaan; dibatasi pembatas laju 10/15 menit per user. .env.test tidak berisi CLOUDINARY\_\*; jika .env asli berisi kunci, tes tetap aman karena integrasi di-mock. Belum diuji di browser dengan Cloudinary sungguhan (hanya uji manual curl).
   - Berikutnya: P3E-2 (frontend: unggah avatar dan banner di halaman edit profil, tampilan avatar di profil, PostCard, dan komentar).
+- **2026-12-18** — P3E-2 (unggah avatar dan banner, frontend)
+  - Selesai: (1) Bagian "Profile images" di edit profil: pilih file, pratinjau lokal, Upload, Cancel, Remove (ConfirmDialog) untuk avatar dan banner. (2) Cek klien JPG/PNG/WebP, avatar maks 2 MB, banner maks 4 MB; FormData field "file"; header Content-Type default dihapus dari services/api.js agar boundary multipart benar; CSRF tetap terkirim. (3) Status "Uploading…" (role="status"), cegah klik ganda (ref + disabled), pesan 400/413/429/502/503/504 per kode status, draf tetap bila gagal. (4) Layar diperbarui dari respons server tanpa muat ulang. (5) avatarUrl tampil di Profile, PostCard, CommentItem dengan cadangan inisial; bannerUrl menggantikan gradien (gradien tetap jadi dasar dan cadangan). (6) Header/auth: tidak ada avatar di data sesi, dicatat sebagai utang. (7) alt: avatar dekoratif (prop decorative) di semua tempat karena nama sudah tampil. (8) DESIGN.md diperbarui.
+  - File baru: frontend/src/features/profile/ProfileImages.jsx
+  - File diubah: frontend/src/services/api.js, frontend/src/features/profile/{profileApi.js,profileErrors.js,ProfileBanner.jsx,ProfileEditForm.jsx}, frontend/src/components/common/Avatar.jsx, frontend/src/pages/Profile.jsx, frontend/src/features/community/{PostCard.jsx,CommentItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md
+  - File dihapus: -
+  - Keputusan baru: header Content-Type: application/json dihapus dari instance Axios (Axios 1.x mengubah FormData menjadi JSON bila header itu ada; body objek tetap otomatis JSON). ProfileImages menyimpan URL gambarnya sendiri dan memperbarui hanya field yang berubah (dua upload paralel tidak saling menimpa); form teks tidak ikut ter-reset. Foto banner dibuat absolute di atas gradien supaya tinggi asli foto tidak meregangkan grid. Tidak ada library baru; tidak ada perubahan backend atau API.md, interceptor request di services/api.js menghapus Content-Type bila body adalah FormData (lebih kuat daripada hanya mengandalkan header default).
+  - Utang: Header belum bisa menampilkan avatar: login dan GET /auth/profile hanya memuat id, name, email (bukan avatarUrl); butuh perubahan backend atau request tambahan GET /users/:username (belum dijadwalkan). Cek tipe di klien memakai file.type (MIME dari browser), server tetap otoritas. Belum ada crop atau zoom; banner dipotong object-cover. Remove saat ada draf tidak membuang draf (disengaja). Belum diuji di browser dengan Cloudinary sungguhan; frontend belum punya test runner. Avatar belum lazy-load di feed, untuk produksi, ganti API key Cloudinary root dengan key berizin terbatas (upload dan hapus saja). Uji lokal dengan key non-root sempat 403. Log backend hanya menampilkan "unexpected status code - 403" tanpa isi pesan Cloudinary (perbaikan kecil di cloudinary.client.mjs, tugas terpisah).
+  - Berikutnya: Relations di Detail.

@@ -9,6 +9,7 @@ import ProfileAccentPicker from "./ProfileAccentPicker";
 import { toAccentKey } from "./profileAccents";
 import { updateProfile } from "./profileApi";
 import { toActionMessage } from "./profileErrors";
+import ProfileImages from "./ProfileImages";
 
 const DISPLAY_NAME_MAX = 20;
 const BIO_MAX = 500;
@@ -129,6 +130,8 @@ function ProfileEditForm({ profile }) {
       )}
 
       <fieldset disabled={saving} className="min-w-0 space-y-6">
+        <ProfileImages profile={profile} />
+
         <Input
           id="displayName"
           name="displayName"
@@ -207,11 +210,6 @@ function ProfileEditForm({ profile }) {
             clearFeedback();
           }}
         />
-
-        <div>
-          <p className="text-sm font-medium">Avatar and banner</p>
-          <p className="text-sm italic text-muted">Coming soon.</p>
-        </div>
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">

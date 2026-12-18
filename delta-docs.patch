@@ -1,133 +1,166 @@
-diff --git a/docs/BRIEFING.md b/docs/BRIEFING.md
-index 5503562..a12d101 100644
---- a/docs/BRIEFING.md
-+++ b/docs/BRIEFING.md
-@@ -27,8 +27,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
+diff --git a/docs/API.md b/docs/API.md
+index 9854cc8..a3447aa 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -3,7 +3,7 @@
+ > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
+ > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
+ > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
+-> Terakhir diperbarui: 2026-12-17.
++> Terakhir diperbarui: 2026-12-18.
  
- ## Kondisi (2026-12-17)
+ ## 1. Konvensi Umum
  
--Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C.
--Berikutnya: Phase 3 P3D (Frontend): komentar. Lingkup sudah diputuskan (PROGRESS bagian 3); gambar memakai Cloudinary di P3E.
-+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D.
-+Berikutnya: Phase 3 P3E. Lingkup sudah diputuskan (PROGRESS bagian 3); gambar memakai Cloudinary di P3E.
- Belum dijadwalkan (lihat PROGRESS bagian 4): Relations di Detail, laci navigasi (?limit=3), email transaksional, login Google.
- Migrasi terbaru: 011 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`).
- Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalankan di kedua perangkat bila belum.
-diff --git a/docs/DESIGN.md b/docs/DESIGN.md
-index 0b68054..8e95446 100644
---- a/docs/DESIGN.md
-+++ b/docs/DESIGN.md
-@@ -102,6 +102,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
- - Error halaman profil: ProfileError = Card + H1 + ErrorState inline (404/400 memakai prop message dan tautan Home; selain itu mapping ErrorState; 429 punya Retry). ProfileEditSkeleton (kotak yang sama dengan ProfileEditForm) dipakai halaman edit profil; ProfileSkeleton untuk halaman profil.
- - Audit kontras NumberStepper dan Pagination (D8C-2): lulus dari token (tepi border-strong 3,3 sampai 3,6; teks dan ikon di atas 4,5; fokus accent di atas 4,8). Disabled dikecualikan.
- - Tombol like (P3C, LikeButton): nama aksesibel TETAP "Like post by <displayName>" + aria-pressed; jumlah like ikut dibaca lewat teks sr-only. Saat request berjalan memakai aria-disabled (bukan disabled) agar fokus keyboard tidak hilang. Hati terisi memakai token danger (pengecualian semantik yang sama dengan favorit). Pembaruan optimistis, dikembalikan bila gagal.
-+- Tombol komentar (P3D, PostCard): nama aksesibel TETAP "Comments on post by <displayName>" + aria-expanded (disclosure, bukan aria-pressed); jumlah dibaca lewat aria-describedby. Tombol "Reply" di komentar memakai pola sama ("Reply to <displayName>"). Panel komentar hanya dirender (dan diambil) saat terbuka.
+@@ -36,7 +36,7 @@ Saat `NODE_ENV=production`, error tak terduga (status 500) selalu memakai `messa
  
- ## 8. Uji manual (ulang di akhir tiap chat desain)
+ Body JSON yang rusak di request mana pun: 400, `status` "error", `message` "Request body is not valid JSON".
  
-@@ -150,6 +151,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
- | L1     | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                                                                                                                                                                                                                                             | selesai (kerangka; MainLayout menyusul). |
- | L2     | Terjemahan pesan server ke bahasa Inggris                                                                                                                                                                                                                                                                         | selesai                                  |
- | P3C    | Feed komunitas: /community, tab All dan Following, kartu post, form buat post, like, hapus post, Load more                                                                                                                                                                                                        | selesai                                  |
-+| P3D    | Komentar di feed: tombol buka/tutup di PostCard, daftar + balasan satu tingkat, form, hapus, Load more                                                                                                                                                                                                            | selesai                                  |
+-**Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 429, 500, 502, 504.
++**Kode status yang dipakai:** 200, 201, 400, 401, 403, 404, 409, 413, 429, 500, 502, 503, 504.
  
- ## 10. Halaman Home (D3)
+ **Pembatasan laju (rate limit)**
  
-@@ -244,6 +246,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
+@@ -58,6 +58,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
+ | `POST /posts`                                                                                                      | 10 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+ | `POST` / `DELETE /posts/:id/like`                                                                                  | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
+ | `POST /posts/:id/comments`                                                                                         | 20 / 15 menit  | user (sesi) | semua request ber-sesi dihitung; GET dan DELETE hanya kena batas global                 |
++| `PUT` / `DELETE /users/profile/avatar`, `PUT` / `DELETE /users/profile/banner`                                     | 10 / 15 menit  | user (sesi) | satu batas untuk keempatnya; semua request ber-sesi dihitung                            |
  
- - Rute publik `/community` (satu kolom, `max-w-3xl`, dipusatkan). Tautan "Community" di header (mulai lg) dan di laci navigasi (semua ukuran), di bawah Home. Urutan: hero (H1), form buat post (tamu: kartu ajakan Log in / Sign up), H2 "Posts", tab, daftar.
- - Tab "All" dan "Following" berupa tautan (aria-current) di URL `?tab=following` (default `all`, memakai replace). Tab hanya tampil bagi yang login; tamu dengan ?tab=following dianggap `all`. CommunityFeed di-remount (key) saat status login berubah.
--- Kartu post (PostCard, `<article>` dalam `<ul>`): penulis (avatar dekoratif + displayName + @username, satu tautan ke /u/<username>), tanggal (`<time>`), teks (`whitespace-pre-wrap break-words`, teks biasa), anime tertaut (poster 48x72, judul romaji dari server, tautan ke /anime/<externalId>), like, jumlah komentar (tampilan saja, bukan tombol), "Delete" bila `isOwner` (ConfirmDialog; fokus pindah ke H2 "Posts" setelah berhasil).
-+- Kartu post (PostCard, `<article>` dalam `<ul>`): penulis (avatar dekoratif + displayName + @username, satu tautan ke /u/<username>), tanggal (`<time>`), teks (`whitespace-pre-wrap break-words`, teks biasa), anime tertaut (poster 48x72, judul romaji dari server, tautan ke /anime/<externalId>), like, tombol jumlah komentar (aria-expanded, membuka panel komentar), "Delete" bila `isOwner` (ConfirmDialog; fokus pindah ke H2 "Posts" setelah berhasil).
- - Form (PostComposer): Textarea maks 1000 dengan penghitung (readOnly saat mengirim, draf tetap bila gagal), AnimePicker opsional (pencarian katalog GET /catalog/anime?q=, debounce 400 ms, minimal 2 huruf, maks 6 hasil, chip dengan tombol hapus). Pesan error dari server tampil di role="alert"; sukses lewat role="status".
- - Daftar: GET /posts atau /posts/following dengan page/limit=20; "Load more" menambah halaman berikutnya dan membuang id ganda; error halaman berikutnya tampil inline dengan tombol "Try again". Post baru masuk paling atas. Keadaan loading, kosong, dan error memakai StateBlocks (429 = pesan server + Retry).
-+- Komentar (P3D): CommentSection di dalam PostCard (di bawah baris aksi, H3 "Comments", fokus pindah ke H3 setelah hapus). Urutan: form (tamu: ajakan Log in), daftar komentar utama TERLAMA dulu (`<ul>`, `limit=20`, "Load more comments", id ganda dibuang), tiap komentar memuat balasannya (indent dengan garis kiri border). Balasan satu tingkat: tombol "Reply" (hanya komentar utama, hanya bila login) membuka CommentForm inline dan fokus kembali ke tombol Reply setelah selesai. Form: Textarea maks 500 dengan penghitung, draf tetap bila gagal, role="alert" untuk error (404 = "no longer available", 409 = pesan server, 429 = pesan server), role="status" untuk sukses. Komentar utama baru TIDAK disisipkan bila masih ada halaman berikutnya (urutan terlama dulu); form menampilkan pemberitahuan. Hapus lewat ConfirmDialog bila `canDelete`; 404 saat hapus dianggap sudah terhapus. commentsCount di feed diubah +1 setelah tambah dan -(1 + jumlah balasan) setelah hapus komentar utama. Keadaan loading, kosong, error memakai StateBlocks (404 post = pesan tanpa Retry). Komentar dimuat ulang tiap panel dibuka.
+ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
+ 
+@@ -159,7 +160,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ 
+ > Username = `users.us_name`. Respons camelCase dan TIDAK PERNAH memuat email, hash password, atau us_id.
+ > Bentuk objek `Profile`:
+-> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null }`
++> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null, avatarUrl: string|null, bannerUrl: string|null (selalu ada; null bila belum diunggah) }`
+ > `Stats`: `{ total: number, byStatus: { "watching", "completed", "dropped", "plan to watch": number } (keempatnya selalu ada), episodesWatched: number, meanScore: number|null (1 desimal), scoreDistribution: { "1".."10": number } (selalu 10 kunci; kunci = bagian bulat skor, 8.5 masuk "8") }`
+ 
+ #### `GET /users/:username`
+@@ -183,7 +184,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ | `accent`      | string           | tidak | salah satu: `default` `violet` `teal` `orange` `pink` `green` (hanya KUNCI; null dan nilai lain 400). Bila tidak dikirim, nilai tersimpan tidak berubah (baris baru: `default`) |
+ 
+ - **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
+-- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...), 400 "Display name must be at most 20 characters"
++- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: ubah lewat endpoint gambar di bawah), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...), 400 "Display name must be at most 20 characters"
+ - **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil.
+ 
+ #### `POST /users/:username/follow`
+@@ -204,6 +205,23 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ - **Error:** sama seperti POST (400 diri sendiri memakai pesan yang sama)
+ - **Catatan:** idempotent: berhenti mengikuti saat tidak mengikuti tetap 200.
+ 
++#### `PUT /users/profile/avatar` dan `PUT /users/profile/banner`
++
++- **Auth:** ya (CSRF wajib)
++- **Body:** `multipart/form-data` dengan SATU file di field `file`. Jangan set header Content-Type secara manual (biarkan browser/Axios mengisi boundary). Field teks lain atau file kedua ditolak 400.
++- **Aturan file:** hanya JPG, PNG, WebP, divalidasi dari isi file (bukan nama atau Content-Type). Avatar maks 2 MB, banner maks 4 MB. Server memperkecil gambar besar (avatar maks 512 px, banner maks 1600 px), tidak pernah memperbesar.
++- **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
++- **Error:** 400 file tidak ada, field salah, atau isi bukan JPG/PNG/WebP ("Image must be a JPG, PNG, or WebP file"), 401 belum login, 403 Invalid CSRF token, 413 file terlalu besar ("Avatar must be at most 2 MB" / "Banner must be at most 4 MB"), 429 pembatas laju (10 per 15 menit per user, dibagi empat endpoint gambar) atau Cloudinary sibuk, 502 / 504 Cloudinary gagal atau timeout, 503 "Image uploads are not available right now" (server tanpa konfigurasi Cloudinary)
++- **Catatan:** idempotent: mengunggah lagi menimpa gambar lama. URL berubah setiap unggahan (memuat versi), jadi cache tidak basi. Membuat baris profil bila belum ada (nilai lain tidak berubah). Gambar dirender lewat `<img>`; tetap perlakukan `avatarUrl`/`bannerUrl` sebagai URL dari server, bukan HTML.
++
++#### `DELETE /users/profile/avatar` dan `DELETE /users/profile/banner`
++
++- **Auth:** ya (CSRF wajib)
++- **Body:** tidak ada
++- **Sukses 200:** `data: Profile` (`avatarUrl` atau `bannerUrl` menjadi null)
++- **Error:** 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (dibagi dengan PUT), 502 / 504 Cloudinary gagal (URL tetap tersimpan, aman diulang), 503 bila ada gambar tetapi server tanpa konfigurasi Cloudinary
++- **Catatan:** idempotent: tanpa gambar tetap 200 dan Cloudinary tidak dipanggil. Juga menghapus file di Cloudinary.
++
+ #### `GET /users/:username/favorites/anime`
+ 
+ - **Auth:** opsional (cookie valid mengenali pemilik; tanpa cookie atau cookie tidak valid = anonim)
+@@ -343,7 +361,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ 
+ > Post adalah teks biasa (1-1000 karakter) dan WAJIB dirender sebagai teks, bukan HTML. Visibilitas mengikuti privasi penulis: post penulis berprofil privat hanya terlihat oleh penulisnya (tamu, pengguna lain, dan pengikut tidak melihatnya, juga di tab Following). Menjadi privat langsung menyembunyikan post lama; kembali publik memunculkannya lagi.
+ > Bentuk objek `Post`:
+-> `{ id: number, content: string, createdAt: string (ISO 8601), author: { username: string, displayName: string (default = username), accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" }, anime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music" }|null, likesCount: number, likedByMe: boolean, commentsCount: number, isOwner: boolean }`
++> `{ id: number, content: string, createdAt: string (ISO 8601), author: { username: string, displayName: string (default = username), accent: "default"|"violet"|"teal"|"orange"|"pink"|"green", avatarUrl: string|null }, anime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music" }|null, likesCount: number, likedByMe: boolean, commentsCount: number, isOwner: boolean }`
+ > Daftar post (semua endpoint GET di bawah) memakai query `page` (bilangan bulat 1-1000, default 1) dan `limit` (bilangan bulat 1-50, default 20), terbaru dulu. Respons: `results`, `meta: { page, limit, hasNextPage }`, `data: [Post]`. Query strict: parameter lain, nilai tidak valid, atau parameter berulang = 400 ("Page must be a whole number from 1 to 1000" / "Limit must be a whole number from 1 to 50" / "Unknown parameter: ..."). Paginasi memakai offset, jadi post baru yang masuk saat pengguna menggulir bisa menggeser item antar halaman.
+ > commentsCount = jumlah komentar utama dan balasan yang TERLIHAT bagi pemanggil (komentar penulis berprofil privat hanya terhitung bagi penulisnya; balasan di bawah komentar tersembunyi ikut tidak terhitung).
+ 
+@@ -505,3 +523,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ - 2026-12-16: L3: di production, error tak terduga (500) mengembalikan message "Internal server error" tanpa stack; pesan 4xx, 502, dan 504 tidak berubah. Di luar production perilaku tidak berubah. Struktur respons dan kode status tidak berubah.
+ - 2026-12-16: Post dan like (P3A): GET /posts (auth opsional), GET /posts/following, POST /posts, DELETE /posts/:id, POST dan DELETE /posts/:id/like (idempotent, bukan toggle seperti rencana awal PRD), GET /users/:username/posts (privasi seperti favorit). Pembatas laju baru: buat post 10/15 menit per user; like dan unlike 60/15 menit per user (bersama); `userLists` kini dibagi empat endpoint. Body JSON rusak kini 400 dengan `status` "error" (sebelumnya `status` berupa angka 400) dan pesan "Request body is not valid JSON". Kontrak lain tidak berubah.
+ - 2026-12-17: Komentar (P3B): GET, POST /posts/:id/comments dan DELETE /posts/:id/comments/:commentId (satu tingkat balasan, maks 50 balasan per komentar, teks biasa 1-500 karakter). Objek `Post` bertambah `commentsCount`. Pembatas laju baru: buat komentar 20/15 menit per user. Kontrak lain tidak berubah.
++- 2026-12-18: Gambar profil (P3E-1): PUT dan DELETE /users/profile/avatar dan /banner (multipart, file di memori, JPG/PNG/WebP dicek dari isi, avatar maks 2 MB, banner maks 4 MB, 413 bila terlalu besar, 503 bila Cloudinary tidak dikonfigurasi, pembatas laju 10/15 menit per user bersama untuk keempat endpoint). Objek `Profile` bertambah `avatarUrl` dan `bannerUrl`; `author` pada `Post` dan `Comment` bertambah `avatarUrl`. Kode status 413 dan 503 dipakai. Kontrak lain tidak berubah.
 diff --git a/docs/PROGRESS-DETAIL.md b/docs/PROGRESS-DETAIL.md
-index 9d9a433..72eadae 100644
+index 72eadae..7077923 100644
 --- a/docs/PROGRESS-DETAIL.md
 +++ b/docs/PROGRESS-DETAIL.md
-@@ -315,3 +315,10 @@ Status hasil pemeriksaan kode, bukan asumsi.
-   - Keputusan baru: aturan "generik" berlaku untuk statusCode 500 (termasuk error tanpa statusCode), bukan untuk 4xx, 502, atau 504 karena pesan itu disengaja. Error AniList adalah Error biasa dengan statusCode (bukan AppError), jadi aturan tidak memakai isOperational. env.nodeEnv dibaca per request supaya tes bisa mengubahnya sementara, tanpa rute khusus tes. Controller baru yang async cukup tanpa try/catch (Express 5 meneruskan error otomatis). Log memakai console.error; belum ada library logger.
-   - Utang: tes lama yang memicu 502/504 kini mencetak baris [error] di konsol (tidak gagal, hanya bising). error.middleware memakai err.status apa adanya; error dari body-parser (JSON rusak) kemungkinan mengirim status berupa angka 400, bukan "error" (belum diperiksa, bukan bagian L3). Log hanya ke konsol; sebelum produksi perlu dipikirkan pengumpulan log.
-   - Berikutnya: Phase 3, irisan P3A.
-+- **2026-12-16** — P3A (post dan like, backend)
-+  - Selesai: butir 1 sampai 10 selesai penuh. (1) Migrasi 010: posts dan post_likes. (2) Post teks 1-1000 karakter, tautan anime opsional lewat animeExternalId (ensureCatalogEntry). (3) POST /posts, DELETE /posts/:id (hanya pemilik), POST dan DELETE /posts/:id/like (idempotent). (4) GET /posts (tamu boleh), GET /posts/following (login). (5) GET /users/:username/posts (403 untuk profil privat, lewat findViewableProfile). (6) Paginasi page/limit (default 20, maks 50, terbaru dulu, meta.hasNextPage) dan bentuk Post. (7) Post yang tidak boleh dilihat: like, unlike, dan delete = 404. (8) Pembatas laju createPost 10/15 menit dan postLike 60/15 menit. (9) Body JSON rusak tadinya mengirim status angka 400; kini selalu "error" dengan pesan generik. (10) Tes posts.test.mjs dan invalidJson.test.mjs, API.md diperbarui.
-+  - File baru: backend/src/db/migrations/010_create_posts_and_post_likes.sql, backend/src/modules/posts/{index,posts.model,posts.service,posts.controller,posts.routes,posts.validator}.mjs, backend/tests/{posts,invalidJson}.test.mjs
-+  - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/app.mjs, backend/src/middlewares/error.middleware.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/tests/support/db.mjs, docs/API.md, docs/PROGRESS.md
-+  - Keputusan baru: privasi post = privasi penulis, ditegakkan di SQL (penulis publik atau penulis = pemanggil); post penulis privat tidak tampil di feed siapa pun kecuali penulisnya, termasuk tab Following; menjadi privat langsung menyembunyikan post lama. Like dan unlike idempotent (POST/DELETE), bukan toggle PRD. Kolom is_spoiler PRD tidak dibuat (di luar P3A). Kolom user di post_likes memakai us_id (sama dengan favorit), bukan user_id seperti draf PRD. DELETE post: 404 bila tidak ada atau tidak boleh dilihat, 403 bila terlihat tetapi bukan milik. Paginasi OFFSET (maks page 1000); LIMIT dan OFFSET disisipkan ke teks SQL setelah dicek bilangan bulat, bukan lewat tanda tanya. users.service memanggil listPostsByAuthor dari posts/index.mjs, dan skema query dibagi lewat posts/index.mjs. Query daftar post strict (parameter asing 400). error.middleware: status selalu "error"; JSON rusak = "Request body is not valid JSON".
-+  - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E).
-+  - Berikutnya: P3B (komentar + satu tingkat balasan).
+@@ -322,3 +322,11 @@ Status hasil pemeriksaan kode, bukan asumsi.
+   - Keputusan baru: privasi post = privasi penulis, ditegakkan di SQL (penulis publik atau penulis = pemanggil); post penulis privat tidak tampil di feed siapa pun kecuali penulisnya, termasuk tab Following; menjadi privat langsung menyembunyikan post lama. Like dan unlike idempotent (POST/DELETE), bukan toggle PRD. Kolom is_spoiler PRD tidak dibuat (di luar P3A). Kolom user di post_likes memakai us_id (sama dengan favorit), bukan user_id seperti draf PRD. DELETE post: 404 bila tidak ada atau tidak boleh dilihat, 403 bila terlihat tetapi bukan milik. Paginasi OFFSET (maks page 1000); LIMIT dan OFFSET disisipkan ke teks SQL setelah dicek bilangan bulat, bukan lewat tanda tanya. users.service memanggil listPostsByAuthor dari posts/index.mjs, dan skema query dibagi lewat posts/index.mjs. Query daftar post strict (parameter asing 400). error.middleware: status selalu "error"; JSON rusak = "Request body is not valid JSON".
+   - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E).
+   - Berikutnya: P3B (komentar + satu tingkat balasan).
++- **2026-12-17** — P3B (komentar dan satu tingkat balasan, backend)
++  - Selesai: butir 1 sampai 8 selesai penuh. (1) Migrasi 011: tabel post_comments (parent_comment_id, FK CASCADE). (2) GET /posts/:id/comments (tamu boleh): komentar utama terlama dulu dengan paginasi page/limit (default 20, maks 50), tiap komentar memuat replies. (3) POST /posts/:id/comments: content 1-500 karakter plain text, parentCommentId opsional; induk dari post lain = 400, membalas balasan = 400, induk tidak ada atau tersembunyi = 404, balasan ke-51 = 409. (4) DELETE /posts/:id/comments/:commentId oleh penulis komentar atau pemilik post; balasan ikut terhapus. (5) Post tidak terlihat = 404; komentar penulis privat hanya terlihat olehnya dan balasan di bawahnya ikut tersembunyi. (6) Objek Post bertambah commentsCount (hanya yang terlihat pemanggil, termasuk balasan). (7) Pembatas laju createComment 20/15 menit per user. (8) Tes comments.test.mjs, API.md diperbarui.
++  - File baru: backend/src/db/migrations/011_create_post_comments.sql, backend/src/modules/comments/{index,comments.model,comments.service,comments.controller,comments.routes,comments.validator}.mjs, backend/tests/comments.test.mjs
++  - File diubah: backend/src/modules/posts/{index,posts.model,posts.service}.mjs, backend/src/app.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/db.mjs, backend/tests/posts.test.mjs (daftar kunci Post), docs/API.md, docs/PROGRESS.md
++  - File dihapus: -
++  - Keputusan baru: modul terpisah modules/comments/ (sesuai PRD); rutenya dipasang di /api/posts sebelum router posts. comments hanya mengimpor posts/index.mjs (requireVisiblePost), tidak sebaliknya. Tabel post_comments memakai kolom user_id (seperti posts). Aturan visibilitas komentar = aturan post (penulis publik atau penulis = pemanggil), plus balasan hanya terlihat bila induknya terlihat; aturan yang sama ditulis di SQL commentsCount (posts.model) dan di comments.model, dijaga tes. Batas 50 balasan memakai transaksi dengan SELECT ... FOR UPDATE pada baris induk; semua balasan dihitung, termasuk yang tersembunyi. Induk tidak ada atau tersembunyi = 404, induk post lain = 400. Hapus: penulis komentar atau pemilik post (403 untuk lainnya), tidak idempotent (404 bila sudah hilang). Komentar memuat canDelete agar frontend tahu kapan tombol hapus tampil. Balasan memuat replies: [] supaya satu bentuk Comment. GET komentar hanya kena pembatas global. Asumsi: config/db.mjs adalah pool mysql2 (getConnection).
++  - Utang: daftar balasan tidak dipaginasi (maks 50 per komentar, jadi satu halaman bisa memuat hingga 50 x limit balasan). commentsCount memakai subquery per baris di semua daftar post; perlu diukur bila ramai (Phase 5). Panjang komentar dihitung dalam unit UTF-16 (emoji = 2). Belum ada edit komentar dan belum ada commentsCount di respons POST komentar (frontend menghitung sendiri atau muat ulang). app.mjs memasang createFavoritesRoutes dua kali (tidak berbahaya, tetapi mubazir; rapikan di tugas lain).
++  - Berikutnya: P3C.
 diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
-index 8bcdc57..f396d08 100644
+index f396d08..390dc97 100644
 --- a/docs/PROGRESS.md
 +++ b/docs/PROGRESS.md
-@@ -6,9 +6,9 @@
+@@ -2,13 +2,13 @@
+ 
+ > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
+ > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
+-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-17.
++> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-18.
  
  ## 1. Posisi Saat Ini
  
--- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C.
-+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D.
+-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D.
++- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1.
  - **Sedang dikerjakan:** -
--- **Berikutnya:** Phase 3 (P3D, P3E)
-+- **Berikutnya:** Phase 3 (P3E)
+-- **Berikutnya:** Phase 3 (P3E)
++- **Berikutnya:** Phase 3 (P3E-2)
  
  ## 2. Stack Aktual (sesuai repo)
  
-@@ -51,16 +51,15 @@
+@@ -48,10 +48,11 @@
+ - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
+ - Lingkup Phase 3 (2026-12-16): irisan pertama post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar (avatar, banner) menyusul.
+ - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
++- Rencana publish (usulan, setelah Relations dan laci navigasi): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
  
  ## 4. Rencana Berikutnya
  
--Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C.
-+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D.
+-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D.
++Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1.
  
  Urutan yang tersisa:
  
--1. P3D (Frontend): komentar
--2. P3E: upload avatar dan banner (Cloudinary).
--3. Relations di Detail (tugas kecil, belum dijadwalkan).
--4. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
--5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
--6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
-+1. P3E: upload avatar dan banner (Cloudinary).
-+2. Relations di Detail (tugas kecil, belum dijadwalkan).
-+3. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-+4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
-+5. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
- 
- ## 5. Pengingat dan Utang Penting
- 
-@@ -90,19 +89,14 @@ Urutan yang tersisa:
- - Phase 0: audit, hapus Jikan, perbaikan keamanan (DOMPurify, Zod, cookie HttpOnly + CSRF + CORS, rate limiter), migrasi database, test runner, katalog diisi server dari AniList, UX katalog (pagination, filter, Back).
- - Refactor: pensiun tabel animes (animes_legacy; DROP manual dan kode dirapikan di DB1).
- - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
--- Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server), L3 (pesan 500 generik di produksi).
-+- Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
- - Watchlist: W1 (Total Rewatches, migrasi 006).
- - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register), D8A (keadaan halaman konsisten), D8B (poles interaksi), D8C-1 (auth, aria toggle, target sentuh, pratinjau, audit), D8C-1b (pratinjau, audit kontras, cincin fokus di atas foto), D8C-2 (dedupe list, state sisa, audit kontras).
+@@ -95,16 +96,8 @@ Urutan yang tersisa:
  - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
  - Database: DB1 (pensiun animes_legacy).
-+- Keamanan: L3 (pesan 500 generik di produksi).
-+- Phase 3: P3A (post dan like, backend).
+ - Keamanan: L3 (pesan 500 generik di produksi).
+-- Phase 3: P3A (post dan like, backend).
++- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend).
  
--- **2026-12-16** — P3A (post dan like, backend)
--  - Selesai: butir 1 sampai 10 selesai penuh. (1) Migrasi 010: posts dan post_likes. (2) Post teks 1-1000 karakter, tautan anime opsional lewat animeExternalId (ensureCatalogEntry). (3) POST /posts, DELETE /posts/:id (hanya pemilik), POST dan DELETE /posts/:id/like (idempotent). (4) GET /posts (tamu boleh), GET /posts/following (login). (5) GET /users/:username/posts (403 untuk profil privat, lewat findViewableProfile). (6) Paginasi page/limit (default 20, maks 50, terbaru dulu, meta.hasNextPage) dan bentuk Post. (7) Post yang tidak boleh dilihat: like, unlike, dan delete = 404. (8) Pembatas laju createPost 10/15 menit dan postLike 60/15 menit. (9) Body JSON rusak tadinya mengirim status angka 400; kini selalu "error" dengan pesan generik. (10) Tes posts.test.mjs dan invalidJson.test.mjs, API.md diperbarui.
--  - File baru: backend/src/db/migrations/010_create_posts_and_post_likes.sql, backend/src/modules/posts/{index,posts.model,posts.service,posts.controller,posts.routes,posts.validator}.mjs, backend/tests/{posts,invalidJson}.test.mjs
--  - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/app.mjs, backend/src/middlewares/error.middleware.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/tests/support/db.mjs, docs/API.md, docs/PROGRESS.md
--  - Keputusan baru: privasi post = privasi penulis, ditegakkan di SQL (penulis publik atau penulis = pemanggil); post penulis privat tidak tampil di feed siapa pun kecuali penulisnya, termasuk tab Following; menjadi privat langsung menyembunyikan post lama. Like dan unlike idempotent (POST/DELETE), bukan toggle PRD. Kolom is_spoiler PRD tidak dibuat (di luar P3A). Kolom user di post_likes memakai us_id (sama dengan favorit), bukan user_id seperti draf PRD. DELETE post: 404 bila tidak ada atau tidak boleh dilihat, 403 bila terlihat tetapi bukan milik. Paginasi OFFSET (maks page 1000); LIMIT dan OFFSET disisipkan ke teks SQL setelah dicek bilangan bulat, bukan lewat tanda tanya. users.service memanggil listPostsByAuthor dari posts/index.mjs, dan skema query dibagi lewat posts/index.mjs. Query daftar post strict (parameter asing 400). error.middleware: status selalu "error"; JSON rusak = "Request body is not valid JSON".
--  - Utang: panjang post dihitung dalam unit UTF-16 (emoji = 2), jadi batas efektif bisa sedikit lebih kecil dari 1000 karakter. Feed OFFSET bisa menggeser item bila ada post baru; pertimbangkan kursor di fase optimasi (Phase 5). Query feed memakai subquery COUNT per baris; cukup untuk skala sekarang, perlu diukur bila ramai. Pesan 413 (body terlalu besar) dari body-parser belum dipetakan dan belum ada di daftar status API.md. Avatar belum ada di author (menyusul P3E).
--  - Berikutnya: P3B (komentar + satu tingkat balasan).
- - **2026-12-17** — P3B (komentar dan satu tingkat balasan, backend)
-   - Selesai: butir 1 sampai 8 selesai penuh. (1) Migrasi 011: tabel post_comments (parent_comment_id, FK CASCADE). (2) GET /posts/:id/comments (tamu boleh): komentar utama terlama dulu dengan paginasi page/limit (default 20, maks 50), tiap komentar memuat replies. (3) POST /posts/:id/comments: content 1-500 karakter plain text, parentCommentId opsional; induk dari post lain = 400, membalas balasan = 400, induk tidak ada atau tersembunyi = 404, balasan ke-51 = 409. (4) DELETE /posts/:id/comments/:commentId oleh penulis komentar atau pemilik post; balasan ikut terhapus. (5) Post tidak terlihat = 404; komentar penulis privat hanya terlihat olehnya dan balasan di bawahnya ikut tersembunyi. (6) Objek Post bertambah commentsCount (hanya yang terlihat pemanggil, termasuk balasan). (7) Pembatas laju createComment 20/15 menit per user. (8) Tes comments.test.mjs, API.md diperbarui.
-   - File baru: backend/src/db/migrations/011_create_post_comments.sql, backend/src/modules/comments/{index,comments.model,comments.service,comments.controller,comments.routes,comments.validator}.mjs, backend/tests/comments.test.mjs
-@@ -119,3 +113,11 @@ Urutan yang tersisa:
-   - Keputusan baru: tab disimpan di URL (?tab=following); tamu hanya melihat feed All tanpa tab. Like memakai update optimistis lalu disamakan dengan respons server; tombol memakai aria-disabled saat pending agar fokus tidak hilang. Post baru dari form langsung ditaruh paling atas feed aktif (dedupe id). CommunityFeed di-remount (key) saat status login berubah agar likedByMe dan isOwner selalu segar. Pencarian anime di form memakai debounce 400 ms dan batas laju katalog yang sama (60/menit per IP). ForumPanel tidak lagi menerima prop posts. Tidak ada library baru dan tidak ada perubahan backend atau API.md.
-   - Utang: paginasi offset bisa menggeser item bila ada post baru saat menggulir (id ganda dibuang, tetapi satu item bisa terlewat; kursor dipertimbangkan di Phase 5). Pesan 500 production ("Internal server error") ditampilkan apa adanya pada aksi like, hapus, dan buat post. Setelah "Load more" halaman terakhir, tombol hilang dan fokus kembali ke body. Avatar penulis masih inisial (menunggu P3E). Judul tab browser untuk /community belum diatur.
-   - Berikutnya: P3D (komentar, frontend).
-+- **2026-12-17** — P3D (komentar di feed, frontend)
-+  - Selesai: butir 1 sampai 7 selesai penuh. (1) Jumlah komentar di PostCard jadi tombol buka/tutup (aria-expanded); komentar baru diambil saat dibuka. (2) Komentar utama terlama dulu dengan "Load more comments", balasan satu tingkat. (3) Form komentar dan balasan (maks 500 dengan penghitung), tamu melihat ajakan Log in. (4) Hapus bila canDelete lewat ConfirmDialog. (5) commentsCount di feed +1 setelah tambah, -(1 + jumlah balasan) setelah hapus. (6) Keadaan loading, kosong, error, 404, 409, 429; teks biasa, UI Inggris, token warna, tanpa library baru. (7) DESIGN.md diperbarui (bagian 7, 9, 17).
-+  - File baru: frontend/src/features/community/{useComments.js,CommentSection.jsx,CommentItem.jsx,CommentForm.jsx}
-+  - File diubah: frontend/src/features/community/{PostCard.jsx,usePostFeed.js}, frontend/src/pages/Community.jsx, docs/DESIGN.md, docs/PROGRESS.md
+-- **2026-12-17** — P3B (komentar dan satu tingkat balasan, backend)
+-  - Selesai: butir 1 sampai 8 selesai penuh. (1) Migrasi 011: tabel post_comments (parent_comment_id, FK CASCADE). (2) GET /posts/:id/comments (tamu boleh): komentar utama terlama dulu dengan paginasi page/limit (default 20, maks 50), tiap komentar memuat replies. (3) POST /posts/:id/comments: content 1-500 karakter plain text, parentCommentId opsional; induk dari post lain = 400, membalas balasan = 400, induk tidak ada atau tersembunyi = 404, balasan ke-51 = 409. (4) DELETE /posts/:id/comments/:commentId oleh penulis komentar atau pemilik post; balasan ikut terhapus. (5) Post tidak terlihat = 404; komentar penulis privat hanya terlihat olehnya dan balasan di bawahnya ikut tersembunyi. (6) Objek Post bertambah commentsCount (hanya yang terlihat pemanggil, termasuk balasan). (7) Pembatas laju createComment 20/15 menit per user. (8) Tes comments.test.mjs, API.md diperbarui.
+-  - File baru: backend/src/db/migrations/011_create_post_comments.sql, backend/src/modules/comments/{index,comments.model,comments.service,comments.controller,comments.routes,comments.validator}.mjs, backend/tests/comments.test.mjs
+-  - File diubah: backend/src/modules/posts/{index,posts.model,posts.service}.mjs, backend/src/app.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/db.mjs, backend/tests/posts.test.mjs (daftar kunci Post), docs/API.md, docs/PROGRESS.md
+-  - File dihapus: -
+-  - Keputusan baru: modul terpisah modules/comments/ (sesuai PRD); rutenya dipasang di /api/posts sebelum router posts. comments hanya mengimpor posts/index.mjs (requireVisiblePost), tidak sebaliknya. Tabel post_comments memakai kolom user_id (seperti posts). Aturan visibilitas komentar = aturan post (penulis publik atau penulis = pemanggil), plus balasan hanya terlihat bila induknya terlihat; aturan yang sama ditulis di SQL commentsCount (posts.model) dan di comments.model, dijaga tes. Batas 50 balasan memakai transaksi dengan SELECT ... FOR UPDATE pada baris induk; semua balasan dihitung, termasuk yang tersembunyi. Induk tidak ada atau tersembunyi = 404, induk post lain = 400. Hapus: penulis komentar atau pemilik post (403 untuk lainnya), tidak idempotent (404 bila sudah hilang). Komentar memuat canDelete agar frontend tahu kapan tombol hapus tampil. Balasan memuat replies: [] supaya satu bentuk Comment. GET komentar hanya kena pembatas global. Asumsi: config/db.mjs adalah pool mysql2 (getConnection).
+-  - Utang: daftar balasan tidak dipaginasi (maks 50 per komentar, jadi satu halaman bisa memuat hingga 50 x limit balasan). commentsCount memakai subquery per baris di semua daftar post; perlu diukur bila ramai (Phase 5). Panjang komentar dihitung dalam unit UTF-16 (emoji = 2). Belum ada edit komentar dan belum ada commentsCount di respons POST komentar (frontend menghitung sendiri atau muat ulang). app.mjs memasang createFavoritesRoutes dua kali (tidak berbahaya, tetapi mubazir; rapikan di tugas lain).
+-  - Berikutnya: P3C.
+ - **2026-12-17** — P3C (feed komunitas, frontend)
+   - Selesai: butir 1 sampai 10 selesai penuh. (1) Halaman /community, tautan "Community" di header (lg) dan laci; ForumPanel diubah dari placeholder menjadi kartu dengan tautan ke /community. (2) Tab All dan Following (?tab=, replace; Following hanya bila login). (3) PostCard: penulis, tanggal, teks biasa (baris baru terjaga), anime tertaut, like, jumlah komentar (tampilan saja). (4) PostComposer: maks 1000 dengan penghitung, AnimePicker lewat GET /catalog/anime?q=, tamu melihat ajakan login. (5) Like dan unlike optimistis dengan rollback, cegah klik ganda. (6) Hapus post sendiri lewat ConfirmDialog. (7) Load more dengan dedupe id. (8) Keadaan loading, kosong, error, 429 lewat StateBlocks. (9) Bahasa Inggris, token warna, aksesibel. (10) DESIGN.md diperbarui (bagian 7, 9, 10, 17).
+   - File baru: frontend/src/pages/Community.jsx, frontend/src/features/community/{usePostFeed.js,PostCard.jsx,PostComposer.jsx,AnimePicker.jsx,LikeButton.jsx}
+@@ -121,3 +114,11 @@ Urutan yang tersisa:
+   - Keputusan baru: panel komentar dirender hanya saat terbuka (fetch saat dibuka, dimuat ulang tiap dibuka, draf hilang saat ditutup). updatePost di usePostFeed menerima objek ATAU fungsi (patch) agar commentsCount tidak basi. Komentar utama baru tidak disisipkan bila masih ada halaman berikutnya (menjaga urutan terlama dulu); form memberi pemberitahuan. Hapus 404 dianggap sudah terhapus (dihapus dari daftar, hitungan tetap disesuaikan). Tombol komentar memakai aria-expanded (disclosure) dengan nama tetap; jumlah dibaca lewat aria-describedby. Tidak ada perubahan backend atau API.md.
+   - Utang: paginasi offset: menghapus komentar utama saat Load more masih tersedia bisa membuat satu komentar terlewat (kursor dipertimbangkan di Phase 5). Daftar balasan tidak dipaginasi (maks 50 per komentar, mengikuti API). Hitungan setelah hapus 404 hanya perkiraan sampai muat ulang. Belum ada edit komentar. Avatar komentar masih inisial (menunggu P3E). moreCommentsMessage menduplikasi moreErrorMessage di Community.jsx (bisa digabung ke satu helper bersama). Pesan 500 production ("Internal server error") ditampilkan apa adanya pada aksi komentar. Belum diuji di browser: asumsi bentuk toLoadError dan toActionMessage dari profileErrors.js.
+   - Berikutnya: P3E (upload avatar dan banner, Cloudinary).
++- **2026-12-18** — P3E-1 (upload avatar dan banner ke Cloudinary, backend)
++  - Selesai: (1) Migrasi 012 TIDAK diperlukan: avatar_url dan banner_url sudah ada sejak migrasi 005. (2) PUT dan DELETE /users/profile/avatar dan /banner (auth + CSRF), multipart field "file", file di memori (multer memoryStorage), tidak ke disk. (3) JPG/PNG/WebP dicek dari byte awal file (utils/imageType.mjs), avatar maks 2 MB, banner maks 4 MB; terlalu besar 413, format salah 400. (4) integrations/cloudinary: public_id tetap <CLOUDINARY_FOLDER>/<avatar|banner>-<userId> (overwrite), URL tersimpan = secure_url berversi, DELETE ikut menghapus di Cloudinary. (5) avatarUrl dan bannerUrl di objek Profile; avatarUrl dan bannerUrl di objek Profile; avatarUrl di author Post dan Comment. (6) Pembatas laju upload 10/15 menit per user. (7) Tanpa env Cloudinary server tetap jalan, upload = 503. (8) Tes profileImages.test.mjs (Cloudinary di-mock), tes profileImages.test.mjs juga mencakup avatarUrl penulis komentar, API.md dan .env.example diperbarui.
++  - File baru: backend/src/utils/imageType.mjs, backend/src/integrations/cloudinary/{index,cloudinary.client}.mjs, backend/src/modules/users/users.upload.mjs, backend/tests/profileImages.test.mjs
++  - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/modules/users/{users.model,users.service,users.controller,users.routes}.mjs, backend/src/modules/posts/{posts.model,posts.service}.mjs, backend/tests/users.test.mjs (daftar kunci profil), backend/.env.example, backend/package.json (multer, cloudinary), backend/src/modules/comments/{comments.model,comments.service}.mjs, docs/API.md, docs/PROGRESS.md
 +  - File dihapus: -
-+  - Keputusan baru: panel komentar dirender hanya saat terbuka (fetch saat dibuka, dimuat ulang tiap dibuka, draf hilang saat ditutup). updatePost di usePostFeed menerima objek ATAU fungsi (patch) agar commentsCount tidak basi. Komentar utama baru tidak disisipkan bila masih ada halaman berikutnya (menjaga urutan terlama dulu); form memberi pemberitahuan. Hapus 404 dianggap sudah terhapus (dihapus dari daftar, hitungan tetap disesuaikan). Tombol komentar memakai aria-expanded (disclosure) dengan nama tetap; jumlah dibaca lewat aria-describedby. Tidak ada perubahan backend atau API.md.
-+  - Utang: paginasi offset: menghapus komentar utama saat Load more masih tersedia bisa membuat satu komentar terlewat (kursor dipertimbangkan di Phase 5). Daftar balasan tidak dipaginasi (maks 50 per komentar, mengikuti API). Hitungan setelah hapus 404 hanya perkiraan sampai muat ulang. Belum ada edit komentar. Avatar komentar masih inisial (menunggu P3E). moreCommentsMessage menduplikasi moreErrorMessage di Community.jsx (bisa digabung ke satu helper bersama). Pesan 500 production ("Internal server error") ditampilkan apa adanya pada aksi komentar. Belum diuji di browser: asumsi bentuk toLoadError dan toActionMessage dari profileErrors.js.
-+  - Berikutnya: P3E (upload avatar dan banner, Cloudinary).
++  - Keputusan baru: upload memakai PUT (idempotent, menimpa), bukan POST. Satu pembatas `upload` dipakai PUT dan DELETE kedua jenis gambar (DELETE juga memanggil Cloudinary). Urutan middleware: protect, pembatas laju, cek Cloudinary aktif (503), multer, cek isi file. DELETE memanggil Cloudinary lebih dulu, baru mengosongkan database (gagal = URL tetap, aman diulang); DELETE tanpa gambar tersimpan tidak memanggil Cloudinary dan tidak butuh konfigurasi. Gambar diperkecil di Cloudinary (avatar maks 512 px, banner maks 1600 px, mode limit) dan allowed_formats jpg/png/webp sebagai lapis kedua. Nilai CLOUDINARY_FOLDER divalidasi saat start. Gambar profil privat tetap tampil di profil (seperti displayName dan bio); post penulis privat sudah disembunyikan oleh aturan post. PUT /users/profile tetap menolak avatarUrl/bannerUrl (strict). Migrasi terbaru tetap 011.
++  - Utang: Cek byte awal tidak membuktikan gambar utuh (Cloudinary menolak yang rusak: 400 "Image could not be processed"). Belum ada penghapusan file Cloudinary saat akun dihapus (belum ada fitur hapus akun). Upload 4 MB ditampung di memori per permintaan; dibatasi pembatas laju 10/15 menit per user. .env.test tidak berisi CLOUDINARY\_\*; jika .env asli berisi kunci, tes tetap aman karena integrasi di-mock. Belum diuji di browser dengan Cloudinary sungguhan (hanya uji manual curl).
++  - Berikutnya: P3E-2 (frontend: unggah avatar dan banner di halaman edit profil, tampilan avatar di profil, PostCard, dan komentar).
