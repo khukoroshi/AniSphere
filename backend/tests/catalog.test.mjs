@@ -87,9 +87,7 @@ describe("GET /api/catalog/anime: validasi query", () => {
     const res = await api().get(CATALOG).query({ page: "11" });
 
     expectError(res, 400);
-    expect(res.body.message).toContain(
-      "The top list is limited to 10 pages",
-    );
+    expect(res.body.message).toContain("The top list is limited to 10 pages");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -456,7 +454,217 @@ describe("GET /api/catalog/anime/:id", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("success");
-    expect(res.body.data).toEqual(detail);
+    expect(res.body.data).toEqual({ ...detail, relations: [] });
     expect(sent().variables.id).toBe(1535);
+  });
+});
+
+describe("GET /api/catalog/anime/:id: relations", () => {
+  const relationNode = (id, overrides = {}) => ({
+    id,
+    type: "ANIME",
+    format: "TV",
+    title: { romaji: `Romaji ${id}`, english: null, native: null },
+    coverImage: { large: `https://img.example.com/${id}.jpg` },
+    status: "FINISHED",
+    seasonYear: 2010,
+    ...overrides,
+  });
+
+  const edge = (id, relationType, nodeOverrides) => ({
+    relationType,
+    node: relationNode(id, nodeOverrides),
+  });
+
+  const mockRelations = (edges) =>
+    mockDetail({
+      id: 1535,
+      title: { romaji: "Death Note" },
+      relations: { edges },
+    });
+
+  const getRelations = async () => {
+    const res = await api().get(`${CATALOG}/1535`);
+    expect(res.status).toBe(200);
+    return res.body.data.relations;
+  };
+
+  it("query ke AniList meminta relations", async () => {
+    mockRelations([]);
+
+    await api().get(`${CATALOG}/1535`);
+
+    expect(sent().query).toMatch(/relations\s*\{/);
+    expect(sent().query).toMatch(/relationType/);
+  });
+
+  it("anime tanpa relasi: relations []", async () => {
+    mockRelations([]);
+
+    expect(await getRelations()).toEqual([]);
+  });
+
+  it("AniList tidak mengirim field relations: tetap []", async () => {
+    mockDetail({ id: 1535, title: { romaji: "Death Note" } });
+
+    expect(await getRelations()).toEqual([]);
+  });
+
+  it("relations null dari AniList: tetap []", async () => {
+    mockDetail({ id: 1535, title: { romaji: "Death Note" }, relations: null });
+
+    expect(await getRelations()).toEqual([]);
+  });
+
+  it("bentuk item sesuai kontrak", async () => {
+    mockRelations([edge(2, "SEQUEL")]);
+
+    expect(await getRelations()).toEqual([
+      {
+        externalId: 2,
+        title: "Romaji 2",
+        relationType: "SEQUEL",
+        format: "TV",
+        coverImage: { large: "https://img.example.com/2.jpg" },
+        status: "FINISHED",
+        seasonYear: 2010,
+      },
+    ]);
+  });
+
+  it("field kosong menjadi null", async () => {
+    mockRelations([
+      edge(3, "SEQUEL", {
+        format: null,
+        coverImage: null,
+        status: null,
+        seasonYear: null,
+      }),
+      edge(4, "SEQUEL", { coverImage: { large: null } }),
+    ]);
+
+    const [first, second] = await getRelations();
+
+    expect(first).toMatchObject({
+      format: null,
+      coverImage: null,
+      status: null,
+      seasonYear: null,
+    });
+    expect(second.coverImage).toBeNull();
+  });
+
+  it("judul: romaji, lalu english, lalu native, lalu Unknown", async () => {
+    mockRelations([
+      edge(1, "SEQUEL", { title: { romaji: "R", english: "E", native: "N" } }),
+      edge(2, "SEQUEL", { title: { romaji: null, english: "E", native: "N" } }),
+      edge(3, "SEQUEL", {
+        title: { romaji: null, english: null, native: "N" },
+      }),
+      edge(4, "SEQUEL", {
+        title: { romaji: null, english: null, native: null },
+      }),
+    ]);
+
+    const titles = (await getRelations()).map((r) => r.title);
+
+    expect(titles).toEqual(["R", "E", "N", "Unknown"]);
+  });
+
+  it("hanya node ANIME; manga dibuang", async () => {
+    mockRelations([
+      edge(10, "ADAPTATION", { type: "MANGA", format: "MANGA" }),
+      edge(11, "SEQUEL"),
+      edge(12, "SOURCE", { type: "MANGA", format: "NOVEL" }),
+    ]);
+
+    const relations = await getRelations();
+
+    expect(relations.map((r) => r.externalId)).toEqual([11]);
+  });
+
+  it("edge tanpa node atau tanpa id dibuang", async () => {
+    mockRelations([
+      { relationType: "SEQUEL", node: null },
+      { relationType: "SEQUEL", node: { type: "ANIME" } },
+      edge(5, "SEQUEL"),
+    ]);
+
+    expect((await getRelations()).map((r) => r.externalId)).toEqual([5]);
+  });
+
+  it("urutan: PREQUEL, SEQUEL, PARENT, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya", async () => {
+    mockRelations([
+      edge(1, "OTHER"),
+      edge(2, "CHARACTER"),
+      edge(3, "ALTERNATIVE"),
+      edge(4, "SPIN_OFF"),
+      edge(5, "SIDE_STORY"),
+      edge(6, "PARENT"),
+      edge(7, "SEQUEL"),
+      edge(8, "SEQUEL"),
+      edge(9, "PREQUEL"),
+    ]);
+
+    const relations = await getRelations();
+
+    // Dalam satu kelompok, urutan dari AniList dipertahankan (7 sebelum 8, 1 sebelum 2).
+    expect(relations.map((r) => r.externalId)).toEqual([
+      9, 7, 8, 6, 5, 4, 3, 1, 2,
+    ]);
+    expect(relations.map((r) => r.relationType)).toEqual([
+      "PREQUEL",
+      "SEQUEL",
+      "SEQUEL",
+      "PARENT",
+      "SIDE_STORY",
+      "SPIN_OFF",
+      "ALTERNATIVE",
+      "OTHER",
+      "CHARACTER",
+    ]);
+  });
+
+  it("maksimal 20 item; node non-ANIME tidak memakan jatah", async () => {
+    const manga = [100, 101, 102, 103, 104].map((id) =>
+      edge(id, "ADAPTATION", { type: "MANGA" }),
+    );
+    const anime = Array.from({ length: 25 }, (_, i) => edge(i + 1, "SEQUEL"));
+    mockRelations([...manga, ...anime]);
+
+    const relations = await getRelations();
+
+    expect(relations).toHaveLength(20);
+    expect(relations.map((r) => r.externalId)).toEqual(
+      Array.from({ length: 20 }, (_, i) => i + 1),
+    );
+  });
+
+  it("pemotongan 20 dilakukan setelah pengurutan (PREQUEL tidak terpotong)", async () => {
+    const others = Array.from({ length: 20 }, (_, i) => edge(i + 1, "OTHER"));
+    mockRelations([...others, edge(99, "PREQUEL")]);
+
+    const relations = await getRelations();
+
+    expect(relations).toHaveLength(20);
+    expect(relations[0].externalId).toBe(99);
+  });
+
+  it("field detail lain tidak berubah", async () => {
+    mockDetail({
+      id: 1535,
+      title: { romaji: "Death Note" },
+      episodes: 37,
+      relations: { edges: [edge(2, "SEQUEL")] },
+    });
+
+    const res = await api().get(`${CATALOG}/1535`);
+
+    expect(res.body.data).toMatchObject({
+      id: 1535,
+      title: { romaji: "Death Note" },
+      episodes: 37,
+    });
+    expect(res.body.data.relations).toHaveLength(1);
   });
 });

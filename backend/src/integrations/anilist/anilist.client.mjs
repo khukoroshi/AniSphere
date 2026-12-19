@@ -4,6 +4,7 @@ import {
   pickFeatured,
   toCharacterItem,
   toCharacterRecord,
+  toRelationItems,
 } from "./anilist.format.mjs";
 const ANILIST_URL = "https://graphql.anilist.co";
 
@@ -133,6 +134,20 @@ const ANIME_DETAIL_QUERY = `
       bannerImage
       startDate { year month day }
       endDate { year month day }
+      relations {
+        edges {
+          relationType
+          node {
+            id
+            type
+            format
+            title { romaji english native }
+            coverImage { large }
+            status
+            seasonYear
+          }
+        }
+      }
     }
   }
 `;
@@ -301,8 +316,12 @@ const getAnimeDetail = async (id) => {
     { allowNotFound: true },
   );
 
-  setCached(cacheKey, data.Media);
-  return data.Media;
+  const media = data.Media
+    ? { ...data.Media, relations: toRelationItems(data.Media.relations) }
+    : data.Media;
+
+  setCached(cacheKey, media);
+  return media;
 };
 
 const getAnimeCharacters = async (id, page = 1, perPage = 10) => {

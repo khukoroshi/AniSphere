@@ -123,3 +123,45 @@ export const toCharacterItem = (edge) => {
 // Returns null when there is no valid character (caller maps this to 404).
 export const toCharacterRecord = (character) =>
   character && Number.isInteger(character.id) ? toPerson(character) : null;
+
+const RELATION_ORDER = [
+  "PREQUEL",
+  "SEQUEL",
+  "PARENT",
+  "SIDE_STORY",
+  "SPIN_OFF",
+  "ALTERNATIVE",
+];
+const RELATIONS_MAX_ITEMS = 20;
+
+// Unknown or "other" relation types sort after all listed ones.
+const relationRank = (type) => {
+  const index = RELATION_ORDER.indexOf(type);
+  return index === -1 ? RELATION_ORDER.length : index;
+};
+
+// Same title rule as the catalog: romaji, then english, then native.
+const pickRelationTitle = (title) =>
+  title?.romaji || title?.english || title?.native || "Unknown";
+
+// AniList `relations { edges }` -> flat list for the Detail page.
+// Keeps ANIME nodes only (manga and novels are dropped before the cap),
+// sorts by RELATION_ORDER (stable: AniList order is kept inside a group)
+// and returns at most RELATIONS_MAX_ITEMS items. Always returns an array.
+export const toRelationItems = (relations) =>
+  (relations?.edges ?? [])
+    .filter(
+      (edge) => edge?.node?.type === "ANIME" && Number.isInteger(edge.node.id),
+    )
+    .map((edge) => ({
+      externalId: edge.node.id,
+      title: pickRelationTitle(edge.node.title),
+      relationType:
+        typeof edge.relationType === "string" ? edge.relationType : "OTHER",
+      format: edge.node.format ?? null,
+      coverImage: toImage(edge.node.coverImage),
+      status: edge.node.status ?? null,
+      seasonYear: edge.node.seasonYear ?? null,
+    }))
+    .sort((a, b) => relationRank(a.relationType) - relationRank(b.relationType))
+    .slice(0, RELATIONS_MAX_ITEMS);
