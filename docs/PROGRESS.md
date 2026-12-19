@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** R2
+- **Berikutnya:** U1, U2, A1, Avatar di Header, laci navigasi
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -52,26 +52,25 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2.
 
 Urutan yang tersisa:
 
-1. R2 (frontend): kartu Relations di Detail (ganti placeholder).
-2. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
-3. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
-4. A1 (frontend): halaman /about, isi sementara.
-5. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
-6. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-7. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-8. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-9. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
+2. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
+3. A1 (frontend): halaman /about, isi sementara.
+4. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
+5. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 011. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), pengumpulan log server, dan Cloudinary (kunci khusus produksi, CLOUDINARY_FOLDER=anisphere-prod); bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com) dan res.cloudinary.com.
-- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
+- Detail: sidebar, Characters (10 item), Trailer, dan Relations sudah berdata.
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
 - Kontras dihitung dari token, belum diukur di browser pada poster nyata (Lighthouse atau axe). ProfileEditSkeleton berukuran perkiraan, perlu diukur di browser. Pagination: hover:bg-subtle tidak terlihat bila dipasang di atas bilah bg-subtle.
@@ -100,16 +99,8 @@ Urutan yang tersisa:
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 - Database: DB1 (pensiun animes_legacy).
 - Keamanan: L3 (pesan 500 generik di produksi).
-- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend).
+- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend).
 
-- **2026-12-18** — P3E-1 (upload avatar dan banner ke Cloudinary, backend)
-  - Selesai: (1) Migrasi 012 TIDAK diperlukan: avatar_url dan banner_url sudah ada sejak migrasi 005. (2) PUT dan DELETE /users/profile/avatar dan /banner (auth + CSRF), multipart field "file", file di memori (multer memoryStorage), tidak ke disk. (3) JPG/PNG/WebP dicek dari byte awal file (utils/imageType.mjs), avatar maks 2 MB, banner maks 4 MB; terlalu besar 413, format salah 400. (4) integrations/cloudinary: public_id tetap <CLOUDINARY_FOLDER>/<avatar|banner>-<userId> (overwrite), URL tersimpan = secure_url berversi, DELETE ikut menghapus di Cloudinary. (5) avatarUrl dan bannerUrl di objek Profile; avatarUrl di author Post dan Comment. (6) Pembatas laju upload 10/15 menit per user. (7) Tanpa env Cloudinary server tetap jalan, upload = 503. (8) Tes profileImages.test.mjs (Cloudinary di-mock, juga mencakup avatarUrl penulis komentar), API.md dan .env.example diperbarui.
-  - File baru: backend/src/utils/imageType.mjs, backend/src/integrations/cloudinary/{index,cloudinary.client}.mjs, backend/src/modules/users/users.upload.mjs, backend/tests/profileImages.test.mjs
-  - File diubah: backend/src/config/{env,rateLimit}.mjs, backend/src/modules/users/{users.model,users.service,users.controller,users.routes}.mjs, backend/src/modules/posts/{posts.model,posts.service}.mjs, backend/tests/users.test.mjs (daftar kunci profil), backend/.env.example, backend/package.json (multer, cloudinary), backend/src/modules/comments/{comments.model,comments.service}.mjs, docs/API.md, docs/PROGRESS.md
-  - File dihapus: -
-  - Keputusan baru: upload memakai PUT (idempotent, menimpa), bukan POST. Satu pembatas `upload` dipakai PUT dan DELETE kedua jenis gambar (DELETE juga memanggil Cloudinary). Urutan middleware: protect, pembatas laju, cek Cloudinary aktif (503), multer, cek isi file. DELETE memanggil Cloudinary lebih dulu, baru mengosongkan database (gagal = URL tetap, aman diulang); DELETE tanpa gambar tersimpan tidak memanggil Cloudinary dan tidak butuh konfigurasi. Gambar diperkecil di Cloudinary (avatar maks 512 px, banner maks 1600 px, mode limit) dan allowed_formats jpg/png/webp sebagai lapis kedua. Nilai CLOUDINARY_FOLDER divalidasi saat start. Gambar profil privat tetap tampil di profil (seperti displayName dan bio); post penulis privat sudah disembunyikan oleh aturan post. PUT /users/profile tetap menolak avatarUrl/bannerUrl (strict). Migrasi terbaru tetap 011.
-  - Utang: Cek byte awal tidak membuktikan gambar utuh (Cloudinary menolak yang rusak: 400 "Image could not be processed"). Belum ada penghapusan file Cloudinary saat akun dihapus (belum ada fitur hapus akun). Upload 4 MB ditampung di memori per permintaan; dibatasi pembatas laju 10/15 menit per user. .env.test tidak berisi CLOUDINARY\_\*; jika .env asli berisi kunci, tes tetap aman karena integrasi di-mock. Belum diuji di browser dengan Cloudinary sungguhan (hanya uji manual curl).
-  - Berikutnya: P3E-2 (frontend: unggah avatar dan banner di halaman edit profil, tampilan avatar di profil, PostCard, dan komentar).
 - **2026-12-18** — P3E-2 (unggah avatar dan banner, frontend)
   - Selesai: (1) Bagian "Profile images" di edit profil: pilih file, pratinjau lokal, Upload, Cancel, Remove (ConfirmDialog) untuk avatar dan banner. (2) Cek klien JPG/PNG/WebP, avatar maks 2 MB, banner maks 4 MB; FormData field "file"; header Content-Type default dihapus dari services/api.js agar boundary multipart benar; CSRF tetap terkirim. (3) Status "Uploading…" (role="status"), cegah klik ganda (ref + disabled), pesan 400/413/429/502/503/504 per kode status, draf tetap bila gagal. (4) Layar diperbarui dari respons server tanpa muat ulang. (5) avatarUrl tampil di Profile, PostCard, CommentItem dengan cadangan inisial; bannerUrl menggantikan gradien (gradien tetap jadi dasar dan cadangan). (6) Header/auth: tidak ada avatar di data sesi, dicatat sebagai utang. (7) alt: avatar dekoratif (prop decorative) di semua tempat karena nama sudah tampil. (8) DESIGN.md diperbarui.
   - File baru: frontend/src/features/profile/ProfileImages.jsx
@@ -125,3 +116,10 @@ Urutan yang tersisa:
   - Keputusan baru: relations ditaruh di respons detail yang sudah ada, bukan endpoint terpisah (tidak menambah request ke batas katalog 60/menit, ikut cache detail 5 menit, ukuran kecil). Transformasi dilakukan sebelum cache, jadi controller tidak berubah dan ensureCatalogEntry tidak terpengaruh. relationType dikirim sebagai kode mentah (label diterjemahkan di frontend). Tes lama "detail diteruskan apa adanya" disesuaikan menjadi { ...detail, relations: [] }. Tanpa migrasi (terbaru tetap 011).
   - Utang: relationType memakai versi default AniList (argumen version: 2 tidak dipakai); bila AniList menghapus versi lama, perlu ditinjau. Relasi ganda ke anime yang sama dengan jenis berbeda tidak di-dedupe. Belum diuji dengan AniList sungguhan selain curl manual.
   - Berikutnya: R2 (frontend: kartu Relations di Detail, ganti placeholder).
+- **2026-12-20** — R2 (kartu Relations di Detail, frontend)
+  - Selesai: (1) AnimeRelations memakai data `relations` dari respons detail (tanpa request baru); kosong = seluruh bagian disembunyikan. (2) Kartu: sampul (alt kosong), Badge label relasi, judul romaji sebagai satu tautan ke /anime/:externalId, baris format · seasonYear · status. (3) Peta label relasi dan helper httpsUrl di utils/animeLabels.js. (4) 6 item pertama, tombol "Show all (N)" / "Show less" dengan aria-expanded dan aria-controls. (5) Sampul divalidasi https; gagal validasi atau gagal dimuat tampil "No image". (6) Pindah antar Detail: key={anime.id} mereset "Show all", scrollTo(0, 0) tiap id berubah. (7) Skeleton Detail memuat kartu Relations. (8) DESIGN.md diperbarui (bagian 9 dan 19).
+  - File diubah: frontend/src/utils/animeLabels.js, frontend/src/features/anime/AnimeRelations.jsx, frontend/src/features/anime/AnimeDetailSkeleton.jsx, frontend/src/pages/AnimeDetail.jsx, docs/DESIGN.md, docs/PROGRESS.md
+  - File baru/dihapus: -
+  - Keputusan baru: Relations dirender hanya bila ada isi, termasuk pembungkus grid-nya (baris Characters bergeser ke lg:row-start-2). Tombol Show all ada di kanan heading agar posisinya tetap saat daftar berubah tinggi. Kunci item = externalId + relationType (relasi ganda ke anime yang sama dengan jenis berbeda tetap tampil, sesuai catatan R1). Tanpa library baru, tanpa perubahan backend atau API.md.
+  - Utang: Sampul cadangan "No image" dibuat lokal di AnimeRelations (belum ada komponen bersama; ProfileFavorites memakai pola yang sama). Pemanggilan scrollTo di AnimeDetail bisa tumpang tindih bila router sudah punya ScrollToTop (tidak berbahaya). Belum diuji di browser dengan kontras poster nyata.
+  - Berikutnya: U1

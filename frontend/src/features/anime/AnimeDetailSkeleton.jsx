@@ -28,6 +28,17 @@ function AnimeDetailSkeleton() {
             <Skeleton className="h-4 w-11/12" />
             <Skeleton className="h-4 w-2/3" />
           </Card>
+          <Card className="space-y-3 p-4 sm:p-6 lg:col-start-2">
+            <Skeleton className="h-6 w-28" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className="space-y-2">
+                  <Skeleton className="aspect-2/3 w-full" />
+                  <Skeleton className="h-10" />
+                </div>
+              ))}
+            </div>
+          </Card>
           <Card className="space-y-3 p-4 lg:col-start-1 lg:row-start-1">
             <Skeleton className="h-6 w-40" />
             {Array.from({ length: 6 }, (_, index) => (

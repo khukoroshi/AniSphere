@@ -97,6 +97,33 @@ export function seasonLabel(season) {
   return SEASON_LABELS[season] ?? null;
 }
 
+const RELATION_LABELS = {
+  PREQUEL: "Prequel",
+  SEQUEL: "Sequel",
+  PARENT: "Parent story",
+  SIDE_STORY: "Side story",
+  SPIN_OFF: "Spin-off",
+  ALTERNATIVE: "Alternative",
+  OTHER: "Other",
+};
+
+// Unknown or missing codes fall back to "Other".
+export function relationLabel(type) {
+  return typeof type === "string" && Object.hasOwn(RELATION_LABELS, type)
+    ? RELATION_LABELS[type]
+    : "Other";
+}
+
+// External image URLs: https only. Returns the URL or null.
+export function httpsUrl(value) {
+  if (typeof value !== "string") return null;
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 // Romaji first, then English, then native. Use for every AniList title.
 // Watchlist titles (anim_title) are shown as-is, not through this helper.
 export function getAnimeTitle(title) {
