@@ -29,7 +29,7 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1.
 Berikutnya: Relations R2, U1 dan U2 (daftar pengguna), A1 (halaman About), laci navigasi, publikasi.
-Belum dijadwalkan (lihat PROGRESS bagian 4): Relations di Detail, laci navigasi (?limit=3), email transaksional, login Google.
+Belum dijadwalkan (lihat PROGRESS bagian 4): laci navigasi (?limit=3), email transaksional, login Google.
 Migrasi terbaru: 011 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`). P3E-1 menambah paket multer dan cloudinary: jalankan `pnpm install` di kedua perangkat dan isi CLOUDINARY\_\* di backend/.env.
 Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalankan di kedua perangkat bila belum.
 
@@ -37,5 +37,5 @@ Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalan
 
 - Favorit: kunci = externalId (AniList). Anime maks 10 per user (409 bila penuh); karakter maks 20 (/favorites/characters; katalog karakter bersama diisi server dari AniList; F2A dan F2B selesai). Favorit dan anime list pengguna terlihat orang lain hanya bila profil publik; profil privat hanya untuk pemilik (follow tidak memberi akses; 403 untuk non-pemilik).
 - Profil: tata letak tiga tingkat; satu banner di DOM; aksen lewat data-accent hanya di halaman profil (kunci: default, violet, teal, orange, pink, green); banner: gradien sebagai dasar, foto bannerUrl (Cloudinary) di atasnya; displayName 1-20 karakter.
-- Menunggu: Relations di Detail (belum dijadwalkan). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
+- Menunggu: kartu Relations di Detail (R2, backend R1 sudah selesai). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
 - MyList, Detail, dan Profil yang sudah selesai tercatat di PROGRESS-DETAIL dan DESIGN.md; tidak diulang di sini.
