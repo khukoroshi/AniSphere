@@ -468,6 +468,7 @@ describe("GET /api/catalog/anime/:id: relations", () => {
     coverImage: { large: `https://img.example.com/${id}.jpg` },
     status: "FINISHED",
     seasonYear: 2010,
+    startDate: { year: 2010 },
     ...overrides,
   });
 
@@ -496,6 +497,7 @@ describe("GET /api/catalog/anime/:id: relations", () => {
 
     expect(sent().query).toMatch(/relations\s*\{/);
     expect(sent().query).toMatch(/relationType/);
+    expect(sent().query).toMatch(/relations[\s\S]*startDate\s*\{\s*year\s*\}/);
   });
 
   it("anime tanpa relasi: relations []", async () => {
@@ -522,12 +524,14 @@ describe("GET /api/catalog/anime/:id: relations", () => {
     expect(await getRelations()).toEqual([
       {
         externalId: 2,
+        type: "ANIME",
         title: "Romaji 2",
         relationType: "SEQUEL",
         format: "TV",
         coverImage: { large: "https://img.example.com/2.jpg" },
         status: "FINISHED",
         seasonYear: 2010,
+        startYear: 2010,
       },
     ]);
   });
@@ -539,8 +543,12 @@ describe("GET /api/catalog/anime/:id: relations", () => {
         coverImage: null,
         status: null,
         seasonYear: null,
+        startDate: null,
       }),
-      edge(4, "SEQUEL", { coverImage: { large: null } }),
+      edge(4, "SEQUEL", {
+        coverImage: { large: null },
+        startDate: { year: null },
+      }),
     ]);
 
     const [first, second] = await getRelations();
@@ -550,8 +558,10 @@ describe("GET /api/catalog/anime/:id: relations", () => {
       coverImage: null,
       status: null,
       seasonYear: null,
+      startYear: null,
     });
     expect(second.coverImage).toBeNull();
+    expect(second.startYear).toBeNull();
   });
 
   it("judul: romaji, lalu english, lalu native, lalu Unknown", async () => {
@@ -571,16 +581,32 @@ describe("GET /api/catalog/anime/:id: relations", () => {
     expect(titles).toEqual(["R", "E", "N", "Unknown"]);
   });
 
-  it("hanya node ANIME; manga dibuang", async () => {
+  it("node MANGA dan NOVEL ikut, type dan format dikirim apa adanya", async () => {
     mockRelations([
-      edge(10, "ADAPTATION", { type: "MANGA", format: "MANGA" }),
-      edge(11, "SEQUEL"),
-      edge(12, "SOURCE", { type: "MANGA", format: "NOVEL" }),
+      edge(10, "ADAPTATION", {
+        type: "MANGA",
+        format: "MANGA",
+        seasonYear: null,
+        startDate: { year: 2003 },
+      }),
+      edge(12, "ADAPTATION", { type: "MANGA", format: "NOVEL" }),
+      edge(13, "ADAPTATION", { type: "MANGA", format: "ONE_SHOT" }),
     ]);
 
     const relations = await getRelations();
 
-    expect(relations.map((r) => r.externalId)).toEqual([11]);
+    expect(relations.map((r) => [r.externalId, r.type, r.format])).toEqual([
+      [10, "MANGA", "MANGA"],
+      [12, "MANGA", "NOVEL"],
+      [13, "MANGA", "ONE_SHOT"],
+    ]);
+    expect(relations[0]).toMatchObject({ seasonYear: null, startYear: 2003 });
+  });
+
+  it("node dengan type selain ANIME dan MANGA dibuang", async () => {
+    mockRelations([edge(20, "OTHER", { type: "GAME" }), edge(21, "SEQUEL")]);
+
+    expect((await getRelations()).map((r) => r.externalId)).toEqual([21]);
   });
 
   it("edge tanpa node atau tanpa id dibuang", async () => {
@@ -593,30 +619,32 @@ describe("GET /api/catalog/anime/:id: relations", () => {
     expect((await getRelations()).map((r) => r.externalId)).toEqual([5]);
   });
 
-  it("urutan: PREQUEL, SEQUEL, PARENT, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya", async () => {
+  it("urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya", async () => {
     mockRelations([
       edge(1, "OTHER"),
       edge(2, "CHARACTER"),
       edge(3, "ALTERNATIVE"),
       edge(4, "SPIN_OFF"),
       edge(5, "SIDE_STORY"),
-      edge(6, "PARENT"),
-      edge(7, "SEQUEL"),
+      edge(6, "ADAPTATION", { type: "MANGA", format: "MANGA" }),
+      edge(7, "PARENT"),
       edge(8, "SEQUEL"),
-      edge(9, "PREQUEL"),
+      edge(9, "SEQUEL"),
+      edge(10, "PREQUEL"),
     ]);
 
     const relations = await getRelations();
 
-    // Dalam satu kelompok, urutan dari AniList dipertahankan (7 sebelum 8, 1 sebelum 2).
+    // Dalam satu kelompok, urutan dari AniList dipertahankan (8 sebelum 9, 1 sebelum 2).
     expect(relations.map((r) => r.externalId)).toEqual([
-      9, 7, 8, 6, 5, 4, 3, 1, 2,
+      10, 8, 9, 7, 6, 5, 4, 3, 1, 2,
     ]);
     expect(relations.map((r) => r.relationType)).toEqual([
       "PREQUEL",
       "SEQUEL",
       "SEQUEL",
       "PARENT",
+      "ADAPTATION",
       "SIDE_STORY",
       "SPIN_OFF",
       "ALTERNATIVE",
@@ -625,29 +653,55 @@ describe("GET /api/catalog/anime/:id: relations", () => {
     ]);
   });
 
-  it("maksimal 20 item; node non-ANIME tidak memakan jatah", async () => {
-    const manga = [100, 101, 102, 103, 104].map((id) =>
-      edge(id, "ADAPTATION", { type: "MANGA" }),
+  it("dalam satu kelompok: ANIME dulu, lalu MANGA, sisanya urutan AniList", async () => {
+    mockRelations([
+      edge(1, "ADAPTATION", { type: "MANGA", format: "MANGA" }),
+      edge(2, "ADAPTATION", { type: "MANGA", format: "NOVEL" }),
+      edge(3, "ADAPTATION"),
+      edge(4, "ADAPTATION", { type: "MANGA", format: "ONE_SHOT" }),
+    ]);
+
+    expect((await getRelations()).map((r) => r.externalId)).toEqual([
+      3, 1, 2, 4,
+    ]);
+  });
+
+  it("maksimal 30 item; node tak dikenal tidak memakan jatah", async () => {
+    const unknown = [100, 101, 102, 103, 104].map((id) =>
+      edge(id, "OTHER", { type: "GAME" }),
     );
-    const anime = Array.from({ length: 25 }, (_, i) => edge(i + 1, "SEQUEL"));
-    mockRelations([...manga, ...anime]);
+    const anime = Array.from({ length: 35 }, (_, i) => edge(i + 1, "SEQUEL"));
+    mockRelations([...unknown, ...anime]);
 
     const relations = await getRelations();
 
-    expect(relations).toHaveLength(20);
+    expect(relations).toHaveLength(30);
     expect(relations.map((r) => r.externalId)).toEqual(
-      Array.from({ length: 20 }, (_, i) => i + 1),
+      Array.from({ length: 30 }, (_, i) => i + 1),
     );
   });
 
-  it("pemotongan 20 dilakukan setelah pengurutan (PREQUEL tidak terpotong)", async () => {
-    const others = Array.from({ length: 20 }, (_, i) => edge(i + 1, "OTHER"));
+  it("pemotongan 30 dilakukan setelah pengurutan (PREQUEL tidak terpotong)", async () => {
+    const others = Array.from({ length: 30 }, (_, i) => edge(i + 1, "OTHER"));
     mockRelations([...others, edge(99, "PREQUEL")]);
 
     const relations = await getRelations();
 
-    expect(relations).toHaveLength(20);
+    expect(relations).toHaveLength(30);
     expect(relations[0].externalId).toBe(99);
+  });
+
+  it("saat melewati batas 30, MANGA terpotong lebih dulu daripada ANIME sekelompok", async () => {
+    const manga = [200, 201, 202].map((id) =>
+      edge(id, "SEQUEL", { type: "MANGA", format: "MANGA" }),
+    );
+    const anime = Array.from({ length: 30 }, (_, i) => edge(i + 1, "SEQUEL"));
+    mockRelations([...manga, ...anime]);
+
+    const relations = await getRelations();
+
+    expect(relations).toHaveLength(30);
+    expect(relations.every((r) => r.type === "ANIME")).toBe(true);
   });
 
   it("field detail lain tidak berubah", async () => {

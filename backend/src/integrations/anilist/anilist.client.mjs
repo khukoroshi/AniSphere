@@ -145,6 +145,7 @@ const ANIME_DETAIL_QUERY = `
             coverImage { large }
             status
             seasonYear
+            startDate { year }
           }
         }
       }

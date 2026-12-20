@@ -128,11 +128,14 @@ const RELATION_ORDER = [
   "PREQUEL",
   "SEQUEL",
   "PARENT",
+  "ADAPTATION",
   "SIDE_STORY",
   "SPIN_OFF",
   "ALTERNATIVE",
 ];
-const RELATIONS_MAX_ITEMS = 20;
+const RELATIONS_MAX_ITEMS = 30;
+// Light novels are MANGA nodes with format NOVEL.
+const RELATION_NODE_TYPES = new Set(["ANIME", "MANGA"]);
 
 // Unknown or "other" relation types sort after all listed ones.
 const relationRank = (type) => {
@@ -140,21 +143,29 @@ const relationRank = (type) => {
   return index === -1 ? RELATION_ORDER.length : index;
 };
 
+// Inside one relation group: ANIME first, then MANGA.
+const nodeTypeRank = (type) => (type === "ANIME" ? 0 : 1);
+
 // Same title rule as the catalog: romaji, then english, then native.
 const pickRelationTitle = (title) =>
   title?.romaji || title?.english || title?.native || "Unknown";
 
 // AniList `relations { edges }` -> flat list for the Detail page.
-// Keeps ANIME nodes only (manga and novels are dropped before the cap),
-// sorts by RELATION_ORDER (stable: AniList order is kept inside a group)
-// and returns at most RELATIONS_MAX_ITEMS items. Always returns an array.
+// Keeps ANIME and MANGA nodes (light novels included); anything else is
+// dropped before the cap. Sorts by RELATION_ORDER, then ANIME before MANGA
+// (stable: AniList order is kept otherwise) and returns at most
+// RELATIONS_MAX_ITEMS items. Always returns an array.
+// externalId is an AniList ID of the node's own type (a manga ID for MANGA).
 export const toRelationItems = (relations) =>
   (relations?.edges ?? [])
     .filter(
-      (edge) => edge?.node?.type === "ANIME" && Number.isInteger(edge.node.id),
+      (edge) =>
+        RELATION_NODE_TYPES.has(edge?.node?.type) &&
+        Number.isInteger(edge.node.id),
     )
     .map((edge) => ({
       externalId: edge.node.id,
+      type: edge.node.type,
       title: pickRelationTitle(edge.node.title),
       relationType:
         typeof edge.relationType === "string" ? edge.relationType : "OTHER",
@@ -162,6 +173,13 @@ export const toRelationItems = (relations) =>
       coverImage: toImage(edge.node.coverImage),
       status: edge.node.status ?? null,
       seasonYear: edge.node.seasonYear ?? null,
+      startYear: Number.isInteger(edge.node.startDate?.year)
+        ? edge.node.startDate.year
+        : null,
     }))
-    .sort((a, b) => relationRank(a.relationType) - relationRank(b.relationType))
+    .sort(
+      (a, b) =>
+        relationRank(a.relationType) - relationRank(b.relationType) ||
+        nodeTypeRank(a.type) - nodeTypeRank(b.type),
+    )
     .slice(0, RELATIONS_MAX_ITEMS);
