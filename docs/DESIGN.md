@@ -153,6 +153,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | P3C    | Feed komunitas: /community, tab All dan Following, kartu post, form buat post, like, hapus post, Load more                                                                                                                                                                                                        | selesai                                  |
 | P3D    | Komentar di feed: tombol buka/tutup di PostCard, daftar + balasan satu tingkat, form, hapus, Load more                                                                                                                                                                                                            | selesai                                  |
 | R2     | Kartu Relations di Detail: data nyata dari `relations`, tampil 6 lalu "Show all"                                                                                                                                                                                                                                  | selesai                                  |
+| R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -261,12 +262,15 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - `ProfileBanner`: gradien selalu jadi dasar, foto `absolute inset-0 object-cover` di atasnya (tinggi bawaan foto tidak boleh meregangkan baris grid). Tidak ada teks di atas banner; bila nanti ada, tambahkan scrim gelap.
 - Warna hanya lewat token (text-muted, text-success, text-danger, border-border).
 
-## 19. Kartu Relations di Detail (R2)
+## 19. Kartu Relations di Detail (R2, R4)
 
 - `AnimeRelations` menerima prop `relations` (dari `GET /catalog/anime/:id`, tanpa request baru). Kosong atau bukan array: komponen mengembalikan null, dan AnimeDetail tidak merender pembungkus grid-nya (tanpa heading, tanpa celah). Baris grid Characters bergeser ke `lg:row-start-2` saat Relations tidak ada.
-- Grid: 2 kolom (default), 3 (`sm`), 4 (`md`). Satu `<li>` per relasi berisi SATU tautan ke `/anime/<externalId>` (kartu `bg-canvas` di dalam Card `bg-subtle`): sampul 2:3 (alt kosong, lazy), Badge label relasi di kiri atas sampul, judul romaji dari server (H3, maks 2 baris), baris `format · seasonYear · status` bila ada.
-- Label relasi lewat `relationLabel()` di utils/animeLabels.js (PREQUEL "Prequel", SEQUEL "Sequel", PARENT "Parent story", SIDE_STORY "Side story", SPIN_OFF "Spin-off", ALTERNATIVE "Alternative"; OTHER dan kode tak dikenal "Other").
+- Grid: 2 kolom (default), 3 (`sm`), 4 (`md`). Satu `<li>` per relasi (kartu `bg-canvas` di dalam Card `bg-subtle`): sampul 2:3 (alt kosong, lazy), Badge label relasi di kiri atas sampul, judul romaji dari server (H3, maks 2 baris), baris `jenis/format · tahun · status` bila ada.
+- Item `type` ANIME (atau `type` tidak ada): SATU tautan ke `/anime/<externalId>`. Item `type` MANGA (manga dan light novel): tombol `type="button"` dengan `aria-disabled="true"` (bukan `<a>`, tanpa tautan karena ID manga bukan ID anime), tetap bisa difokus. Tampilan kartu sama.
+- "Coming soon" (R4): teks di atas sampul dengan scrim `bg-black/70` dan teks putih (pengecualian token untuk teks di atas foto). Muncul saat hover, fokus keyboard, dan ketuk di layar sentuh (ketuk lagi, blur, atau ketuk di luar kartu menyembunyikan). Teks selalu ada di DOM, `aria-hidden`, dan dihubungkan lewat `aria-describedby` pada tombol. Tanpa animasi (aman untuk `prefers-reduced-motion`).
+- Label jenis (`relationFormatLabel`): ANIME memakai `formatLabel`; MANGA "Manga", format NOVEL "Light novel", ONE_SHOT "One-shot", format lain diubah ke huruf judul. Tahun: `seasonYear` (anime) atau `startYear` (manga). Status lewat `statusLabel`.
+- Label relasi lewat `relationLabel()` di utils/animeLabels.js (PREQUEL "Prequel", SEQUEL "Sequel", PARENT "Parent story", SIDE_STORY "Side story", SPIN_OFF "Spin-off", ADAPTATION "Adaptation", ALTERNATIVE "Alternative"; OTHER dan kode tak dikenal "Other").
 - Sampul: URL divalidasi `httpsUrl()` (https saja). Gagal validasi atau gagal dimuat: kotak "No image" (teks `text-muted`).
 - Tampil 6 item pertama. Bila lebih dari 6, tombol di kanan heading: "Show all (N)" / "Show less" dengan `aria-expanded` dan `aria-controls` ke daftar (teks tombol berganti, tanpa aria-pressed).
-- Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
+- Kunci item = `type` + `externalId` + `relationType` (ID anime dan manga bisa sama). Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
 - AnimeDetailSkeleton memuat kartu skeleton Relations (4 kotak) di kolom utama.

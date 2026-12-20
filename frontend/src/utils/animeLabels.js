@@ -103,6 +103,7 @@ const RELATION_LABELS = {
   PARENT: "Parent story",
   SIDE_STORY: "Side story",
   SPIN_OFF: "Spin-off",
+  ADAPTATION: "Adaptation", // baru
   ALTERNATIVE: "Alternative",
   OTHER: "Other",
 };
@@ -112,6 +113,19 @@ export function relationLabel(type) {
   return typeof type === "string" && Object.hasOwn(RELATION_LABELS, type)
     ? RELATION_LABELS[type]
     : "Other";
+}
+
+const MANGA_FORMAT_LABELS = {
+  MANGA: "Manga",
+  NOVEL: "Light novel",
+  ONE_SHOT: "One-shot",
+};
+
+// Kind label for a Relations card. Missing type = ANIME (older API shape).
+export function relationFormatLabel(type, format) {
+  if (!type || type === "ANIME") return formatLabel(format);
+  if (!format) return "Manga";
+  return MANGA_FORMAT_LABELS[format] ?? toTitleCase(format);
 }
 
 // External image URLs: https only. Returns the URL or null.
