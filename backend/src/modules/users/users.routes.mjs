@@ -5,6 +5,7 @@ import {
   updateProfileSchema,
   usernameParamSchema,
   userAnimeQuerySchema,
+  searchUsersQuerySchema,
 } from "./users.validator.mjs";
 import {
   getUserProfile,
@@ -17,6 +18,7 @@ import {
   getUserPostsHandler,
   uploadImageHandler,
   removeImageHandler,
+  listUsersHandler,
 } from "./users.controller.mjs";
 import { listPostsQuerySchema } from "../posts/index.mjs";
 import { receiveImage } from "./users.upload.mjs";
@@ -24,6 +26,14 @@ import { receiveImage } from "./users.upload.mjs";
 // Factory because the per-user limiter is injected from app.mjs.
 export const createUsersRoutes = (limiters) => {
   const router = Router();
+
+  // Public user list (guests allowed). Shares the userLists limiter (per IP).
+  router.get(
+    "/",
+    limiters.userLists,
+    validate(searchUsersQuerySchema, "query"),
+    listUsersHandler,
+  );
 
   router.put(
     "/profile",

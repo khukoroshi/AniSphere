@@ -1,5 +1,35 @@
 import { z } from "zod";
-import { bodyStrictOptions } from "../../utils/validation.mjs";
+import {
+  bodyStrictOptions,
+  queryStrictOptions,
+} from "../../utils/validation.mjs";
+
+const SEARCH_MESSAGE = "Search text must be at most 30 characters";
+const PAGE_MESSAGE = "Page must be a whole number from 1 to 1000";
+const USERS_LIMIT_MESSAGE = "Limit must be a whole number from 1 to 48";
+
+// Strict: unknown or repeated parameters are 400, like the post lists.
+// validate() does not overwrite req.query, so the service trims q again.
+export const searchUsersQuerySchema = z.strictObject(
+  {
+    q: z
+      .string({ error: "Search text is not valid" })
+      .trim()
+      .max(30, SEARCH_MESSAGE)
+      .optional(),
+    page: z
+      .string({ error: PAGE_MESSAGE })
+      .regex(/^\d{1,4}$/, PAGE_MESSAGE)
+      .refine((v) => Number(v) >= 1 && Number(v) <= 1000, PAGE_MESSAGE)
+      .optional(),
+    limit: z
+      .string({ error: USERS_LIMIT_MESSAGE })
+      .regex(/^\d{1,3}$/, USERS_LIMIT_MESSAGE)
+      .refine((v) => Number(v) >= 1 && Number(v) <= 48, USERS_LIMIT_MESSAGE)
+      .optional(),
+  },
+  queryStrictOptions,
+);
 
 // Keys only (see DESIGN.md section 5). Color values live in the frontend CSS.
 export const PROFILE_ACCENTS = [

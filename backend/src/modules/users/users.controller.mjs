@@ -9,6 +9,7 @@ import {
   getUserPosts,
   setProfileImage,
   removeProfileImage,
+  searchUsers,
 } from "./users.service.mjs";
 
 export const getUserProfile = async (req, res) => {
@@ -87,4 +88,16 @@ export const uploadImageHandler = (kind) => async (req, res) => {
 export const removeImageHandler = (kind) => async (req, res) => {
   const data = await removeProfileImage(req.user.id, kind);
   res.status(200).json({ status: "success", data });
+};
+
+const toInt = (value) => (value === undefined ? undefined : Number(value));
+
+export const listUsersHandler = async (req, res) => {
+  const { q, page, limit } = req.query; // validated strings
+  const { data, meta } = await searchUsers({
+    q,
+    page: toInt(page),
+    limit: toInt(limit),
+  });
+  res.status(200).json({ status: "success", results: data.length, meta, data });
 };

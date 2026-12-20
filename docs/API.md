@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-19.
+> Terakhir diperbarui: 2026-12-20.
 
 ## 1. Konvensi Umum
 
@@ -54,7 +54,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
 | `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
 | `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 | `POST` / `DELETE /favorites/characters` (`DELETE .../:externalId`)                                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
-| `GET /users/:username/favorites/anime`, `.../favorites/characters`, `.../anime`, `.../posts`                       | 60 / 1 menit   | IP          | satu batas untuk keempatnya; berlaku juga bagi pemanggil login                          |
+| `GET /users`, `GET /users/:username/favorites/anime`, `.../favorites/characters`, `.../anime`, `.../posts`         | 60 / 1 menit   | IP          | satu batas untuk kelimanya; berlaku juga bagi pemanggil login                           |
 | `POST /posts`                                                                                                      | 10 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
 | `POST` / `DELETE /posts/:id/like`                                                                                  | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 | `POST /posts/:id/comments`                                                                                         | 20 / 15 menit  | user (sesi) | semua request ber-sesi dihitung; GET dan DELETE hanya kena batas global                 |
@@ -162,6 +162,18 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 > Bentuk objek `Profile`:
 > `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null, avatarUrl: string|null, bannerUrl: string|null (selalu ada; null bila belum diunggah) }`
 > `Stats`: `{ total: number, byStatus: { "watching", "completed", "dropped", "plan to watch": number } (keempatnya selalu ada), episodesWatched: number, meanScore: number|null (1 desimal), scoreDistribution: { "1".."10": number } (selalu 10 kunci; kunci = bagian bulat skor, 8.5 masuk "8") }`
+
+#### `GET /users`
+
+- **Auth:** tidak (tamu boleh; cookie tidak dibaca)
+- **Query** (strict, parameter lain atau berulang = 400):
+  - `q` (opsional, dipangkas spasi, maks 30 karakter). Cocok sebagian pada `username` ATAU `displayName`, tanpa membedakan huruf besar kecil. `%`, `_`, dan `\` diperlakukan sebagai teks biasa. Kosong = semua pengguna publik.
+  - `page` (opsional, bilangan bulat 1-1000, default 1)
+  - `limit` (opsional, bilangan bulat 1-48, default 24)
+- **Sukses 200:** `results`, `meta: { page, limit, hasNextPage }`, `data: [UserListItem]`
+  `UserListItem`: `{ username: string, displayName: string (default = username), avatarUrl: string|null, followersCount: number }`
+- **Error:** 400 "Page must be a whole number from 1 to 1000" / "Limit must be a whole number from 1 to 48" / "Search text must be at most 30 characters" / "Search text is not valid" (q berulang) / "Unknown parameter: ...", 429 pembatas laju (60 per menit per IP, dibagi dengan empat endpoint daftar profil lain)
+- **Catatan:** hanya profil publik (pengguna tanpa baris profil dianggap publik). Profil privat tidak muncul sama sekali, termasuk bagi pemiliknya sendiri dan lewat pencarian; profilnya tetap bisa dibuka lewat `GET /users/:username`. Urutan tetap, tanpa parameter sort: `followersCount` terbanyak, lalu paling baru bergabung, lalu `username` A-Z. Paginasi memakai offset, jadi pengguna baru yang masuk saat menggulir bisa menggeser item antar halaman. Tidak ada `total`. Pengikut privat tetap dihitung di `followersCount`.
 
 #### `GET /users/:username`
 
@@ -527,3 +539,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-18: Gambar profil (P3E-1): PUT dan DELETE /users/profile/avatar dan /banner (multipart, file di memori, JPG/PNG/WebP dicek dari isi, avatar maks 2 MB, banner maks 4 MB, 413 bila terlalu besar, 503 bila Cloudinary tidak dikonfigurasi, pembatas laju 10/15 menit per user bersama untuk keempat endpoint). Objek `Profile` bertambah `avatarUrl` dan `bannerUrl`; `author` pada `Post` dan `Comment` bertambah `avatarUrl`. Kode status 413 dan 503 dipakai. Kontrak lain tidak berubah.
 - 2026-12-19: Katalog (R1): `GET /catalog/anime/:id` menambah field `relations` (array `Relation`, maks 20, hanya ANIME, terurut menurut jenis relasi; `[]` bila kosong). Tanpa endpoint baru dan tanpa perubahan pembatas laju. Field lain tidak berubah.
 - 2026-12-20: Katalog (R3): `relations` pada `GET /catalog/anime/:id` kini mencakup node MANGA (termasuk light novel, format NOVEL), batas naik dari 20 menjadi 30, urutan menambah ADAPTATION (setelah PARENT) dan ANIME sebelum MANGA dalam satu kelompok. Item `Relation` bertambah `type` dan `startYear`; field lama tidak berubah. Tanpa endpoint baru dan tanpa perubahan pembatas laju.
+- 2026-12-20: Pengguna (U1): GET /users (tamu, `q` maks 30 karakter, `page`, `limit` maks 48, hanya profil publik, urut pengikut terbanyak). Pembatas laju `userLists` kini dibagi lima endpoint. Kontrak lain tidak berubah.

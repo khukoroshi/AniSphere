@@ -174,3 +174,30 @@ export const getUserPosts = async (username, viewerId, query) => {
   const row = await findViewableProfile(username, viewerId); // 404 / 403
   return listPostsByAuthor(row.us_id, viewerId, query);
 };
+
+const USERS_DEFAULT_LIMIT = 24;
+
+// "!" is the LIKE escape character (ESCAPE '!' in the model), so %, _ and !
+// become plain text. A backslash is already plain text with this escape.
+const escapeLike = (text) => text.replace(/[!%_]/g, "!$&");
+
+// Only public data: never email or internal id.
+export const searchUsers = async ({
+  q = "",
+  page = 1,
+  limit = USERS_DEFAULT_LIMIT,
+} = {}) => {
+  const term = q.trim();
+  const rows = await User.searchPublicProfiles({
+    pattern: term ? `%${escapeLike(term)}%` : null,
+    limit,
+    offset: (page - 1) * limit,
+  });
+  const data = rows.slice(0, limit).map((row) => ({
+    username: row.us_name,
+    displayName: row.display_name ?? row.us_name,
+    avatarUrl: row.avatar_url ?? null,
+    followersCount: Number(row.followers_count),
+  }));
+  return { data, meta: { page, limit, hasNextPage: rows.length > limit } };
+};

@@ -118,6 +118,34 @@ const User = {
     );
   },
 
+  // Public profiles only (no profile row = public). pattern is already
+  // escaped LIKE text, or null for "everyone". Fetches limit + 1 rows so the
+  // service can tell hasNextPage. db.query (not execute) because MySQL 8
+  // prepared statements are picky about numeric LIMIT/OFFSET parameters.
+  searchPublicProfiles: async ({ pattern, limit, offset }) => {
+    const conditions = ["COALESCE(p.is_private, 0) = 0"];
+    const params = [];
+    if (pattern !== null) {
+      conditions.push(
+        `(LOWER(u.us_name) LIKE LOWER(?) ESCAPE '!'
+          OR LOWER(p.display_name) LIKE LOWER(?) ESCAPE '!')`,
+      );
+      params.push(pattern, pattern);
+    }
+    const [rows] = await db.query(
+      `SELECT u.us_name, p.display_name, p.avatar_url,
+              (SELECT COUNT(*) FROM follows f
+               WHERE f.following_id = u.us_id) AS followers_count
+       FROM users u
+       LEFT JOIN user_profiles p ON p.user_id = u.us_id
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY followers_count DESC, u.us_created_at DESC, u.us_name ASC
+       LIMIT ? OFFSET ?`,
+      [...params, limit + 1, offset],
+    );
+    return rows;
+  },
+
   // Raw DB errors (e.g. ER_DUP_ENTRY) are NOT caught here; the caller maps them.
   create: async ({ name, email, hashedPassword }) => {
     const [result] = await db.execute("CALL sp_insert_user(?, ?, ?)", [
