@@ -49,6 +49,7 @@
 - Lingkup Phase 3 (2026-12-16): post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar: P3E-1 (backend) selesai, P3E-2 (frontend) berikutnya.
 - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
 - Rencana publish (usulan, setelah Relations, halaman /users dan /about, laci navigasi, lalu buat README.MD di repo): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
+- Relations mencakup anime, manga, dan light novel (R3 dan R4). Manga dan light novel belum punya halaman Detail: tampil tanpa tautan dengan keterangan "Coming soon" ketika di hover.
 
 ## 4. Rencana Berikutnya
 
@@ -56,14 +57,16 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
-2. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
-3. A1 (frontend): halaman /about, isi sementara.
-4. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
-5. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-6. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. R3 (backend): Relations mencakup manga dan light novel (field baru type; urutan dan batas disesuaikan).
+2. R4 (frontend): kartu manga dan light novel tidak bisa diklik; hover atau fokus menampilkan "Coming soon".
+3. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
+4. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
+5. A1 (frontend): halaman /about, isi sementara.
+6. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
+7. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+8. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+9. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+10. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
