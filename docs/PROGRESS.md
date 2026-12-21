@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** Avatar di Header, laci navigasi
+- **Berikutnya:** N1
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -53,11 +53,11 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1.
 
 Urutan yang tersisa:
 
-1. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
+1. N1
 2. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
 3. Publikasi gratis (H1 sampai H4, lihat bagian 3).
 4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
@@ -99,14 +99,8 @@ Urutan yang tersisa:
 - Keamanan: L3 (pesan 500 generik di produksi).
 - Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
 - Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend), R3 (Relations mencakup manga dan light novel, backend), R4 (kartu Relations untuk manga dan light novel, frontend).
+- Users: U1 (daftar pengguna dengan pencarian, backend).
 
-- **2026-12-20** — U1 (daftar pengguna dengan pencarian, backend)
-  - Selesai: (1) GET /users?q=&page=&limit= (tamu boleh, tanpa auth). (2) Hanya profil publik (tanpa baris profil = publik); profil privat tidak muncul, termasuk bagi pemiliknya. (3) q dipangkas, maks 30 karakter, cocok sebagian pada username ATAU displayName, tanpa membedakan huruf besar kecil (LOWER di kedua sisi, jadi tidak bergantung collation); %, \_, dan \ diperlakukan sebagai teks biasa (ESCAPE '!'). (4) Urutan tetap: followersCount DESC, us_created_at DESC, us_name ASC. (5) page 1-1000, limit 1-48 (default 24), meta { page, limit, hasNextPage } lewat teknik limit+1. (6) Item: username, displayName, avatarUrl, followersCount. (7) Pembatas laju userLists (60 per menit per IP). (8) Tes user-search.test.mjs dan API.md diperbarui.
-  - File diubah: backend/src/modules/users/{users.validator,users.model,users.service,users.controller,users.routes}.mjs, docs/API.md, docs/PROGRESS.md
-  - File baru/dihapus: backend/tests/user-search.test.mjs
-  - Keputusan baru: memakai limiter userLists (bukan limiter katalog) agar tidak berbagi hitungan dengan katalog dan tanpa mengubah env; sekarang dibagi lima endpoint. Query strict seperti daftar post. Tanpa migrasi (terbaru tetap 011) dan tanpa total. Profil privat hilang dari daftar tetapi tetap bisa dibuka lewat URL langsung /users/:username (follow ke profil privat tetap diizinkan).
-  - Utang: pencarian LIKE '%q%' dan pengurutan memakai COUNT per baris, cukup untuk skala sekarang; bila pengguna ribuan, pertimbangkan kolom followers_count atau FULLTEXT. Paginasi offset bisa menggeser item bila ada pengguna baru. Frontend sebaiknya menunda (debounce) kotak cari agar tidak menghabiskan 60 permintaan per menit.
-  - Berikutnya: U2
 - **2026-12-21** — U2 (halaman /users, frontend)
   - Selesai: daftar pengguna publik dengan pencarian (debounce 400 ms, Enter langsung), keadaan di URL (?q, ?page), Previous/Next, pembatalan request basi, keadaan loading/kosong/error, tautan di header dan laci.
   - File diubah: frontend/src/App.jsx, components/common/{Header,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
@@ -119,3 +113,9 @@ Urutan yang tersisa:
   - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
   - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
   - Berikutnya: laci navigasi dan avatar di header
+- **2026-12-21** — AV1 (avatarUrl di data sesi, backend)
+  - Selesai: user pada respons login dan userInfo pada GET /auth/profile memuat avatarUrl (string|null); register menambah avatarUrl: null; tes session-avatar.test.mjs; API.md diperbarui.
+  - File diubah: backend/src/modules/users/{users.model,users.service,index}.mjs, backend/src/modules/auth/{auth.service,auth.controller}.mjs, docs/API.md, docs/PROGRESS.md
+  - File baru: backend/tests/session-avatar.test.mjs
+  - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
+  - Berikutnya: N1

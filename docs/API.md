@@ -77,7 +77,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 | `email`    | string | ya    | trim, huruf kecil, format email, maks 100                                                                               |
 | `password` | string | ya    | 8-72 karakter, wajib ada huruf dan angka                                                                                |
 
-- **Sukses 201:** `data: { us_id, us_name, us_email }`
+- **Sukses 201:** `data: { us_id, us_name, us_email, avatarUrl: null }`
 - **Error:** 400 validasi gagal (pesan error pertama), 400 "Name is already taken", 400 "Email is already registered", 400 "Name or email is already in use" (kunci tidak dikenali), 429 terlalu banyak percobaan (pembatas laju server)
 - **Catatan:** email disimpan huruf kecil. Nama harus unik di database.
 
@@ -85,14 +85,14 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 - **Auth:** tidak
 - **Body:** `email` (format valid, trim, huruf kecil), `password` (wajib terisi). Field lain ditolak (strict).
-- **Sukses 200:** `data: { user: { id, name, email } }`. Token TIDAK dikembalikan di body.
+- **Sukses 200:** `data: { userInfo: { id, name, email, iat, exp, avatarUrl: string|null } }`. Token TIDAK dikembalikan di body.
 - **Cookie:** respons mengatur dua cookie (Path=/, Max-Age = masa berlaku JWT, Secure dan SameSite dari env): `access_token` (JWT, HttpOnly) dan `csrf_token` (string acak 64 hex, TIDAK HttpOnly).
 - **Error:** 400 validasi gagal, 401 email atau password salah, 429 terlalu banyak percobaan gagal (pembatas laju server; password benar pun ditolak selama terkunci)
 
 #### `GET /auth/profile`
 
 - **Auth:** ya
-- **Sukses 200:** `data: { userInfo: { id, name, email, iat, exp } }` (isi payload JWT)
+- **Sukses 200:** `data: { userInfo: { id, name, email, iat, exp, avatarUrl: string|null } }` (payload JWT, ditambah avatarUrl terbaru dari database)
 - **Error:** 401 cookie `access_token` tidak ada atau tidak valid
 
 #### `POST /auth/logout`
@@ -540,3 +540,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-19: Katalog (R1): `GET /catalog/anime/:id` menambah field `relations` (array `Relation`, maks 20, hanya ANIME, terurut menurut jenis relasi; `[]` bila kosong). Tanpa endpoint baru dan tanpa perubahan pembatas laju. Field lain tidak berubah.
 - 2026-12-20: Katalog (R3): `relations` pada `GET /catalog/anime/:id` kini mencakup node MANGA (termasuk light novel, format NOVEL), batas naik dari 20 menjadi 30, urutan menambah ADAPTATION (setelah PARENT) dan ANIME sebelum MANGA dalam satu kelompok. Item `Relation` bertambah `type` dan `startYear`; field lama tidak berubah. Tanpa endpoint baru dan tanpa perubahan pembatas laju.
 - 2026-12-20: Pengguna (U1): GET /users (tamu, `q` maks 30 karakter, `page`, `limit` maks 48, hanya profil publik, urut pengikut terbanyak). Pembatas laju `userLists` kini dibagi lima endpoint. Kontrak lain tidak berubah.
+- 2026-12-21: Sesi (AV1): user pada POST /auth/login dan userInfo pada GET /auth/profile bertambah `avatarUrl` (string|null). POST /auth/register menambah `avatarUrl: null`. Field lama, endpoint, dan pembatas laju tidak berubah.
