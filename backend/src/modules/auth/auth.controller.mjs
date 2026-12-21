@@ -38,15 +38,18 @@ export const login = async (req, res, next) => {
 };
 
 // Controller untuk Get Profile
-export const getProfile = (req, res) => {
-  // Objek req.user didapat dari middleware auth/protect
-  res.status(200).json({
-    status: "success",
-    message: "Profile retrieved successfully",
-    data: {
-      userInfo: req.user,
-    },
-  });
+export const getProfile = async (req, res, next) => {
+  try {
+    // req.user didapat dari middleware protect
+    const userInfo = await authService.getSessionUser(req.user);
+    res.status(200).json({
+      status: "success",
+      message: "Profile retrieved successfully",
+      data: { userInfo },
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // Controller untuk Logout (tanpa input, jadi tanpa schema Zod)

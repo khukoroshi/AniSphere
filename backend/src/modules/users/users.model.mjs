@@ -19,9 +19,13 @@ const User = {
   },
 
   findByEmail: async (email) => {
-    const [rows] = await db.execute("SELECT * FROM users WHERE us_email = ?", [
-      email,
-    ]);
+    const [rows] = await db.execute(
+      `SELECT u.*, p.avatar_url
+       FROM users u
+       LEFT JOIN user_profiles p ON p.user_id = u.us_id
+       WHERE u.us_email = ?`,
+      [email],
+    );
     return rows[0] ?? null;
   },
 

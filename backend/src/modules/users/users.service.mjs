@@ -19,6 +19,11 @@ export const isEmailTaken = (email) => User.emailExists(email);
 export const findUserByEmail = (email) => User.findByEmail(email);
 export const createUser = (data) => User.create(data);
 
+export const getAvatarUrl = async (userId) => {
+  const row = await User.findProfileById(userId);
+  return row?.avatar_url ?? null;
+};
+
 const isOwner = (row, viewerId) => viewerId != null && viewerId === row.us_id;
 
 // THE privacy rule. Private profile: only the owner (not anonymous, not

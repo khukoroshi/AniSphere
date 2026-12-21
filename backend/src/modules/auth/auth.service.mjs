@@ -2,7 +2,12 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import env from "../../config/env.mjs";
 import AppError from "../../utils/appError.mjs";
-import { isEmailTaken, findUserByEmail, createUser } from "../users/index.mjs";
+import {
+  isEmailTaken,
+  findUserByEmail,
+  createUser,
+  getAvatarUrl,
+} from "../users/index.mjs";
 
 // Fungsi untuk Register
 export const registerUser = async (data) => {
@@ -41,6 +46,7 @@ export const registerUser = async (data) => {
     us_id: newUserId,
     us_name: name,
     us_email: email,
+    avatarUrl: null,
   };
 };
 
@@ -69,7 +75,14 @@ export const loginUser = async (email, password) => {
       id: user.us_id,
       name: user.us_name,
       email: user.us_email,
+      avatarUrl: user.avatar_url ?? null,
     },
     token,
   };
 };
+
+// JWT payload plus the current avatar (read from the DB, never from the token).
+export const getSessionUser = async (payload) => ({
+  ...payload,
+  avatarUrl: await getAvatarUrl(payload.id),
+});
