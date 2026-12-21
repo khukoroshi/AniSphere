@@ -38,8 +38,8 @@ export const ABOUT_CONTENT = {
   links: {
     title: "Links",
     items: [
-      { label: "GitHub", href: "" },
-      { label: "Portfolio", href: "" },
+      { label: "GitHub", href: "https://github.com/khukoroshi/AniSphere" },
+      { label: "Portfolio", href: "https://github.com/khukoroshi/AniSphere" },
     ],
   },
   newTabHint: "(opens in a new tab)",
