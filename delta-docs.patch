@@ -1,230 +1,175 @@
 diff --git a/docs/API.md b/docs/API.md
-index 584e7ac..054665d 100644
+index 054665d..467e808 100644
 --- a/docs/API.md
 +++ b/docs/API.md
 @@ -3,7 +3,7 @@
  > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
  > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
  > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
--> Terakhir diperbarui: 2026-12-19.
-+> Terakhir diperbarui: 2026-12-20.
+-> Terakhir diperbarui: 2026-12-20.
++> Terakhir diperbarui: 2026-12-21.
  
  ## 1. Konvensi Umum
  
-@@ -54,7 +54,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
- | `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
- | `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
- | `POST` / `DELETE /favorites/characters` (`DELETE .../:externalId`)                                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
--| `GET /users/:username/favorites/anime`, `.../favorites/characters`, `.../anime`, `.../posts`                       | 60 / 1 menit   | IP          | satu batas untuk keempatnya; berlaku juga bagi pemanggil login                          |
-+| `GET /users`, `GET /users/:username/favorites/anime`, `.../favorites/characters`, `.../anime`, `.../posts`         | 60 / 1 menit   | IP          | satu batas untuk kelimanya; berlaku juga bagi pemanggil login                           |
- | `POST /posts`                                                                                                      | 10 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
- | `POST` / `DELETE /posts/:id/like`                                                                                  | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
- | `POST /posts/:id/comments`                                                                                         | 20 / 15 menit  | user (sesi) | semua request ber-sesi dihitung; GET dan DELETE hanya kena batas global                 |
-@@ -163,6 +163,18 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
- > `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null, avatarUrl: string|null, bannerUrl: string|null (selalu ada; null bila belum diunggah) }`
- > `Stats`: `{ total: number, byStatus: { "watching", "completed", "dropped", "plan to watch": number } (keempatnya selalu ada), episodesWatched: number, meanScore: number|null (1 desimal), scoreDistribution: { "1".."10": number } (selalu 10 kunci; kunci = bagian bulat skor, 8.5 masuk "8") }`
- 
-+#### `GET /users`
-+
-+- **Auth:** tidak (tamu boleh; cookie tidak dibaca)
-+- **Query** (strict, parameter lain atau berulang = 400):
-+  - `q` (opsional, dipangkas spasi, maks 30 karakter). Cocok sebagian pada `username` ATAU `displayName`, tanpa membedakan huruf besar kecil. `%`, `_`, dan `\` diperlakukan sebagai teks biasa. Kosong = semua pengguna publik.
-+  - `page` (opsional, bilangan bulat 1-1000, default 1)
-+  - `limit` (opsional, bilangan bulat 1-48, default 24)
-+- **Sukses 200:** `results`, `meta: { page, limit, hasNextPage }`, `data: [UserListItem]`
-+  `UserListItem`: `{ username: string, displayName: string (default = username), avatarUrl: string|null, followersCount: number }`
-+- **Error:** 400 "Page must be a whole number from 1 to 1000" / "Limit must be a whole number from 1 to 48" / "Search text must be at most 30 characters" / "Search text is not valid" (q berulang) / "Unknown parameter: ...", 429 pembatas laju (60 per menit per IP, dibagi dengan empat endpoint daftar profil lain)
-+- **Catatan:** hanya profil publik (pengguna tanpa baris profil dianggap publik). Profil privat tidak muncul sama sekali, termasuk bagi pemiliknya sendiri dan lewat pencarian; profilnya tetap bisa dibuka lewat `GET /users/:username`. Urutan tetap, tanpa parameter sort: `followersCount` terbanyak, lalu paling baru bergabung, lalu `username` A-Z. Paginasi memakai offset, jadi pengguna baru yang masuk saat menggulir bisa menggeser item antar halaman. Tidak ada `total`. Pengikut privat tetap dihitung di `followersCount`.
-+
- #### `GET /users/:username`
- 
- - **Auth:** opsional (cookie valid mengisi `isSelf`; tanpa cookie atau cookie tidak valid tetap 200 sebagai anonim)
-@@ -342,8 +354,8 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
- - **Param:** `id` = ID AniList bilangan bulat positif, maks 2147483647.
+@@ -355,7 +355,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
  - **Sukses 200:** `data: Media`. Field yang dikirim (tidak ada field lain):
    `{ id, title: { romaji, english, native }, description: string|null, episodes, duration, format, status, averageScore, genres: string[], season: "WINTER"|"SPRING"|"SUMMER"|"FALL"|null, seasonYear: number|null, source: string|null (mis. "LIGHT_NOVEL"), popularity: number|null, favourites: number|null, studios: { nodes: [ { id, name } ] } (hanya studio utama), externalLinks: [ { id, url, site, language: string|null, isDisabled: boolean|null } ], trailer: { id, site, thumbnail }|null, coverImage: { large, extraLarge, color: string|null }, bannerImage: string|null, startDate: { year, month, day }, endDate: { year, month, day }, relations: [Relation] }`.
--  `Relation`: `{ externalId: number (ID AniList), title: string (romaji; fallback english, native, "Unknown"), relationType: string (kode mentah AniList, mis. "PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "OTHER"), format: string|null, coverImage: { large: string }|null, status: string|null, seasonYear: number|null }`
--- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik, `relations` selalu ada (array; `[]` bila anime tidak punya relasi). Hanya node bertipe ANIME (manga dan novel dibuang), maks 20 item, urutan: PREQUEL, SEQUEL, PARENT, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu tipe lain (di dalam satu kelompok memakai urutan AniList). `relationType` dikirim apa adanya sebagai kode mentah; frontend yang menerjemahkannya ke label. `externalId` adalah ID AniList dan dapat dipakai langsung untuk tautan ke `/anime/:id`. Ikut cache detail 5 menit dan tidak menambah request ke AniList atau ke pembatas laju.
-+  `Relation`: `{ externalId: number (ID AniList dari node itu: ID anime bila type "ANIME", ID manga bila type "MANGA"; kedua ID berasal dari ruang angka berbeda dan bisa sama), type: "ANIME"|"MANGA" (light novel = "MANGA" dengan format "NOVEL"), title: string (romaji; fallback english, native, "Unknown"), relationType: string (kode mentah AniList, mis. "PREQUEL", "SEQUEL", "PARENT", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "OTHER"), format: string|null (kode mentah AniList, mis. "TV", "MOVIE", "MANGA", "NOVEL", "ONE_SHOT"), coverImage: { large: string }|null, status: string|null, seasonYear: number|null (selalu null untuk manga), startYear: number|null (tahun mulai tayang atau terbit) }`
-+- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik, `relations` selalu ada (array; `[]` bila anime tidak punya relasi). Node bertipe ANIME dan MANGA ikut (light novel = MANGA berformat NOVEL), maks 30 item (dipotong setelah diurutkan), urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu tipe lain; di dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList.. `relationType` dikirim apa adanya sebagai kode mentah; frontend yang menerjemahkannya ke label. `externalId` untuk type "ANIME" dapat dipakai langsung untuk tautan ke `/anime/:id`; untuk "MANGA" itu ID manga dan TIDAK boleh ditautkan ke `/anime/:id` (manga belum punya halaman Detail). Ikut cache detail 5 menit dan tidak menambah request ke AniList atau ke pembatas laju.
+   `Relation`: `{ externalId: number (ID AniList dari node itu: ID anime bila type "ANIME", ID manga bila type "MANGA"; kedua ID berasal dari ruang angka berbeda dan bisa sama), type: "ANIME"|"MANGA" (light novel = "MANGA" dengan format "NOVEL"), title: string (romaji; fallback english, native, "Unknown"), relationType: string (kode mentah AniList, mis. "PREQUEL", "SEQUEL", "PARENT", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "OTHER"), format: string|null (kode mentah AniList, mis. "TV", "MOVIE", "MANGA", "NOVEL", "ONE_SHOT"), coverImage: { large: string }|null, status: string|null, seasonYear: number|null (selalu null untuk manga), startYear: number|null (tahun mulai tayang atau terbit) }`
+-- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik, `relations` selalu ada (array; `[]` bila anime tidak punya relasi). Node bertipe ANIME dan MANGA ikut (light novel = MANGA berformat NOVEL), maks 30 item (dipotong setelah diurutkan), urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu tipe lain; di dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList.. `relationType` dikirim apa adanya sebagai kode mentah; frontend yang menerjemahkannya ke label. `externalId` untuk type "ANIME" dapat dipakai langsung untuk tautan ke `/anime/:id`; untuk "MANGA" itu ID manga dan TIDAK boleh ditautkan ke `/anime/:id` (manga belum punya halaman Detail). Ikut cache detail 5 menit dan tidak menambah request ke AniList atau ke pembatas laju.
++- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik, `relations` selalu ada (array; `[]` bila anime tidak punya relasi). Node bertipe ANIME dan MANGA ikut (light novel = MANGA berformat NOVEL), maks 30 item (dipotong setelah diurutkan), urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu tipe lain; di dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList.`relationType` dikirim apa adanya sebagai kode mentah; frontend yang menerjemahkannya ke label. `externalId` untuk type "ANIME" dapat dipakai langsung untuk tautan ke `/anime/:id`; untuk "MANGA" itu ID manga dan TIDAK boleh ditautkan ke `/anime/:id` (manga belum punya halaman Detail). Ikut cache detail 5 menit dan tidak menambah request ke AniList atau ke pembatas laju.
  - **Error:** 400 ID bukan angka positif, 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
  
  #### `GET /catalog/anime/:id/characters?page=<n>&perPage=<n>`
-@@ -526,3 +538,5 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
- - 2026-12-17: Komentar (P3B): GET, POST /posts/:id/comments dan DELETE /posts/:id/comments/:commentId (satu tingkat balasan, maks 50 balasan per komentar, teks biasa 1-500 karakter). Objek `Post` bertambah `commentsCount`. Pembatas laju baru: buat komentar 20/15 menit per user. Kontrak lain tidak berubah.
- - 2026-12-18: Gambar profil (P3E-1): PUT dan DELETE /users/profile/avatar dan /banner (multipart, file di memori, JPG/PNG/WebP dicek dari isi, avatar maks 2 MB, banner maks 4 MB, 413 bila terlalu besar, 503 bila Cloudinary tidak dikonfigurasi, pembatas laju 10/15 menit per user bersama untuk keempat endpoint). Objek `Profile` bertambah `avatarUrl` dan `bannerUrl`; `author` pada `Post` dan `Comment` bertambah `avatarUrl`. Kode status 413 dan 503 dipakai. Kontrak lain tidak berubah.
- - 2026-12-19: Katalog (R1): `GET /catalog/anime/:id` menambah field `relations` (array `Relation`, maks 20, hanya ANIME, terurut menurut jenis relasi; `[]` bila kosong). Tanpa endpoint baru dan tanpa perubahan pembatas laju. Field lain tidak berubah.
-+- 2026-12-20: Katalog (R3): `relations` pada `GET /catalog/anime/:id` kini mencakup node MANGA (termasuk light novel, format NOVEL), batas naik dari 20 menjadi 30, urutan menambah ADAPTATION (setelah PARENT) dan ANIME sebelum MANGA dalam satu kelompok. Item `Relation` bertambah `type` dan `startYear`; field lama tidak berubah. Tanpa endpoint baru dan tanpa perubahan pembatas laju.
-+- 2026-12-20: Pengguna (U1): GET /users (tamu, `q` maks 30 karakter, `page`, `limit` maks 48, hanya profil publik, urut pengikut terbanyak). Pembatas laju `userLists` kini dibagi lima endpoint. Kontrak lain tidak berubah.
 diff --git a/docs/BRIEFING.md b/docs/BRIEFING.md
-index c30a577..7505831 100644
+index 7505831..562c14a 100644
 --- a/docs/BRIEFING.md
 +++ b/docs/BRIEFING.md
-@@ -27,8 +27,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
+@@ -1,6 +1,6 @@
+ # BRIEFING — melanjutkan kerja AniSphere di chat baru
  
- ## Kondisi (2026-12-20)
+-> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-20.
++> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-21.
  
--Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2.
--Berikutnya: U1 dan U2 (daftar pengguna), A1 (halaman About), laci navigasi, publikasi.
-+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
-+Berikutnya: U2 (daftar pengguna), A1 (halaman About), laci navigasi, publikasi.
+ ## Proyek
+ 
+@@ -25,10 +25,10 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
+ - Autentikasi: cookie HttpOnly + header X-CSRF-Token. Tanpa Bearer.
+ - Konten pengguna dirender sebagai teks biasa. HTML dari AniList disanitasi.
+ 
+-## Kondisi (2026-12-20)
++## Kondisi (2026-12-21)
+ 
+-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
+-Berikutnya: U2 (daftar pengguna), A1 (halaman About), laci navigasi, publikasi.
++Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2.
++Berikutnya: A1 (halaman About), laci navigasi, publikasi.
  Belum dijadwalkan (lihat PROGRESS bagian 4): laci navigasi (?limit=3), email transaksional, login Google.
  Migrasi terbaru: 011 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`). P3E-1 menambah paket multer dan cloudinary: jalankan `pnpm install` di kedua perangkat dan isi CLOUDINARY\_\* di backend/.env.
  Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalankan di kedua perangkat bila belum.
+@@ -37,5 +37,5 @@ Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalan
+ 
+ - Favorit: kunci = externalId (AniList). Anime maks 10 per user (409 bila penuh); karakter maks 20 (/favorites/characters; katalog karakter bersama diisi server dari AniList; F2A dan F2B selesai). Favorit dan anime list pengguna terlihat orang lain hanya bila profil publik; profil privat hanya untuk pemilik (follow tidak memberi akses; 403 untuk non-pemilik).
+ - Profil: tata letak tiga tingkat; satu banner di DOM; aksen lewat data-accent hanya di halaman profil (kunci: default, violet, teal, orange, pink, green); banner: gradien sebagai dasar, foto bannerUrl (Cloudinary) di atasnya; displayName 1-20 karakter.
+-- Menunggu: kartu Relations di Detail (R2, backend R1 sudah selesai). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
++- Relations di Detail mencakup anime, manga, dan light novel; manga dan light novel belum punya halaman Detail (kartu tanpa tautan, "Coming soon"). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
+ - MyList, Detail, dan Profil yang sudah selesai tercatat di PROGRESS-DETAIL dan DESIGN.md; tidak diulang di sini.
 diff --git a/docs/DESIGN.md b/docs/DESIGN.md
-index 30bf128..5980fd7 100644
+index 5980fd7..f803f46 100644
 --- a/docs/DESIGN.md
 +++ b/docs/DESIGN.md
-@@ -153,6 +153,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
- | P3C    | Feed komunitas: /community, tab All dan Following, kartu post, form buat post, like, hapus post, Load more                                                                                                                                                                                                        | selesai                                  |
+@@ -154,6 +154,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
  | P3D    | Komentar di feed: tombol buka/tutup di PostCard, daftar + balasan satu tingkat, form, hapus, Load more                                                                                                                                                                                                            | selesai                                  |
  | R2     | Kartu Relations di Detail: data nyata dari `relations`, tampil 6 lalu "Show all"                                                                                                                                                                                                                                  | selesai                                  |
-+| R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
+ | R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
++| U2     | Halaman /users: daftar pengguna, pencarian, Previous/Next                                                                                                                                                                                                                                                         | selesai                                  |
  
  ## 10. Halaman Home (D3)
  
-@@ -261,12 +262,15 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
- - `ProfileBanner`: gradien selalu jadi dasar, foto `absolute inset-0 object-cover` di atasnya (tinggi bawaan foto tidak boleh meregangkan baris grid). Tidak ada teks di atas banner; bila nanti ada, tambahkan scrim gelap.
- - Warna hanya lewat token (text-muted, text-success, text-danger, border-border).
- 
--## 19. Kartu Relations di Detail (R2)
-+## 19. Kartu Relations di Detail (R2, R4)
- 
- - `AnimeRelations` menerima prop `relations` (dari `GET /catalog/anime/:id`, tanpa request baru). Kosong atau bukan array: komponen mengembalikan null, dan AnimeDetail tidak merender pembungkus grid-nya (tanpa heading, tanpa celah). Baris grid Characters bergeser ke `lg:row-start-2` saat Relations tidak ada.
--- Grid: 2 kolom (default), 3 (`sm`), 4 (`md`). Satu `<li>` per relasi berisi SATU tautan ke `/anime/<externalId>` (kartu `bg-canvas` di dalam Card `bg-subtle`): sampul 2:3 (alt kosong, lazy), Badge label relasi di kiri atas sampul, judul romaji dari server (H3, maks 2 baris), baris `format · seasonYear · status` bila ada.
--- Label relasi lewat `relationLabel()` di utils/animeLabels.js (PREQUEL "Prequel", SEQUEL "Sequel", PARENT "Parent story", SIDE_STORY "Side story", SPIN_OFF "Spin-off", ALTERNATIVE "Alternative"; OTHER dan kode tak dikenal "Other").
-+- Grid: 2 kolom (default), 3 (`sm`), 4 (`md`). Satu `<li>` per relasi (kartu `bg-canvas` di dalam Card `bg-subtle`): sampul 2:3 (alt kosong, lazy), Badge label relasi di kiri atas sampul, judul romaji dari server (H3, maks 2 baris), baris `jenis/format · tahun · status` bila ada.
-+- Item `type` ANIME (atau `type` tidak ada): SATU tautan ke `/anime/<externalId>`. Item `type` MANGA (manga dan light novel): tombol `type="button"` dengan `aria-disabled="true"` (bukan `<a>`, tanpa tautan karena ID manga bukan ID anime), tetap bisa difokus. Tampilan kartu sama.
-+- "Coming soon" (R4): teks di atas sampul dengan scrim `bg-black/70` dan teks putih (pengecualian token untuk teks di atas foto). Muncul saat hover, fokus keyboard, dan ketuk di layar sentuh (ketuk lagi, blur, atau ketuk di luar kartu menyembunyikan). Teks selalu ada di DOM, `aria-hidden`, dan dihubungkan lewat `aria-describedby` pada tombol. Tanpa animasi (aman untuk `prefers-reduced-motion`).
-+- Label jenis (`relationFormatLabel`): ANIME memakai `formatLabel`; MANGA "Manga", format NOVEL "Light novel", ONE_SHOT "One-shot", format lain diubah ke huruf judul. Tahun: `seasonYear` (anime) atau `startYear` (manga). Status lewat `statusLabel`.
-+- Label relasi lewat `relationLabel()` di utils/animeLabels.js (PREQUEL "Prequel", SEQUEL "Sequel", PARENT "Parent story", SIDE_STORY "Side story", SPIN_OFF "Spin-off", ADAPTATION "Adaptation", ALTERNATIVE "Alternative"; OTHER dan kode tak dikenal "Other").
- - Sampul: URL divalidasi `httpsUrl()` (https saja). Gagal validasi atau gagal dimuat: kotak "No image" (teks `text-muted`).
+@@ -274,3 +275,12 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
  - Tampil 6 item pertama. Bila lebih dari 6, tombol di kanan heading: "Show all (N)" / "Show less" dengan `aria-expanded` dan `aria-controls` ke daftar (teks tombol berganti, tanpa aria-pressed).
--- Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
-+- Kunci item = `type` + `externalId` + `relationType` (ID anime dan manga bisa sama). Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
+ - Kunci item = `type` + `externalId` + `relationType` (ID anime dan manga bisa sama). Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
  - AnimeDetailSkeleton memuat kartu skeleton Relations (4 kotak) di kolom utama.
++
++## 20. Halaman Users (U2)
++
++- Rute publik `/users`. Tautan "Users" di header (mulai lg) dan laci navigasi, di samping Community.
++- Kolom cari berlabel "Search users" (maks 30 karakter, tombol hapus), debounce 400 ms, Enter langsung mencari.
++- URL: `?q=` (replace) dan `?page=` (entri riwayat baru). q berubah = halaman 1; page tidak valid = 1.
++- Grid 1 kolom, 2 (sm), 3 (lg), 24 per halaman. Satu kartu = satu tautan ke /u/<username>: Avatar lg, displayName, @username, jumlah follower.
++- Hanya Previous/Next, tanpa nomor halaman atau total. Ganti halaman menggulir ke atas.
++- Keadaan: skeleton, kosong (belum ada pengguna, tanpa hasil + "Clear search", halaman kosong + "Back to first page"), ErrorState dengan Retry (429 = pesan server).
 diff --git a/docs/PROGRESS-DETAIL.md b/docs/PROGRESS-DETAIL.md
-index 5ef63ae..c4c97f3 100644
+index c4c97f3..2a9ce27 100644
 --- a/docs/PROGRESS-DETAIL.md
 +++ b/docs/PROGRESS-DETAIL.md
-@@ -354,3 +354,25 @@ Status hasil pemeriksaan kode, bukan asumsi.
-   - Keputusan baru: upload memakai PUT (idempotent, menimpa), bukan POST. Satu pembatas `upload` dipakai PUT dan DELETE kedua jenis gambar (DELETE juga memanggil Cloudinary). Urutan middleware: protect, pembatas laju, cek Cloudinary aktif (503), multer, cek isi file. DELETE memanggil Cloudinary lebih dulu, baru mengosongkan database (gagal = URL tetap, aman diulang); DELETE tanpa gambar tersimpan tidak memanggil Cloudinary dan tidak butuh konfigurasi. Gambar diperkecil di Cloudinary (avatar maks 512 px, banner maks 1600 px, mode limit) dan allowed_formats jpg/png/webp sebagai lapis kedua. Nilai CLOUDINARY_FOLDER divalidasi saat start. Gambar profil privat tetap tampil di profil (seperti displayName dan bio); post penulis privat sudah disembunyikan oleh aturan post. PUT /users/profile tetap menolak avatarUrl/bannerUrl (strict). Migrasi terbaru tetap 011.
-   - Utang: Cek byte awal tidak membuktikan gambar utuh (Cloudinary menolak yang rusak: 400 "Image could not be processed"). Belum ada penghapusan file Cloudinary saat akun dihapus (belum ada fitur hapus akun). Upload 4 MB ditampung di memori per permintaan; dibatasi pembatas laju 10/15 menit per user. .env.test tidak berisi CLOUDINARY\_\*; jika .env asli berisi kunci, tes tetap aman karena integrasi di-mock. Belum diuji di browser dengan Cloudinary sungguhan (hanya uji manual curl).
-   - Berikutnya: P3E-2 (frontend: unggah avatar dan banner di halaman edit profil, tampilan avatar di profil, PostCard, dan komentar).
-+- **2026-12-18** — P3E-2 (unggah avatar dan banner, frontend)
-+  - Selesai: (1) Bagian "Profile images" di edit profil: pilih file, pratinjau lokal, Upload, Cancel, Remove (ConfirmDialog) untuk avatar dan banner. (2) Cek klien JPG/PNG/WebP, avatar maks 2 MB, banner maks 4 MB; FormData field "file"; header Content-Type default dihapus dari services/api.js agar boundary multipart benar; CSRF tetap terkirim. (3) Status "Uploading…" (role="status"), cegah klik ganda (ref + disabled), pesan 400/413/429/502/503/504 per kode status, draf tetap bila gagal. (4) Layar diperbarui dari respons server tanpa muat ulang. (5) avatarUrl tampil di Profile, PostCard, CommentItem dengan cadangan inisial; bannerUrl menggantikan gradien (gradien tetap jadi dasar dan cadangan). (6) Header/auth: tidak ada avatar di data sesi, dicatat sebagai utang. (7) alt: avatar dekoratif (prop decorative) di semua tempat karena nama sudah tampil. (8) DESIGN.md diperbarui.
-+  - File baru: frontend/src/features/profile/ProfileImages.jsx
-+  - File diubah: frontend/src/services/api.js, frontend/src/features/profile/{profileApi.js,profileErrors.js,ProfileBanner.jsx,ProfileEditForm.jsx}, frontend/src/components/common/Avatar.jsx, frontend/src/pages/Profile.jsx, frontend/src/features/community/{PostCard.jsx,CommentItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md
-+  - File dihapus: -
-+  - Keputusan baru: header Content-Type: application/json dihapus dari instance Axios (Axios 1.x mengubah FormData menjadi JSON bila header itu ada; body objek tetap otomatis JSON). ProfileImages menyimpan URL gambarnya sendiri dan memperbarui hanya field yang berubah (dua upload paralel tidak saling menimpa); form teks tidak ikut ter-reset. Foto banner dibuat absolute di atas gradien supaya tinggi asli foto tidak meregangkan grid. Tidak ada library baru; tidak ada perubahan backend atau API.md, interceptor request di services/api.js menghapus Content-Type bila body adalah FormData (lebih kuat daripada hanya mengandalkan header default).
-+  - Utang: Header belum bisa menampilkan avatar: login dan GET /auth/profile hanya memuat id, name, email (bukan avatarUrl); butuh perubahan backend atau request tambahan GET /users/:username (belum dijadwalkan). Cek tipe di klien memakai file.type (MIME dari browser), server tetap otoritas. Belum ada crop atau zoom; banner dipotong object-cover. Remove saat ada draf tidak membuang draf (disengaja). Frontend belum punya test runner. Avatar belum lazy-load di feed. Kunci Cloudinary: uji lokal dengan kunci berizin terbatas mendapat 403, jadi sementara memakai kunci Master Admin; untuk produksi coba lagi kunci terbatas (periksa izin folder), bila tetap 403 pakai Master Admin dan simpan hanya di env server. Log backend hanya menampilkan "unexpected status code - 403" tanpa isi pesan Cloudinary (perbaikan kecil di cloudinary.client.mjs, tugas terpisah).
-+  - Berikutnya: Relations di Detail.
-+- **2026-12-19** — R1 (data Relations untuk Detail, backend)
-+  - Selesai: (1) Query detail AniList kini meminta relations (relationType + node: id, type, format, title, coverImage.large, status, seasonYear). (2) toRelationItems di anilist.format.mjs: hanya node ANIME, urut PREQUEL, SEQUEL, PARENT, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu lainnya (stabil), maks 20 (pemotongan setelah filter dan urut). (3) GET /catalog/anime/:id menambah field relations (selalu array, [] bila kosong). (4) Tes baru di catalog.test.mjs (AniList di-mock): kosong, field hilang, null, bentuk item, null field, fallback judul, manga dibuang, urutan, batas 20, field lain tak berubah. (5) API.md diperbarui.
+@@ -376,3 +376,10 @@ Status hasil pemeriksaan kode, bukan asumsi.
+   - Keputusan baru: Relations dirender hanya bila ada isi, termasuk pembungkus grid-nya (baris Characters bergeser ke lg:row-start-2). Tombol Show all ada di kanan heading agar posisinya tetap saat daftar berubah tinggi. Kunci item = externalId + relationType (relasi ganda ke anime yang sama dengan jenis berbeda tetap tampil, sesuai catatan R1). Tanpa library baru, tanpa perubahan backend atau API.md.
+   - Utang: Sampul cadangan "No image" dibuat lokal di AnimeRelations (belum ada komponen bersama; ProfileFavorites memakai pola yang sama). Pemanggilan scrollTo di AnimeDetail bisa tumpang tindih bila router sudah punya ScrollToTop (tidak berbahaya). Belum diuji di browser dengan kontras poster nyata.
+   - Berikutnya: U1
++- **2026-12-20** — R3 (Relations mencakup manga dan light novel, backend)
++  - Selesai: (1) Query detail AniList meminta startDate { year } pada node relasi. (2) toRelationItems menerima node ANIME dan MANGA (light novel = MANGA berformat NOVEL); tipe lain dibuang sebelum batas. (3) Item Relation bertambah type ("ANIME"|"MANGA") dan startYear (number|null); format tetap kode mentah, seasonYear tidak berubah (null untuk manga). (4) Urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya; dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList. Batas 20 menjadi 30. (5) Tes catalog.test.mjs diperbarui (manga, NOVEL, ONE_SHOT, urutan, ANIME sebelum MANGA, batas 30, tipe tak dikenal). (6) API.md diperbarui.
 +  - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format}.mjs, backend/tests/catalog.test.mjs, docs/API.md, docs/PROGRESS.md
 +  - File baru/dihapus: -
-+  - Keputusan baru: relations ditaruh di respons detail yang sudah ada, bukan endpoint terpisah (tidak menambah request ke batas katalog 60/menit, ikut cache detail 5 menit, ukuran kecil). Transformasi dilakukan sebelum cache, jadi controller tidak berubah dan ensureCatalogEntry tidak terpengaruh. relationType dikirim sebagai kode mentah (label diterjemahkan di frontend). Tes lama "detail diteruskan apa adanya" disesuaikan menjadi { ...detail, relations: [] }. Tanpa migrasi (terbaru tetap 011).
-+  - Utang: relationType memakai versi default AniList (argumen version: 2 tidak dipakai); bila AniList menghapus versi lama, perlu ditinjau. Relasi ganda ke anime yang sama dengan jenis berbeda tidak di-dedupe. Belum diuji dengan AniList sungguhan selain curl manual.
-+  - Berikutnya: R2 (frontend: kartu Relations di Detail, ganti placeholder).
-+- **2026-12-20** — R2 (kartu Relations di Detail, frontend)
-+  - Selesai: (1) AnimeRelations memakai data `relations` dari respons detail (tanpa request baru); kosong = seluruh bagian disembunyikan. (2) Kartu: sampul (alt kosong), Badge label relasi, judul romaji sebagai satu tautan ke /anime/:externalId, baris format · seasonYear · status. (3) Peta label relasi dan helper httpsUrl di utils/animeLabels.js. (4) 6 item pertama, tombol "Show all (N)" / "Show less" dengan aria-expanded dan aria-controls. (5) Sampul divalidasi https; gagal validasi atau gagal dimuat tampil "No image". (6) Pindah antar Detail: key={anime.id} mereset "Show all", scrollTo(0, 0) tiap id berubah. (7) Skeleton Detail memuat kartu Relations. (8) DESIGN.md diperbarui (bagian 9 dan 19).
-+  - File diubah: frontend/src/utils/animeLabels.js, frontend/src/features/anime/AnimeRelations.jsx, frontend/src/features/anime/AnimeDetailSkeleton.jsx, frontend/src/pages/AnimeDetail.jsx, docs/DESIGN.md, docs/PROGRESS.md
-+  - File baru/dihapus: -
-+  - Keputusan baru: Relations dirender hanya bila ada isi, termasuk pembungkus grid-nya (baris Characters bergeser ke lg:row-start-2). Tombol Show all ada di kanan heading agar posisinya tetap saat daftar berubah tinggi. Kunci item = externalId + relationType (relasi ganda ke anime yang sama dengan jenis berbeda tetap tampil, sesuai catatan R1). Tanpa library baru, tanpa perubahan backend atau API.md.
-+  - Utang: Sampul cadangan "No image" dibuat lokal di AnimeRelations (belum ada komponen bersama; ProfileFavorites memakai pola yang sama). Pemanggilan scrollTo di AnimeDetail bisa tumpang tindih bila router sudah punya ScrollToTop (tidak berbahaya). Belum diuji di browser dengan kontras poster nyata.
-+  - Berikutnya: U1
++  - Keputusan baru: tambah field, tidak ada field lama yang diubah. externalId MANGA = ID manga AniList (ruang ID terpisah dari anime, bisa sama dengan ID anime). Filter memakai daftar putih ANIME dan MANGA. Controller, service, cache, dan ensureCatalogEntry tidak berubah. Tanpa migrasi (terbaru tetap 011), tanpa endpoint baru.
++  - Utang: Ketidakcocokan R2 dengan data manga (tautan salah dan key bentrok) sudah diselesaikan di R4, kartu manga bertaut salah dan key bisa bentrok. Relasi ganda ke node yang sama dengan jenis berbeda tetap tidak di-dedupe. Manga di relasi tanpa batas khusus (manga bisa memenuhi jatah 30 bila anime sedikit). Belum diuji dengan AniList sungguhan selain curl manual.
++  - Berikutnya: R4 (frontend: kartu manga dan light novel tidak bisa diklik, hover atau fokus menampilkan "Coming soon"; key item = type + externalId + relationType; tampilkan startYear bila seasonYear null).
 diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
-index c8836bc..d8dde8b 100644
+index d8dde8b..51517fe 100644
 --- a/docs/PROGRESS.md
 +++ b/docs/PROGRESS.md
-@@ -6,9 +6,9 @@
+@@ -2,13 +2,13 @@
+ 
+ > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
+ > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
+-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-20.
++> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-21.
  
  ## 1. Posisi Saat Ini
  
--- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2.
-+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
+-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
++- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2.
  - **Sedang dikerjakan:** -
--- **Berikutnya:** U1, U2, A1, Avatar di Header, laci navigasi
-+- **Berikutnya:** U2, A1, Avatar di Header, laci navigasi
+-- **Berikutnya:** U2, A1, Avatar di Header, laci navigasi
++- **Berikutnya:** A1, Avatar di Header, laci navigasi
  
  ## 2. Stack Aktual (sesuai repo)
  
-@@ -49,21 +49,21 @@
- - Lingkup Phase 3 (2026-12-16): post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar: P3E-1 (backend) selesai, P3E-2 (frontend) berikutnya.
- - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
- - Rencana publish (usulan, setelah Relations, halaman /users dan /about, laci navigasi, lalu buat README.MD di repo): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
-+- Relations mencakup anime, manga, dan light novel (R3 dan R4). Manga dan light novel belum punya halaman Detail: tampil tanpa tautan dengan keterangan "Coming soon" ketika di hover.
+@@ -53,17 +53,16 @@
  
  ## 4. Rencana Berikutnya
  
--Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2.
-+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
+-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1.
++Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2.
  
  Urutan yang tersisa:
  
--1. U1 (backend): GET /users, daftar pengguna dengan pencarian (usulan: hanya profil publik, cari username dan displayName, page/limit).
--2. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
--3. A1 (frontend): halaman /about, isi sementara.
--4. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
--5. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
--6. Publikasi gratis (H1 sampai H4, lihat bagian 3).
--7. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
--8. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
-+1. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
-+2. A1 (frontend): halaman /about, isi sementara.
-+3. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
-+4. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
-+5. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+-1. U2 (frontend): halaman /users, daftar pengguna dan kolom cari.
+-2. A1 (frontend): halaman /about, isi sementara.
+-3. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
+-4. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+-5. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+-6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+-7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
++1. A1 (frontend): halaman /about, isi sementara.
++2. Avatar di header: butuh avatarUrl di login dan GET /auth/profile (backend kecil), dikerjakan bersama laci navigasi.
++3. Laci navigasi: sidebar kiri di header, di bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
++4. Publikasi gratis (H1 sampai H4, lihat bagian 3).
++5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
++6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
  
  ## 5. Pengingat dan Utang Penting
  
-@@ -99,27 +99,27 @@ Urutan yang tersisa:
- - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
+@@ -100,21 +99,14 @@ Urutan yang tersisa:
  - Database: DB1 (pensiun animes_legacy).
  - Keamanan: L3 (pesan 500 generik di produksi).
--- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend).
--
--- **2026-12-18** — P3E-2 (unggah avatar dan banner, frontend)
--  - Selesai: (1) Bagian "Profile images" di edit profil: pilih file, pratinjau lokal, Upload, Cancel, Remove (ConfirmDialog) untuk avatar dan banner. (2) Cek klien JPG/PNG/WebP, avatar maks 2 MB, banner maks 4 MB; FormData field "file"; header Content-Type default dihapus dari services/api.js agar boundary multipart benar; CSRF tetap terkirim. (3) Status "Uploading…" (role="status"), cegah klik ganda (ref + disabled), pesan 400/413/429/502/503/504 per kode status, draf tetap bila gagal. (4) Layar diperbarui dari respons server tanpa muat ulang. (5) avatarUrl tampil di Profile, PostCard, CommentItem dengan cadangan inisial; bannerUrl menggantikan gradien (gradien tetap jadi dasar dan cadangan). (6) Header/auth: tidak ada avatar di data sesi, dicatat sebagai utang. (7) alt: avatar dekoratif (prop decorative) di semua tempat karena nama sudah tampil. (8) DESIGN.md diperbarui.
--  - File baru: frontend/src/features/profile/ProfileImages.jsx
--  - File diubah: frontend/src/services/api.js, frontend/src/features/profile/{profileApi.js,profileErrors.js,ProfileBanner.jsx,ProfileEditForm.jsx}, frontend/src/components/common/Avatar.jsx, frontend/src/pages/Profile.jsx, frontend/src/features/community/{PostCard.jsx,CommentItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md
--  - File dihapus: -
--  - Keputusan baru: header Content-Type: application/json dihapus dari instance Axios (Axios 1.x mengubah FormData menjadi JSON bila header itu ada; body objek tetap otomatis JSON). ProfileImages menyimpan URL gambarnya sendiri dan memperbarui hanya field yang berubah (dua upload paralel tidak saling menimpa); form teks tidak ikut ter-reset. Foto banner dibuat absolute di atas gradien supaya tinggi asli foto tidak meregangkan grid. Tidak ada library baru; tidak ada perubahan backend atau API.md, interceptor request di services/api.js menghapus Content-Type bila body adalah FormData (lebih kuat daripada hanya mengandalkan header default).
--  - Utang: Header belum bisa menampilkan avatar: login dan GET /auth/profile hanya memuat id, name, email (bukan avatarUrl); butuh perubahan backend atau request tambahan GET /users/:username (belum dijadwalkan). Cek tipe di klien memakai file.type (MIME dari browser), server tetap otoritas. Belum ada crop atau zoom; banner dipotong object-cover. Remove saat ada draf tidak membuang draf (disengaja). Frontend belum punya test runner. Avatar belum lazy-load di feed. Kunci Cloudinary: uji lokal dengan kunci berizin terbatas mendapat 403, jadi sementara memakai kunci Master Admin; untuk produksi coba lagi kunci terbatas (periksa izin folder), bila tetap 403 pakai Master Admin dan simpan hanya di env server. Log backend hanya menampilkan "unexpected status code - 403" tanpa isi pesan Cloudinary (perbaikan kecil di cloudinary.client.mjs, tugas terpisah).
--  - Berikutnya: Relations di Detail.
--- **2026-12-19** — R1 (data Relations untuk Detail, backend)
--  - Selesai: (1) Query detail AniList kini meminta relations (relationType + node: id, type, format, title, coverImage.large, status, seasonYear). (2) toRelationItems di anilist.format.mjs: hanya node ANIME, urut PREQUEL, SEQUEL, PARENT, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lalu lainnya (stabil), maks 20 (pemotongan setelah filter dan urut). (3) GET /catalog/anime/:id menambah field relations (selalu array, [] bila kosong). (4) Tes baru di catalog.test.mjs (AniList di-mock): kosong, field hilang, null, bentuk item, null field, fallback judul, manga dibuang, urutan, batas 20, field lain tak berubah. (5) API.md diperbarui.
-+- Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
-+- Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend).
-+
-+- **2026-12-20** — R3 (Relations mencakup manga dan light novel, backend)
-+  - Selesai: (1) Query detail AniList meminta startDate { year } pada node relasi. (2) toRelationItems menerima node ANIME dan MANGA (light novel = MANGA berformat NOVEL); tipe lain dibuang sebelum batas. (3) Item Relation bertambah type ("ANIME"|"MANGA") dan startYear (number|null); format tetap kode mentah, seasonYear tidak berubah (null untuk manga). (4) Urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya; dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList. Batas 20 menjadi 30. (5) Tes catalog.test.mjs diperbarui (manga, NOVEL, ONE_SHOT, urutan, ANIME sebelum MANGA, batas 30, tipe tak dikenal). (6) API.md diperbarui.
-   - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format}.mjs, backend/tests/catalog.test.mjs, docs/API.md, docs/PROGRESS.md
+ - Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
+-- Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend).
++- Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend), R3 (Relations mencakup manga dan light novel, backend).
+ 
+-- **2026-12-20** — R3 (Relations mencakup manga dan light novel, backend)
+-  - Selesai: (1) Query detail AniList meminta startDate { year } pada node relasi. (2) toRelationItems menerima node ANIME dan MANGA (light novel = MANGA berformat NOVEL); tipe lain dibuang sebelum batas. (3) Item Relation bertambah type ("ANIME"|"MANGA") dan startYear (number|null); format tetap kode mentah, seasonYear tidak berubah (null untuk manga). (4) Urutan: PREQUEL, SEQUEL, PARENT, ADAPTATION, SIDE_STORY, SPIN_OFF, ALTERNATIVE, lainnya; dalam satu kelompok ANIME dulu, lalu MANGA, selebihnya urutan AniList. Batas 20 menjadi 30. (5) Tes catalog.test.mjs diperbarui (manga, NOVEL, ONE_SHOT, urutan, ANIME sebelum MANGA, batas 30, tipe tak dikenal). (6) API.md diperbarui.
+-  - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format}.mjs, backend/tests/catalog.test.mjs, docs/API.md, docs/PROGRESS.md
+-  - File baru/dihapus: -
+-  - Keputusan baru: tambah field, tidak ada field lama yang diubah. externalId MANGA = ID manga AniList (ruang ID terpisah dari anime, bisa sama dengan ID anime). Filter memakai daftar putih ANIME dan MANGA. Controller, service, cache, dan ensureCatalogEntry tidak berubah. Tanpa migrasi (terbaru tetap 011), tanpa endpoint baru.
+-  - Utang: frontend R2 saat ini menautkan semua kartu ke /anime/:externalId dan memakai key externalId + relationType; sampai R4, kartu manga bertaut salah dan key bisa bentrok. Jangan publikasi sebelum R4. Relasi ganda ke node yang sama dengan jenis berbeda tetap tidak di-dedupe. Manga di relasi tanpa batas khusus (manga bisa memenuhi jatah 30 bila anime sedikit). Belum diuji dengan AniList sungguhan selain curl manual.
+-  - Berikutnya: R4 (frontend: kartu manga dan light novel tidak bisa diklik, hover atau fokus menampilkan "Coming soon"; key item = type + externalId + relationType; tampilkan startYear bila seasonYear null).
+ - **2026-12-20** — R4 (kartu Relations untuk manga dan light novel, frontend)
+   - Selesai: (1) Item type ANIME (atau tanpa type) tetap satu tautan ke /anime/:externalId. (2) Item MANGA dirender sebagai <button type="button" aria-disabled="true"> tanpa tautan, tetap bisa difokus. (3) "Coming soon" di atas sampul (scrim bg-black/70, teks putih) saat hover, fokus keyboard, dan ketuk; ketuk lagi, blur, atau ketuk di luar menyembunyikan; teks selalu di DOM (aria-hidden) dan dihubungkan lewat aria-describedby; tanpa animasi. (4) relationFormatLabel: Manga, Light novel, One-shot, format lain huruf judul; baris info jenis · tahun (seasonYear atau startYear) · status. (5) Label ADAPTATION "Adaptation". (6) Kunci item = type + externalId + relationType. (7) Perilaku R2 tidak berubah. (8) DESIGN.md bagian 19 dan 9 diperbarui.
+   - File diubah: frontend/src/utils/animeLabels.js, frontend/src/features/anime/AnimeRelations.jsx, docs/DESIGN.md, docs/PROGRESS.md
    - File baru/dihapus: -
--  - Keputusan baru: relations ditaruh di respons detail yang sudah ada, bukan endpoint terpisah (tidak menambah request ke batas katalog 60/menit, ikut cache detail 5 menit, ukuran kecil). Transformasi dilakukan sebelum cache, jadi controller tidak berubah dan ensureCatalogEntry tidak terpengaruh. relationType dikirim sebagai kode mentah (label diterjemahkan di frontend). Tes lama "detail diteruskan apa adanya" disesuaikan menjadi { ...detail, relations: [] }. Tanpa migrasi (terbaru tetap 011).
--  - Utang: relationType memakai versi default AniList (argumen version: 2 tidak dipakai); bila AniList menghapus versi lama, perlu ditinjau. Relasi ganda ke anime yang sama dengan jenis berbeda tidak di-dedupe. Belum diuji dengan AniList sungguhan selain curl manual.
--  - Berikutnya: R2 (frontend: kartu Relations di Detail, ganti placeholder).
--- **2026-12-20** — R2 (kartu Relations di Detail, frontend)
--  - Selesai: (1) AnimeRelations memakai data `relations` dari respons detail (tanpa request baru); kosong = seluruh bagian disembunyikan. (2) Kartu: sampul (alt kosong), Badge label relasi, judul romaji sebagai satu tautan ke /anime/:externalId, baris format · seasonYear · status. (3) Peta label relasi dan helper httpsUrl di utils/animeLabels.js. (4) 6 item pertama, tombol "Show all (N)" / "Show less" dengan aria-expanded dan aria-controls. (5) Sampul divalidasi https; gagal validasi atau gagal dimuat tampil "No image". (6) Pindah antar Detail: key={anime.id} mereset "Show all", scrollTo(0, 0) tiap id berubah. (7) Skeleton Detail memuat kartu Relations. (8) DESIGN.md diperbarui (bagian 9 dan 19).
--  - File diubah: frontend/src/utils/animeLabels.js, frontend/src/features/anime/AnimeRelations.jsx, frontend/src/features/anime/AnimeDetailSkeleton.jsx, frontend/src/pages/AnimeDetail.jsx, docs/DESIGN.md, docs/PROGRESS.md
-+  - Keputusan baru: tambah field, tidak ada field lama yang diubah. externalId MANGA = ID manga AniList (ruang ID terpisah dari anime, bisa sama dengan ID anime). Filter memakai daftar putih ANIME dan MANGA. Controller, service, cache, dan ensureCatalogEntry tidak berubah. Tanpa migrasi (terbaru tetap 011), tanpa endpoint baru.
-+  - Utang: frontend R2 saat ini menautkan semua kartu ke /anime/:externalId dan memakai key externalId + relationType; sampai R4, kartu manga bertaut salah dan key bisa bentrok. Jangan publikasi sebelum R4. Relasi ganda ke node yang sama dengan jenis berbeda tetap tidak di-dedupe. Manga di relasi tanpa batas khusus (manga bisa memenuhi jatah 30 bila anime sedikit). Belum diuji dengan AniList sungguhan selain curl manual.
-+  - Berikutnya: R4 (frontend: kartu manga dan light novel tidak bisa diklik, hover atau fokus menampilkan "Coming soon"; key item = type + externalId + relationType; tampilkan startYear bila seasonYear null).
-+- **2026-12-20** — R4 (kartu Relations untuk manga dan light novel, frontend)
-+  - Selesai: (1) Item type ANIME (atau tanpa type) tetap satu tautan ke /anime/:externalId. (2) Item MANGA dirender sebagai <button type="button" aria-disabled="true"> tanpa tautan, tetap bisa difokus. (3) "Coming soon" di atas sampul (scrim bg-black/70, teks putih) saat hover, fokus keyboard, dan ketuk; ketuk lagi, blur, atau ketuk di luar menyembunyikan; teks selalu di DOM (aria-hidden) dan dihubungkan lewat aria-describedby; tanpa animasi. (4) relationFormatLabel: Manga, Light novel, One-shot, format lain huruf judul; baris info jenis · tahun (seasonYear atau startYear) · status. (5) Label ADAPTATION "Adaptation". (6) Kunci item = type + externalId + relationType. (7) Perilaku R2 tidak berubah. (8) DESIGN.md bagian 19 dan 9 diperbarui.
-+  - File diubah: frontend/src/utils/animeLabels.js, frontend/src/features/anime/AnimeRelations.jsx, docs/DESIGN.md, docs/PROGRESS.md
-   - File baru/dihapus: -
--  - Keputusan baru: Relations dirender hanya bila ada isi, termasuk pembungkus grid-nya (baris Characters bergeser ke lg:row-start-2). Tombol Show all ada di kanan heading agar posisinya tetap saat daftar berubah tinggi. Kunci item = externalId + relationType (relasi ganda ke anime yang sama dengan jenis berbeda tetap tampil, sesuai catatan R1). Tanpa library baru, tanpa perubahan backend atau API.md.
--  - Utang: Sampul cadangan "No image" dibuat lokal di AnimeRelations (belum ada komponen bersama; ProfileFavorites memakai pola yang sama). Pemanggilan scrollTo di AnimeDetail bisa tumpang tindih bila router sudah punya ScrollToTop (tidak berbahaya). Belum diuji di browser dengan kontras poster nyata.
-+  - Keputusan baru: item tanpa field type dianggap ANIME supaya kompatibel dengan backend sebelum R3. Hanya ANIME yang boleh ditautkan. formatStatus.js tidak dipakai Relations dan tidak diubah; statusLabel sudah mencakup lima status. Hover dikandalkan pada perilaku Tailwind 4 (hover hanya di perangkat berhover). Tanpa library baru, tanpa perubahan backend atau API.md.
-+  - Utang: API.md belum memuat type dan startYear di objek Relation; perbarui di tugas R3 (R3 harus selesai agar kartu manga tampil). Belum diuji di perangkat sentuh sungguhan (Safari iOS tidak memfokus tombol saat ketuk; ditangani lewat pointerdown di luar kartu). Kontras scrim belum diukur di browser pada poster nyata.
+   - Keputusan baru: item tanpa field type dianggap ANIME supaya kompatibel dengan backend sebelum R3. Hanya ANIME yang boleh ditautkan. formatStatus.js tidak dipakai Relations dan tidak diubah; statusLabel sudah mencakup lima status. Hover dikandalkan pada perilaku Tailwind 4 (hover hanya di perangkat berhover). Tanpa library baru, tanpa perubahan backend atau API.md.
+-  - Utang: API.md belum memuat type dan startYear di objek Relation; perbarui di tugas R3 (R3 harus selesai agar kartu manga tampil). Belum diuji di perangkat sentuh sungguhan (Safari iOS tidak memfokus tombol saat ketuk; ditangani lewat pointerdown di luar kartu). Kontras scrim belum diukur di browser pada poster nyata.
++  - Utang: Belum diuji di perangkat sentuh sungguhan (Safari iOS tidak memfokus tombol saat ketuk; ditangani lewat pointerdown di luar kartu). Kontras scrim belum diukur di browser pada poster nyata.
    - Berikutnya: U1
-+- **2026-12-20** — U1 (daftar pengguna dengan pencarian, backend)
-+  - Selesai: (1) GET /users?q=&page=&limit= (tamu boleh, tanpa auth). (2) Hanya profil publik (tanpa baris profil = publik); profil privat tidak muncul, termasuk bagi pemiliknya. (3) q dipangkas, maks 30 karakter, cocok sebagian pada username ATAU displayName, tanpa membedakan huruf besar kecil (LOWER di kedua sisi, jadi tidak bergantung collation); %, \_, dan \ diperlakukan sebagai teks biasa (ESCAPE '!'). (4) Urutan tetap: followersCount DESC, us_created_at DESC, us_name ASC. (5) page 1-1000, limit 1-48 (default 24), meta { page, limit, hasNextPage } lewat teknik limit+1. (6) Item: username, displayName, avatarUrl, followersCount. (7) Pembatas laju userLists (60 per menit per IP). (8) Tes user-search.test.mjs dan API.md diperbarui.
-+  - File diubah: backend/src/modules/users/{users.validator,users.model,users.service,users.controller,users.routes}.mjs, docs/API.md, docs/PROGRESS.md
-+  - File baru/dihapus: backend/tests/user-search.test.mjs
-+  - Keputusan baru: memakai limiter userLists (bukan limiter katalog) agar tidak berbagi hitungan dengan katalog dan tanpa mengubah env; sekarang dibagi lima endpoint. Query strict seperti daftar post. Tanpa migrasi (terbaru tetap 011) dan tanpa total. Profil privat hilang dari daftar tetapi tetap bisa dibuka lewat URL langsung /users/:username (follow ke profil privat tetap diizinkan).
-+  - Utang: pencarian LIKE '%q%' dan pengurutan memakai COUNT per baris, cukup untuk skala sekarang; bila pengguna ribuan, pertimbangkan kolom followers_count atau FULLTEXT. Paginasi offset bisa menggeser item bila ada pengguna baru. Frontend sebaiknya menunda (debounce) kotak cari agar tidak menghabiskan 60 permintaan per menit.
-+  - Berikutnya: U2
+ - **2026-12-20** — U1 (daftar pengguna dengan pencarian, backend)
+   - Selesai: (1) GET /users?q=&page=&limit= (tamu boleh, tanpa auth). (2) Hanya profil publik (tanpa baris profil = publik); profil privat tidak muncul, termasuk bagi pemiliknya. (3) q dipangkas, maks 30 karakter, cocok sebagian pada username ATAU displayName, tanpa membedakan huruf besar kecil (LOWER di kedua sisi, jadi tidak bergantung collation); %, \_, dan \ diperlakukan sebagai teks biasa (ESCAPE '!'). (4) Urutan tetap: followersCount DESC, us_created_at DESC, us_name ASC. (5) page 1-1000, limit 1-48 (default 24), meta { page, limit, hasNextPage } lewat teknik limit+1. (6) Item: username, displayName, avatarUrl, followersCount. (7) Pembatas laju userLists (60 per menit per IP). (8) Tes user-search.test.mjs dan API.md diperbarui.
+@@ -123,3 +115,9 @@ Urutan yang tersisa:
+   - Keputusan baru: memakai limiter userLists (bukan limiter katalog) agar tidak berbagi hitungan dengan katalog dan tanpa mengubah env; sekarang dibagi lima endpoint. Query strict seperti daftar post. Tanpa migrasi (terbaru tetap 011) dan tanpa total. Profil privat hilang dari daftar tetapi tetap bisa dibuka lewat URL langsung /users/:username (follow ke profil privat tetap diizinkan).
+   - Utang: pencarian LIKE '%q%' dan pengurutan memakai COUNT per baris, cukup untuk skala sekarang; bila pengguna ribuan, pertimbangkan kolom followers_count atau FULLTEXT. Paginasi offset bisa menggeser item bila ada pengguna baru. Frontend sebaiknya menunda (debounce) kotak cari agar tidak menghabiskan 60 permintaan per menit.
+   - Berikutnya: U2
++- **2026-12-21** — U2 (halaman /users, frontend)
++  - Selesai: daftar pengguna publik dengan pencarian (debounce 400 ms, Enter langsung), keadaan di URL (?q, ?page), Previous/Next, pembatalan request basi, keadaan loading/kosong/error, tautan di header dan laci. Belum diuji manual.
++  - File diubah: frontend/src/App.jsx, components/common/{Header,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
++  - File baru: frontend/src/pages/Users.jsx, frontend/src/features/users/{useUserList.js,UserSearchBox.jsx,UserCard.jsx}
++  - Keputusan baru: q memakai replace, page memakai entri riwayat; 24 per halaman; tautan Community ikut ditambahkan di header (sebelumnya hanya di laci).
++  - Berikutnya: A1
