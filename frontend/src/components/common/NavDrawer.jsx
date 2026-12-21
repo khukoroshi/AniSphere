@@ -11,6 +11,7 @@ import {
   Pencil,
   UserRound,
   X,
+  Users,
 } from "./icons";
 import {
   LINK_BUTTON_PRIMARY,
@@ -127,6 +128,10 @@ export default function NavDrawer({
               className="text-muted"
             />
             Community
+          </NavLink>
+          <NavLink to="/users" className={itemClass} onClick={onClose}>
+            <Users size={18} aria-hidden="true" className="text-muted" />
+            Users
           </NavLink>
           {username && (
             <NavLink to="/myList" className={itemClass} onClick={onClose}>

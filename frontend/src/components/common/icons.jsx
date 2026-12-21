@@ -34,4 +34,5 @@ export {
   StickyNote,
   Eye,
   EyeOff,
+  Users,
 } from "lucide-react";

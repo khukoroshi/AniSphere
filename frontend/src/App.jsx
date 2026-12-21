@@ -3,22 +3,20 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
-// import AnimeList from "./pages/AnimeList";
 import MyList from "./pages/MyList";
 import AnimeDetail from "./pages/AnimeDetail";
 import AnimeCharactersPage from "./pages/AnimeCharactersPage";
+import Profile from "./pages/Profile";
+import ProfileAnimeList from "./pages/ProfileAnimeList";
+import ProfileEdit from "./pages/ProfileEdit";
+import Community from "./pages/Community";
+import Users from "./pages/Users";
 
 import LoginForm from "./components/features/auth/LoginForm";
 import RegisterForm from "./components/features/auth/RegisterForm";
 
 import ProtectedRoute from "./components/common/ProtectedRoute";
-import Profile from "./pages/Profile";
-import ProfileAnimeList from "./pages/ProfileAnimeList";
-import ProfileEdit from "./pages/ProfileEdit";
-
 import GuestRoute from "./components/common/GuestRoute";
-
-import Community from "./pages/Community";
 
 // Dev-only: removed from the production build (import.meta.env.DEV is false there).
 const DesignPreview = import.meta.env.DEV
@@ -37,6 +35,7 @@ function App() {
         <Route path="/u/:username" element={<Profile />} />
         <Route path="/u/:username/list" element={<ProfileAnimeList />} />
         <Route path="/community" element={<Community />} />
+        <Route path="/users" element={<Users />} />
 
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<LoginForm />} />

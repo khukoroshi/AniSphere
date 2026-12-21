@@ -154,6 +154,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | P3D    | Komentar di feed: tombol buka/tutup di PostCard, daftar + balasan satu tingkat, form, hapus, Load more                                                                                                                                                                                                            | selesai                                  |
 | R2     | Kartu Relations di Detail: data nyata dari `relations`, tampil 6 lalu "Show all"                                                                                                                                                                                                                                  | selesai                                  |
 | R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
+| U2     | Halaman /users: daftar pengguna, pencarian, Previous/Next                                                                                                                                                                                                                                                         | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -274,3 +275,12 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Tampil 6 item pertama. Bila lebih dari 6, tombol di kanan heading: "Show all (N)" / "Show less" dengan `aria-expanded` dan `aria-controls` ke daftar (teks tombol berganti, tanpa aria-pressed).
 - Kunci item = `type` + `externalId` + `relationType` (ID anime dan manga bisa sama). Pindah Detail lewat kartu ini: `key={anime.id}` mereset "Show all", dan AnimeDetail memanggil `window.scrollTo(0, 0)` tiap `id` berubah.
 - AnimeDetailSkeleton memuat kartu skeleton Relations (4 kotak) di kolom utama.
+
+## 20. Halaman Users (U2)
+
+- Rute publik `/users`. Tautan "Users" di header (mulai lg) dan laci navigasi, di samping Community.
+- Kolom cari berlabel "Search users" (maks 30 karakter, tombol hapus), debounce 400 ms, Enter langsung mencari.
+- URL: `?q=` (replace) dan `?page=` (entri riwayat baru). q berubah = halaman 1; page tidak valid = 1.
+- Grid 1 kolom, 2 (sm), 3 (lg), 24 per halaman. Satu kartu = satu tautan ke /u/<username>: Avatar lg, displayName, @username, jumlah follower.
+- Hanya Previous/Next, tanpa nomor halaman atau total. Ganti halaman menggulir ke atas.
+- Keadaan: skeleton, kosong (belum ada pengguna, tanpa hasil + "Clear search", halaman kosong + "Back to first page"), ErrorState dengan Retry (429 = pesan server).
