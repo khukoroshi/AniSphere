@@ -37,5 +37,5 @@ Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalan
 
 - Favorit: kunci = externalId (AniList). Anime maks 10 per user (409 bila penuh); karakter maks 20 (/favorites/characters; katalog karakter bersama diisi server dari AniList; F2A dan F2B selesai). Favorit dan anime list pengguna terlihat orang lain hanya bila profil publik; profil privat hanya untuk pemilik (follow tidak memberi akses; 403 untuk non-pemilik).
 - Profil: tata letak tiga tingkat; satu banner di DOM; aksen lewat data-accent hanya di halaman profil (kunci: default, violet, teal, orange, pink, green); banner: gradien sebagai dasar, foto bannerUrl (Cloudinary) di atasnya; displayName 1-20 karakter.
-- Menunggu: kartu Relations di Detail (R2, backend R1 sudah selesai). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
+- Relations di Detail mencakup anime, manga, dan light novel; manga dan light novel belum punya halaman Detail (kartu tanpa tautan, "Coming soon"). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
 - MyList, Detail, dan Profil yang sudah selesai tercatat di PROGRESS-DETAIL dan DESIGN.md; tidak diulang di sini.
