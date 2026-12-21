@@ -85,7 +85,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 - **Auth:** tidak
 - **Body:** `email` (format valid, trim, huruf kecil), `password` (wajib terisi). Field lain ditolak (strict).
-- **Sukses 200:** `data: { userInfo: { id, name, email, iat, exp, avatarUrl: string|null } }`. Token TIDAK dikembalikan di body.
+- **Sukses 200:** `data: { user: { id, name, email, avatarUrl: string|null } }`. Token TIDAK dikembalikan di body.
 - **Cookie:** respons mengatur dua cookie (Path=/, Max-Age = masa berlaku JWT, Secure dan SameSite dari env): `access_token` (JWT, HttpOnly) dan `csrf_token` (string acak 64 hex, TIDAK HttpOnly).
 - **Error:** 400 validasi gagal, 401 email atau password salah, 429 terlalu banyak percobaan gagal (pembatas laju server; password benar pun ditolak selama terkunci)
 
