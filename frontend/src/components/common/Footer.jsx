@@ -27,6 +27,9 @@ export default function Footer({ username }) {
               My List
             </Link>
           )}
+          <Link to="/about" className={linkClass}>
+            About
+          </Link>
         </nav>
 
         {/* Kredit Data */}

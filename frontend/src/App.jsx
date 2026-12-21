@@ -11,6 +11,7 @@ import ProfileAnimeList from "./pages/ProfileAnimeList";
 import ProfileEdit from "./pages/ProfileEdit";
 import Community from "./pages/Community";
 import Users from "./pages/Users";
+import About from "./pages/About";
 
 import LoginForm from "./components/features/auth/LoginForm";
 import RegisterForm from "./components/features/auth/RegisterForm";
@@ -36,6 +37,7 @@ function App() {
         <Route path="/u/:username/list" element={<ProfileAnimeList />} />
         <Route path="/community" element={<Community />} />
         <Route path="/users" element={<Users />} />
+        <Route path="/about" element={<About />} />
 
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<LoginForm />} />

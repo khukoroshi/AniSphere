@@ -12,6 +12,7 @@ import {
   UserRound,
   X,
   Users,
+  Info,
 } from "./icons";
 import {
   LINK_BUTTON_PRIMARY,
@@ -139,6 +140,10 @@ export default function NavDrawer({
               My List
             </NavLink>
           )}
+          <NavLink to="/about" className={itemClass} onClick={onClose}>
+            <Info size={18} aria-hidden="true" className="text-muted" />
+            About
+          </NavLink>
         </nav>
 
         {/* Account and theme live here only below lg; on lg they are in the header. */}

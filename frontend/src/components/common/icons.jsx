@@ -35,4 +35,5 @@ export {
   Eye,
   EyeOff,
   Users,
+  Info,
 } from "lucide-react";

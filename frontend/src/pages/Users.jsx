@@ -18,7 +18,7 @@ import useUserList from "../features/users/useUserList";
 import MainLayout from "../layouts/MainLayout";
 
 const MAX_PAGE = 1000;
-const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
 
 function parsePage(value) {
   const page = /^\d+$/.test(value ?? "") ? Number(value) : 1;
@@ -33,7 +33,10 @@ function Users() {
     .slice(0, MAX_QUERY_LENGTH)
     .trim();
   const page = parsePage(searchParams.get("page"));
-  const { users, hasNextPage, error, loading, retry } = useUserList(query, page);
+  const { users, hasNextPage, error, loading, retry } = useUserList(
+    query,
+    page,
+  );
   const headingRef = useRef(null);
 
   useEffect(() => {
@@ -85,7 +88,7 @@ function Users() {
 
     content = (
       <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <EmptyState message={message} className="max-w-full break-words" />
+        <EmptyState message={message} className="max-w-full wrap-break-words" />
         {page > 1 ? (
           <Button variant="secondary" onClick={() => goToPage(1)}>
             Back to first page

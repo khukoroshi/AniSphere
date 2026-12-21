@@ -155,6 +155,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | R2     | Kartu Relations di Detail: data nyata dari `relations`, tampil 6 lalu "Show all"                                                                                                                                                                                                                                  | selesai                                  |
 | R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
 | U2     | Halaman /users: daftar pengguna, pencarian, Previous/Next                                                                                                                                                                                                                                                         | selesai                                  |
+| A1     | Halaman /about (isi sementara)                                                                                                                                                                                                                                                                                    | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -281,6 +282,13 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Rute publik `/users`. Tautan "Users" di header (mulai lg) dan laci navigasi, di samping Community.
 - Kolom cari berlabel "Search users" (maks 30 karakter, tombol hapus), debounce 400 ms, Enter langsung mencari.
 - URL: `?q=` (replace) dan `?page=` (entri riwayat baru). q berubah = halaman 1; page tidak valid = 1.
-- Grid 1 kolom, 2 (sm), 3 (lg), 24 per halaman. Satu kartu = satu tautan ke /u/<username>: Avatar lg, displayName, @username, jumlah follower.
+- Grid 2 kolom, 3 (sm), 4 (lg), 24 per halaman. Satu kartu = satu tautan ke /u/<username>: Avatar lg, displayName, @username, jumlah follower. Di bawah lg isi kartu vertikal dan rata tengah; mulai lg menyamping.
 - Hanya Previous/Next, tanpa nomor halaman atau total. Ganti halaman menggulir ke atas.
 - Keadaan: skeleton, kosong (belum ada pengguna, tanpa hasil + "Clear search", halaman kosong + "Back to first page"), ErrorState dengan Retry (429 = pesan server).
+
+## 21. Halaman About (A1)
+
+- Rute publik `/about`. Tautan "About" di footer dan laci navigasi, tidak di header utama.
+- Isi (teks dan tautan) diubah lewat `features/about/aboutContent.js`, tanpa menyentuh komponen. Label "About" di footer dan laci ada di komponennya.
+- Satu kolom `max-w-2xl`: hero (H1 + satu kalimat), lalu Card per bagian dengan H2. Hanya token warna, tanpa gambar.
+- Bagian "Links" hanya muncul bila minimal satu `href` terisi. Tautan eksternal membuka tab baru dengan keterangan sr-only.
