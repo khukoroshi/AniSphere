@@ -19,6 +19,3 @@ SET @rename_animes = (
 PREPARE stmt FROM @rename_animes;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
-
-DROP PROCEDURE IF EXISTS sp_insert_anime;
-DROP PROCEDURE IF EXISTS sp_update_anime;

@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** publikasi (H1)
+- **Berikutnya:** publikasi (H1-FE, H1-DOC, H2 sampai H4)
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -53,17 +53,16 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
 
 Urutan yang tersisa:
 
-1. H1-BE (backend): kode siap hosting (TiDB, health, env produksi).
-2. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
-3. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
-4. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
-5. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
+2. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
+3. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
+4. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -102,13 +101,8 @@ Urutan yang tersisa:
 - Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
 - Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend), R3 (Relations mencakup manga dan light novel, backend), R4 (kartu Relations untuk manga dan light novel, frontend).
 - Users: U1 (daftar pengguna dengan pencarian, backend), U2 (halaman /users, frontend).
+- lainnya: A1 (halaman /about, frontend).
 
-- **2026-12-21** — A1 (halaman /about, frontend)
-  - Selesai: rute publik /about dengan isi sementara (hero, fitur, teknologi, data dan kredit, tentang proyek, tautan opsional); tautan di footer dan laci navigasi. Sudah diuji manual (2026-12-21).
-  - File diubah: frontend/src/App.jsx, components/common/{Footer,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
-  - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
-  - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
-  - Berikutnya: laci navigasi dan avatar di header
 - **2026-12-21** — AV1 (avatarUrl di data sesi, backend)
   - Selesai: user pada respons login dan userInfo pada GET /auth/profile memuat avatarUrl (string|null); register menambah avatarUrl: null; tes session-avatar.test.mjs; API.md diperbarui.
   - File diubah: backend/src/modules/users/{users.model,users.service,index}.mjs, backend/src/modules/auth/{auth.service,auth.controller}.mjs, docs/API.md, docs/PROGRESS.md
@@ -121,3 +115,9 @@ Urutan yang tersisa:
   - File baru: frontend/src/features/profile/RecentUpdates.jsx
   - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
   - Berikutnya: publikasi (H1)
+- **2026-12-22** — H1-BE (backend siap hosting)
+  - Selesai: daftar tanpa stored procedure; pnpm migrate membangun database kosong; TLS dan pool dari env; /api/health; no-store; validasi env produksi; skrip start. Tes penuh belum dijalankan.
+  - File diubah: backend/{index.mjs,package.json}, src/app.mjs, src/config/db.mjs, src/db/{migrate.mjs,migrations 001,004,007,009,010,011}, model users/favorites/comments, tests/base-schema.sql, docs/{API,PROGRESS}.md; baru: config/{dbOptions,productionEnv}.mjs, db/base-schema.sql, tests/hosting.test.mjs; dihapus: db/project_akhir_blk.sql
+  - Env baru: DB_SSL (false/true), DB_SSL_CA_PEM (opsional), DB_CONNECTION_LIMIT (5); produksi: TRUST_PROXY (diukur saat deploy)
+  - Keputusan baru: instalasi baru cukup buat database kosong lalu pnpm migrate; collation utf8mb4_0900_ai_ci; transaksi berbatas memakai READ COMMITTED
+  - Berikutnya: H1-FE

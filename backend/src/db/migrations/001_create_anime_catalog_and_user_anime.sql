@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS user_anime (
     FOREIGN KEY (anime_id) REFERENCES anime_catalog(id)
     ON DELETE CASCADE,
   UNIQUE KEY unique_user_anime (user_id, anime_id)
-) ENGINE = InnoDB;
+) ENGINE = InnoDB /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 -- Copy steps need the old table animes. On a fresh install it does not exist, so they are skipped.
 SET @animes_exists = (

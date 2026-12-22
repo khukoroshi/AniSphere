@@ -81,6 +81,7 @@ const Comment = {
   createReply: async ({ postId, userId, parentId, content, maxReplies }) => {
     const connection = await db.getConnection();
     try {
+      await connection.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
       await connection.beginTransaction();
       const [parents] = await connection.execute(
         `SELECT id FROM post_comments

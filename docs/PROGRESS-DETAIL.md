@@ -259,3 +259,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File baru: frontend/src/pages/Users.jsx, frontend/src/features/users/{useUserList.js,UserSearchBox.jsx,UserCard.jsx}
   - Keputusan baru: q memakai replace, page memakai entri riwayat; 24 per halaman; tautan Community ikut ditambahkan di header (sebelumnya hanya di laci), grid /users 2/3/4; kartu vertikal di bawah lg.
   - Berikutnya: A1
+- **2026-12-21** — A1 (halaman /about, frontend)
+  - Selesai: rute publik /about dengan isi sementara (hero, fitur, teknologi, data dan kredit, tentang proyek, tautan opsional); tautan di footer dan laci navigasi. Sudah diuji manual (2026-12-21).
+  - File diubah: frontend/src/App.jsx, components/common/{Footer,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
+  - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
+  - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
+  - Berikutnya: laci navigasi dan avatar di header

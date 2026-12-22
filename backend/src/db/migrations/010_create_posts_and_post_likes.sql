@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS posts (
   CONSTRAINT fk_posts_anime
     FOREIGN KEY (anime_id) REFERENCES anime_catalog (id)
     ON DELETE SET NULL
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS post_likes (
   us_id      INT UNSIGNED NOT NULL,

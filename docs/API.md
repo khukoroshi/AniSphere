@@ -44,7 +44,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
 
 | Endpoint                                                                                                           | Batas          | Kunci       | Catatan                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------ | -------------- | ----------- | --------------------------------------------------------------------------------------- |
-| Semua `/api/*`                                                                                                     | 600 / 15 menit | IP          | batas global                                                                            |
+| Semua `/api/*` kecuali `/health`                                                                                   | 600 / 15 menit | IP          | batas global                                                                            |
 | `POST /auth/login`                                                                                                 | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
 | `POST /auth/login`                                                                                                 | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
 | `POST /auth/register`                                                                                              | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
@@ -474,6 +474,16 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Error:** 400 param tidak valid, 401 belum login, 403 "You can only delete your own comments or comments on your own posts", 403 Invalid CSRF token, 404 "Post not found", 404 "Comment not found" (tidak ada, bukan dari post ini, atau tidak terlihat pemanggil)
 - **Catatan:** boleh dilakukan penulis komentar atau pemilik post. BUKAN idempotent: menghapus komentar yang sudah terhapus = 404. Komentar penulis privat tidak terlihat oleh pemilik post, jadi tidak bisa dihapusnya (404).
 
+### Health
+
+#### `GET /health`
+
+- **Auth:** tidak
+- **Sukses 200:** `{ "status": "ok" }` (tanpa `data`)
+- **Catatan:** tidak menyentuh database dan tidak kena pembatas laju.
+
+Semua respons `/api/*` memakai header `Cache-Control: no-store`.
+
 ---
 
 ## 3. Endpoint Rencana (dari PRD, belum ada)
@@ -541,3 +551,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-20: Katalog (R3): `relations` pada `GET /catalog/anime/:id` kini mencakup node MANGA (termasuk light novel, format NOVEL), batas naik dari 20 menjadi 30, urutan menambah ADAPTATION (setelah PARENT) dan ANIME sebelum MANGA dalam satu kelompok. Item `Relation` bertambah `type` dan `startYear`; field lama tidak berubah. Tanpa endpoint baru dan tanpa perubahan pembatas laju.
 - 2026-12-20: Pengguna (U1): GET /users (tamu, `q` maks 30 karakter, `page`, `limit` maks 48, hanya profil publik, urut pengikut terbanyak). Pembatas laju `userLists` kini dibagi lima endpoint. Kontrak lain tidak berubah.
 - 2026-12-21: Sesi (AV1): user pada POST /auth/login dan userInfo pada GET /auth/profile bertambah `avatarUrl` (string|null). POST /auth/register menambah `avatarUrl: null`. Field lama, endpoint, dan pembatas laju tidak berubah.
+- 2026-12-22: H1-BE: tambah GET /health dan header no-store. Kontrak lain tidak berubah.

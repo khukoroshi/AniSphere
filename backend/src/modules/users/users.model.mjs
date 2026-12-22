@@ -152,13 +152,11 @@ const User = {
 
   // Raw DB errors (e.g. ER_DUP_ENTRY) are NOT caught here; the caller maps them.
   create: async ({ name, email, hashedPassword }) => {
-    const [result] = await db.execute("CALL sp_insert_user(?, ?, ?)", [
-      name,
-      email,
-      hashedPassword,
-    ]);
-    // sp_insert_user returns the new row with a us_id column.
-    return result[0][0].us_id;
+    const [result] = await db.execute(
+      "INSERT INTO users (us_name, us_email, us_password) VALUES (?, ?, ?)",
+      [name, email, hashedPassword],
+    );
+    return result.insertId;
   },
 };
 

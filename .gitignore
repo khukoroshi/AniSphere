@@ -160,5 +160,6 @@ thumb
 sketch
 
 *.sh
+*.env.render
 
 # End of https://www.toptal.com/developers/gitignore/api/react,node

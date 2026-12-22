@@ -55,6 +55,7 @@ const Favorite = {
   addWithLimit: async (userId, animeId, max) => {
     const conn = await db.getConnection();
     try {
+      await conn.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
       await conn.beginTransaction();
       await conn.execute("SELECT us_id FROM users WHERE us_id = ? FOR UPDATE", [
         userId,

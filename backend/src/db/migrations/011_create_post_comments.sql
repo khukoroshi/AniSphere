@@ -20,4 +20,4 @@ CREATE TABLE IF NOT EXISTS post_comments (
   CONSTRAINT fk_post_comments_parent
     FOREIGN KEY (parent_comment_id) REFERENCES post_comments (id)
     ON DELETE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci /*T![auto_id_cache] AUTO_ID_CACHE 1 */;

@@ -4,6 +4,9 @@
 let env;
 try {
   ({ default: env } = await import("./src/config/env.mjs"));
+  const { assertProductionEnv } =
+    await import("./src/config/productionEnv.mjs");
+  assertProductionEnv();
 } catch (error) {
   console.error(`[STARTUP] ${error.message}`);
   process.exit(1);

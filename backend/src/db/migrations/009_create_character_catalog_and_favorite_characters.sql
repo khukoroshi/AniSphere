@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS character_catalog (
   image_url   VARCHAR(500) NULL,
   synced_at   TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY unique_character_external_id (external_id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS user_favorite_characters (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -25,4 +25,4 @@ CREATE TABLE IF NOT EXISTS user_favorite_characters (
   CONSTRAINT fk_favorite_character_catalog
     FOREIGN KEY (character_id) REFERENCES character_catalog (id)
     ON DELETE CASCADE
-) ENGINE = InnoDB;
+) ENGINE = InnoDB /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
