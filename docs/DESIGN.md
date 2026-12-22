@@ -156,6 +156,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | R4     | Relations: kartu manga dan light novel (tanpa tautan, "Coming soon")                                                                                                                                                                                                                                              | selesai                                  |
 | U2     | Halaman /users: daftar pengguna, pencarian, Previous/Next                                                                                                                                                                                                                                                         | selesai                                  |
 | A1     | Halaman /about (isi sementara)                                                                                                                                                                                                                                                                                    | selesai                                  |
+| N1     | Avatar di header dan "Recent updates" di laci navigasi                                                                                                                                                                                                                                                            | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -292,3 +293,16 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Isi (teks dan tautan) diubah lewat `features/about/aboutContent.js`, tanpa menyentuh komponen. Label "About" di footer dan laci ada di komponennya.
 - Satu kolom `max-w-2xl`: hero (H1 + satu kalimat), lalu Card per bagian dengan H2. Hanya token warna, tanpa gambar.
 - Bagian "Links" hanya muncul bila minimal satu `href` terisi. Tautan eksternal membuka tab baru dengan keterangan sr-only.
+
+## 22. Avatar header dan Recent updates (N1)
+
+- Tombol akun di header memakai `Avatar` (src = avatarUrl, cadangan inisial, decorative karena tombol sudah bernama). Target minimal 44x44 di semua lebar. Avatar berubah tanpa muat ulang lewat `updateUser`.
+- Laci navigasi (hanya pengguna login, semua lebar): bagian "Recent updates" (H2) di bawah menu utama, 3 anime terakhir diperbarui memakai `LastUpdateItem` varian `compact` (poster, judul, status, n/total eps), lalu "View all" ke /u/<username>/list.
+- Data diambil hanya saat laci dibuka dan disimpan di memori 60 detik.
+- Keadaan: skeleton, kosong ("No updates yet." + "Browse anime"), error dengan Retry (429 = pesan server). Semua tautan menutup laci.
+
+## 23. Scrollbar kustom
+
+- Global di CSS dasar, tanpa kelas per komponen. Tipis (batang 6px, area 12px), track transparan, thumb `border-strong`, hover/drag `muted`. Hanya token, jadi ikut tema.
+- Chrome/Edge/Safari lewat `::-webkit-scrollbar`; Firefox lewat `scrollbar-width: thin` + `scrollbar-color` di dalam `@supports (-moz-appearance: none)`. Jangan memasang `scrollbar-color` di luar blok itu (Chrome 121+ akan mengabaikan aturan webkit).
+- Ponsel memakai scrollbar sistem.

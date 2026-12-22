@@ -19,6 +19,7 @@ import {
   LINK_BUTTON_SECONDARY,
 } from "./linkButtonClasses";
 import ThemeToggle from "./ThemeToggle";
+import RecentUpdates from "../../features/profile/RecentUpdates";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -145,6 +146,8 @@ export default function NavDrawer({
             About
           </NavLink>
         </nav>
+
+        {username && <RecentUpdates username={username} onNavigate={onClose} />}
 
         {/* Account and theme live here only below lg; on lg they are in the header. */}
         <div className="mt-auto flex flex-col gap-3 border-t border-border p-3 lg:hidden">

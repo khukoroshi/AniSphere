@@ -253,3 +253,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - Keputusan baru: memakai limiter userLists (bukan limiter katalog) agar tidak berbagi hitungan dengan katalog dan tanpa mengubah env; sekarang dibagi lima endpoint. Query strict seperti daftar post. Tanpa migrasi (terbaru tetap 011) dan tanpa total. Profil privat hilang dari daftar tetapi tetap bisa dibuka lewat URL langsung /users/:username (follow ke profil privat tetap diizinkan).
   - Utang: pencarian LIKE '%q%' dan pengurutan memakai COUNT per baris, cukup untuk skala sekarang; bila pengguna ribuan, pertimbangkan kolom followers_count atau FULLTEXT. Paginasi offset bisa menggeser item bila ada pengguna baru. Frontend sebaiknya menunda (debounce) kotak cari agar tidak menghabiskan 60 permintaan per menit.
   - Berikutnya: U2
+- **2026-12-21** — U2 (halaman /users, frontend)
+  - Selesai: daftar pengguna publik dengan pencarian (debounce 400 ms, Enter langsung), keadaan di URL (?q, ?page), Previous/Next, pembatalan request basi, keadaan loading/kosong/error, tautan di header dan laci.
+  - File diubah: frontend/src/App.jsx, components/common/{Header,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
+  - File baru: frontend/src/pages/Users.jsx, frontend/src/features/users/{useUserList.js,UserSearchBox.jsx,UserCard.jsx}
+  - Keputusan baru: q memakai replace, page memakai entri riwayat; 24 per halaman; tautan Community ikut ditambahkan di header (sebelumnya hanya di laci), grid /users 2/3/4; kartu vertikal di bawah lg.
+  - Berikutnya: A1

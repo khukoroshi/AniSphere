@@ -87,7 +87,7 @@ const menuItemClass = ({ isActive }) =>
     isActive && "bg-border/40 font-semibold",
   );
 
-function AccountMenu({ username, onLogout }) {
+function AccountMenu({ username, avatarUrl, onLogout }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
@@ -144,7 +144,7 @@ function AccountMenu({ username, onLogout }) {
         aria-label={`Account menu for ${username}`}
         className="flex min-h-11 items-center gap-2 rounded-md px-1 hover:bg-border/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2 lg:min-h-9"
       >
-        <Avatar name={username} size="md" />
+        <Avatar src={avatarUrl} name={username} size="md" decorative />
         <span className="hidden max-w-28 text-left sm:block">
           <span className="block text-[10px] leading-tight text-muted">
             Welcome back
@@ -205,7 +205,7 @@ function AccountMenu({ username, onLogout }) {
                 close(true);
                 onLogout();
               }}
-              className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm text-danger hover:bg-danger/5 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent lg:min-h-9"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-danger hover:bg-danger/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2"
             >
               <LogOut size={16} aria-hidden="true" />
               Log out
@@ -218,7 +218,7 @@ function AccountMenu({ username, onLogout }) {
 }
 
 export default function Header({ username }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   // On Home the box mirrors ?q=; elsewhere it starts empty.
@@ -298,7 +298,11 @@ export default function Header({ username }) {
           <ThemeToggle className="hidden lg:inline-flex" />
 
           {username ? (
-            <AccountMenu username={username} onLogout={logout} />
+            <AccountMenu
+              username={username}
+              avatarUrl={user?.avatarUrl}
+              onLogout={logout}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <Link to="/login" className={LINK_BUTTON_SECONDARY}>

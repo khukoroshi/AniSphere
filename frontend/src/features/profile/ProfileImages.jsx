@@ -7,6 +7,7 @@ import ProfileBanner from "./ProfileBanner";
 import { toAccentKey } from "./profileAccents";
 import { removeProfileImage, uploadProfileImage } from "./profileApi";
 import { toImageActionMessage } from "./profileErrors";
+import { useAuth } from "../../context/useAuth";
 
 const MB = 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -273,8 +274,12 @@ function ProfileImages({ profile }) {
 
   // Update only the field that changed, so two parallel uploads never
   // overwrite each other with a stale value.
-  const handleSaved = (field, url) =>
+  const { updateUser } = useAuth();
+
+  const handleSaved = (field, url) => {
     setUrls((prev) => ({ ...prev, [field]: url ?? null }));
+    if (field === "avatarUrl") updateUser({ avatarUrl: url ?? null });
+  };
 
   return (
     <section

@@ -4,7 +4,7 @@ import { watchStatus } from "../../utils/animeLabels";
 import { formatIsoDate } from "../../utils/formatDate";
 
 // Item shape comes from publicAnimeAdapter (anim_* fields).
-function LastUpdateItem({ item }) {
+function LastUpdateItem({ item, compact = false, onClick }) {
   const status = watchStatus(item.anim_status);
   const total = item.anim_total_episode > 0 ? item.anim_total_episode : "?";
   const hasScore = item.anim_score !== null && item.anim_score !== undefined;
@@ -13,6 +13,7 @@ function LastUpdateItem({ item }) {
     <li className="min-w-0">
       <Link
         to={`/anime/${item.external_id}`}
+        onClick={onClick}
         className="flex min-h-18 overflow-hidden rounded-md border border-border bg-canvas hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="h-18 w-12 shrink-0 bg-border">
@@ -41,11 +42,13 @@ function LastUpdateItem({ item }) {
             <span>
               {item.anim_current_episode}/{total} eps
             </span>
-            {hasScore && <span>Score: {item.anim_score}</span>}
+            {!compact && hasScore && <span>Score: {item.anim_score}</span>}
           </p>
-          <p className="text-muted">
-            Updated {formatIsoDate(item.anim_updated_at)}
-          </p>
+          {!compact && (
+            <p className="text-muted">
+              Updated {formatIsoDate(item.anim_updated_at)}
+            </p>
+          )}
         </div>
       </Link>
     </li>

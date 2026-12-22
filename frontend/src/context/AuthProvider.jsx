@@ -3,6 +3,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import api, { hasCsrfCookie, setUnauthorizedHandler } from "../services/api";
 import { AuthContext } from "./AuthContext";
 
+// Same user shape for login and session check (drops iat/exp from the JWT payload).
+function toSessionUser({ id, name, email, avatarUrl }) {
+  return { id, name, email, avatarUrl: avatarUrl ?? null };
+}
+
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
@@ -28,10 +33,8 @@ function AuthProvider({ children }) {
           skipUnauthorizedHandler: true,
         });
 
-        const { id, name, email } = response.data.data.userInfo;
-
         if (!ignore) {
-          setUser({ id, name, email });
+          setUser(toSessionUser(response.data.data.userInfo));
         }
       } catch (error) {
         if (ignore) return;
@@ -70,7 +73,12 @@ function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback((userData) => {
-    setUser(userData);
+    setUser(toSessionUser(userData));
+  }, []);
+
+  // Partial update. Ignored when nobody is logged in.
+  const updateUser = useCallback((changes) => {
+    setUser((prev) => (prev ? { ...prev, ...changes } : prev));
   }, []);
 
   const logout = useCallback(async () => {
@@ -90,8 +98,9 @@ function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       login,
       logout,
+      updateUser,
     }),
-    [user, loading, login, logout],
+    [user, loading, login, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

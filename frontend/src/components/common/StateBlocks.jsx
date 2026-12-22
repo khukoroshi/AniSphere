@@ -29,13 +29,22 @@ export function PosterRowSkeleton({ lines = ["h-4 w-4/5"] }) {
 }
 
 // Empty: no role. The caller decides owner vs visitor (message, action).
-export function EmptyState({ message, actionTo, actionLabel, className = "" }) {
+// Signature EmptyState
+export function EmptyState({
+  message,
+  actionTo,
+  actionLabel,
+  onAction,
+  className = "",
+}) {
+  // Tambahkan prop pada <Link>
   return (
     <div className={className}>
       <p className="text-sm text-muted">{message}</p>
       {actionTo && (
         <Link
           to={actionTo}
+          onClick={onAction}
           className="mt-1 inline-flex min-h-11 items-center text-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {actionLabel}

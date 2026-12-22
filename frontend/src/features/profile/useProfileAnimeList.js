@@ -5,8 +5,10 @@ import { getProfileAnimeList } from "./profileApi";
 import { toListItem } from "./publicAnimeAdapter";
 import { toLoadError } from "./profileErrors";
 
-// Same pattern as useProfileFavorites (key = attempt:userId:username).
-function useProfileAnimeList(username, enabled, { limit } = {}) {
+// Lives outside the hook so it survives unmounts. Cleared on page reload.
+const cache = new Map();
+
+function useProfileAnimeList(username, enabled, { limit, maxAge } = {}) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -25,8 +27,21 @@ function useProfileAnimeList(username, enabled, { limit } = {}) {
     if (!active) return;
 
     const controller = new AbortController();
+    const cacheKey = `${userId ?? "anon"}:${username}:${limit ?? "all"}`;
+    const cached = maxAge ? cache.get(cacheKey) : undefined;
 
-    getProfileAnimeList(username, { signal: controller.signal, limit })
+    const request =
+      cached && Date.now() - cached.at < maxAge
+        ? Promise.resolve(cached.data)
+        : getProfileAnimeList(username, {
+            signal: controller.signal,
+            limit,
+          }).then((data) => {
+            if (maxAge) cache.set(cacheKey, { at: Date.now(), data });
+            return data;
+          });
+
+    request
       .then(({ items, total }) => {
         if (controller.signal.aborted) return;
         setResult({
@@ -49,7 +64,7 @@ function useProfileAnimeList(username, enabled, { limit } = {}) {
       });
 
     return () => controller.abort();
-  }, [active, username, limit, requestKey]);
+  }, [active, username, userId, limit, maxAge, requestKey]);
 
   const retry = useCallback(() => setAttempt((prev) => prev + 1), []);
 
