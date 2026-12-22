@@ -116,7 +116,7 @@ Urutan yang tersisa:
   - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
   - Berikutnya: publikasi (H1)
 - **2026-12-22** — H1-BE (backend siap hosting)
-  - Selesai: daftar tanpa stored procedure; pnpm migrate membangun database kosong; TLS dan pool dari env; /api/health; no-store; validasi env produksi; skrip start. Tes penuh belum dijalankan.
+  - Selesai: daftar tanpa stored procedure; pnpm migrate membangun database kosong; TLS dan pool dari env; /api/health; no-store; validasi env produksi; skrip start. Tes penuh (local) sudah dijalankan (2026-12-22).
   - File diubah: backend/{index.mjs,package.json}, src/app.mjs, src/config/db.mjs, src/db/{migrate.mjs,migrations 001,004,007,009,010,011}, model users/favorites/comments, tests/base-schema.sql, docs/{API,PROGRESS}.md; baru: config/{dbOptions,productionEnv}.mjs, db/base-schema.sql, tests/hosting.test.mjs; dihapus: db/project_akhir_blk.sql
   - Env baru: DB_SSL (false/true), DB_SSL_CA_PEM (opsional), DB_CONNECTION_LIMIT (5); produksi: TRUST_PROXY (diukur saat deploy)
   - Keputusan baru: instalasi baru cukup buat database kosong lalu pnpm migrate; collation utf8mb4_0900_ai_ci; transaksi berbatas memakai READ COMMITTED

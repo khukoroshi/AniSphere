@@ -4,12 +4,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import mysql from "mysql2/promise";
 import { buildDbOptions } from "../config/dbOptions.mjs";
 
-const BASE_SCHEMA = path.join(path.dirname(MIGRATIONS_DIR), "base-schema.sql");
-
 const MIGRATIONS_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "migrations",
 );
+
+const BASE_SCHEMA = path.join(path.dirname(MIGRATIONS_DIR), "base-schema.sql");
 
 export const createConnectionFromEnv = (env = process.env) =>
   mysql.createConnection({
