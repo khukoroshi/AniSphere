@@ -57,9 +57,13 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-2. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-3. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. H1-BE (backend): kode siap hosting (TiDB, health, env produksi).
+2. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
+3. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
+4. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
+5. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -112,9 +116,8 @@ Urutan yang tersisa:
   - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
   - Berikutnya: N1
 - **2026-12-22** — N1 (avatar header dan Recent updates, frontend)
-  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Belum diuji manual.
-  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md
+  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23).
+  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md, frontend/src/assets/styles/index.css
   - File baru: frontend/src/features/profile/RecentUpdates.jsx
   - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
   - Berikutnya: publikasi (H1)
-- **2026-12-22** — Scrollbar kustom (CSS global, DESIGN.md bagian 23)
