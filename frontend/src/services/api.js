@@ -24,8 +24,31 @@ export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
 }
 
+export const SERVER_WAKING_MESSAGE =
+  "The server is waking up. Please try again in a minute.";
+
+const GATEWAY_STATUSES = [502, 503, 504];
+
+function isBackendError(data) {
+  return data?.status === "error" && typeof data.message === "string";
+}
+
+function toWakingError(error) {
+  const status = error.response?.status;
+
+  error.isServerWaking = true;
+  error.message = SERVER_WAKING_MESSAGE;
+  error.response = {
+    ...error.response,
+    status: GATEWAY_STATUSES.includes(status) ? status : 503,
+    data: { status: "error", message: SERVER_WAKING_MESSAGE },
+  };
+
+  return error;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
@@ -48,7 +71,19 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // API tidak pernah membalas HTML: ini halaman tunggu atau rewrite yang salah.
+    const contentType = String(response.headers["content-type"] ?? "");
+
+    if (contentType.includes("text/html")) {
+      const error = new Error();
+      error.config = response.config;
+      error.response = response;
+      return Promise.reject(toWakingError(error));
+    }
+
+    return response;
+  },
   (error) => {
     // Pengecekan sesi awal memakai skipUnauthorizedHandler: 401 di sana normal.
     if (
@@ -56,6 +91,15 @@ api.interceptors.response.use(
       !error.config?.skipUnauthorizedHandler
     ) {
       unauthorizedHandler?.();
+    }
+
+    const isGatewayFailure =
+      GATEWAY_STATUSES.includes(error.response?.status) &&
+      !isBackendError(error.response.data);
+    const isNetworkFailure = !error.response && error.code !== "ERR_CANCELED";
+
+    if (isGatewayFailure || isNetworkFailure) {
+      toWakingError(error);
     }
 
     return Promise.reject(error);

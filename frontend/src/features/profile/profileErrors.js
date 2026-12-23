@@ -2,6 +2,8 @@
  * Messages for actions (save profile, follow). 401 returns null because
  * the interceptor already handles it (clears the user, redirects to /login).
  */
+import { SERVER_WAKING_MESSAGE } from "../../services/api";
+
 export function toActionMessage(error) {
   const status = error?.response?.status;
 
@@ -30,6 +32,7 @@ export function toLoadError(error) {
 
 // Messages for avatar/banner upload and remove (by status code, not text).
 export function toImageActionMessage(error) {
+  if (error?.isServerWaking) return SERVER_WAKING_MESSAGE;
   const status = error?.response?.status;
   const serverMessage = error?.response?.data?.message;
 

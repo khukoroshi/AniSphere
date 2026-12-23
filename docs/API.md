@@ -3,11 +3,11 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-21.
+> Terakhir diperbarui: 2026-12-23.
 
 ## 1. Konvensi Umum
 
-- **Base URL:** dari `VITE_API_URL` di frontend (contoh lokal: `http://localhost:3000/api`)
+- **Base URL:** `/api` (dev: proxy Vite ke `http://localhost:3000`; produksi: rewrite Vercel). `VITE_API_URL` opsional untuk override.
 - **Format body:** JSON (`Content-Type: application/json`)
 - **Auth:** cookie HttpOnly `access_token` yang diatur oleh `POST /auth/login`. Header `Authorization` diabaikan total (request ber-Bearer tanpa cookie: 401).
 - **CSRF:** semua POST/PUT/PATCH/DELETE yang terautentikasi wajib header `X-CSRF-Token` berisi nilai cookie `csrf_token` (cookie ini bisa dibaca JavaScript). Tidak cocok atau hilang: 403 "Invalid CSRF token". Dikecualikan: GET dan endpoint tanpa sesi (register, login, logout).

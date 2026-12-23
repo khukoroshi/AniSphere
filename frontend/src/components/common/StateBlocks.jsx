@@ -3,6 +3,7 @@ import Card from "./Card";
 import Skeleton from "./Skeleton";
 import { Link } from "react-router-dom";
 import cx from "../../utils/cx";
+import { SERVER_WAKING_MESSAGE } from "../../services/api";
 
 // Loading: the caller passes skeleton children (same height as real items).
 export function LoadingState({ label, className = "", children }) {
@@ -76,6 +77,8 @@ export function ErrorState({
     text = forbiddenMessage;
   } else if (!message && error?.status === 429) {
     text = error.message ?? "Too many requests. Try again later.";
+  } else if (!message && error?.message === SERVER_WAKING_MESSAGE) {
+    text = SERVER_WAKING_MESSAGE;
   } else if (!message && error?.status === null) {
     text = "Can't reach the server. Check your internet connection.";
   }
