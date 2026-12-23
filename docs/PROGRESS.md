@@ -60,9 +60,8 @@ Urutan yang tersisa:
 1. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
 2. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
 3. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
-4. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+5. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
