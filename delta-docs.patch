@@ -1,47 +1,30 @@
 diff --git a/docs/API.md b/docs/API.md
-index 72df05b..909f961 100644
+index 909f961..b32d401 100644
 --- a/docs/API.md
 +++ b/docs/API.md
-@@ -44,7 +44,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
+@@ -3,11 +3,11 @@
+ > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
+ > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
+ > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
+-> Terakhir diperbarui: 2026-12-21.
++> Terakhir diperbarui: 2026-12-23.
  
- | Endpoint                                                                                                           | Batas          | Kunci       | Catatan                                                                                 |
- | ------------------------------------------------------------------------------------------------------------------ | -------------- | ----------- | --------------------------------------------------------------------------------------- |
--| Semua `/api/*`                                                                                                     | 600 / 15 menit | IP          | batas global                                                                            |
-+| Semua `/api/*` kecuali `/health`                                                                                   | 600 / 15 menit | IP          | batas global                                                                            |
- | `POST /auth/login`                                                                                                 | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
- | `POST /auth/login`                                                                                                 | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
- | `POST /auth/register`                                                                                              | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
-@@ -474,6 +474,16 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
- - **Error:** 400 param tidak valid, 401 belum login, 403 "You can only delete your own comments or comments on your own posts", 403 Invalid CSRF token, 404 "Post not found", 404 "Comment not found" (tidak ada, bukan dari post ini, atau tidak terlihat pemanggil)
- - **Catatan:** boleh dilakukan penulis komentar atau pemilik post. BUKAN idempotent: menghapus komentar yang sudah terhapus = 404. Komentar penulis privat tidak terlihat oleh pemilik post, jadi tidak bisa dihapusnya (404).
+ ## 1. Konvensi Umum
  
-+### Health
-+
-+#### `GET /health`
-+
-+- **Auth:** tidak
-+- **Sukses 200:** `{ "status": "ok" }` (tanpa `data`)
-+- **Catatan:** tidak menyentuh database dan tidak kena pembatas laju.
-+
-+Semua respons `/api/*` memakai header `Cache-Control: no-store`.
-+
- ---
- 
- ## 3. Endpoint Rencana (dari PRD, belum ada)
-@@ -541,3 +551,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
- - 2026-12-20: Katalog (R3): `relations` pada `GET /catalog/anime/:id` kini mencakup node MANGA (termasuk light novel, format NOVEL), batas naik dari 20 menjadi 30, urutan menambah ADAPTATION (setelah PARENT) dan ANIME sebelum MANGA dalam satu kelompok. Item `Relation` bertambah `type` dan `startYear`; field lama tidak berubah. Tanpa endpoint baru dan tanpa perubahan pembatas laju.
- - 2026-12-20: Pengguna (U1): GET /users (tamu, `q` maks 30 karakter, `page`, `limit` maks 48, hanya profil publik, urut pengikut terbanyak). Pembatas laju `userLists` kini dibagi lima endpoint. Kontrak lain tidak berubah.
- - 2026-12-21: Sesi (AV1): user pada POST /auth/login dan userInfo pada GET /auth/profile bertambah `avatarUrl` (string|null). POST /auth/register menambah `avatarUrl: null`. Field lama, endpoint, dan pembatas laju tidak berubah.
-+- 2026-12-22: H1-BE: tambah GET /health dan header no-store. Kontrak lain tidak berubah.
+-- **Base URL:** dari `VITE_API_URL` di frontend (contoh lokal: `http://localhost:3000/api`)
++- **Base URL:** `/api` (dev: proxy Vite ke `http://localhost:3000`; produksi: rewrite Vercel). `VITE_API_URL` opsional untuk override.
+ - **Format body:** JSON (`Content-Type: application/json`)
+ - **Auth:** cookie HttpOnly `access_token` yang diatur oleh `POST /auth/login`. Header `Authorization` diabaikan total (request ber-Bearer tanpa cookie: 401).
+ - **CSRF:** semua POST/PUT/PATCH/DELETE yang terautentikasi wajib header `X-CSRF-Token` berisi nilai cookie `csrf_token` (cookie ini bisa dibaca JavaScript). Tidak cocok atau hilang: 403 "Invalid CSRF token". Dikecualikan: GET dan endpoint tanpa sesi (register, login, logout).
 diff --git a/docs/BRIEFING.md b/docs/BRIEFING.md
-index 0263113..8d17ac0 100644
+index 8d17ac0..7ff6b35 100644
 --- a/docs/BRIEFING.md
 +++ b/docs/BRIEFING.md
 @@ -1,6 +1,6 @@
  # BRIEFING — melanjutkan kerja AniSphere di chat baru
  
--> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-21.
-+> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-22.
+-> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-22.
++> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-23.
  
  ## Proyek
  
@@ -49,97 +32,107 @@ index 0263113..8d17ac0 100644
  - Autentikasi: cookie HttpOnly + header X-CSRF-Token. Tanpa Bearer.
  - Konten pengguna dirender sebagai teks biasa. HTML dari AniList disanitasi.
  
--## Kondisi (2026-12-21)
-+## Kondisi (2026-12-22)
+-## Kondisi (2026-12-22)
++## Kondisi (2026-12-23)
  
--Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1.
--Berikutnya: N1 (frontend: avatar di header dan laci navigasi), lalu publikasi.
-+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
-+Berikutnya: publikasi gratis (H1-FE sampai H4, rencana di PROGRESS bagian 3 dan 4).
+-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
+-Berikutnya: publikasi gratis (H1-FE sampai H4, rencana di PROGRESS bagian 3 dan 4).
++Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A (migrasi 009), F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE, H1-FE.
++Berikutnya: publikasi gratis (H1-DOCS sampai H4, rencana di PROGRESS bagian 3 dan 4).
  Belum dijadwalkan (lihat PROGRESS bagian 4): email transaksional, login Google.
  Migrasi terbaru: 011 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`). P3E-1 menambah paket multer dan cloudinary: jalankan `pnpm install` di kedua perangkat dan isi CLOUDINARY\_\* di backend/.env.
  Pengingat: skrip sekali pakai `pnpm catalog:refresh` (T1) masih menunggu dijalankan di kedua perangkat bila belum.
 diff --git a/docs/PROGRESS-DETAIL.md b/docs/PROGRESS-DETAIL.md
-index 453f7ed..5e1d354 100644
+index 5e1d354..5abaf8c 100644
 --- a/docs/PROGRESS-DETAIL.md
 +++ b/docs/PROGRESS-DETAIL.md
-@@ -259,3 +259,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
-   - File baru: frontend/src/pages/Users.jsx, frontend/src/features/users/{useUserList.js,UserSearchBox.jsx,UserCard.jsx}
-   - Keputusan baru: q memakai replace, page memakai entri riwayat; 24 per halaman; tautan Community ikut ditambahkan di header (sebelumnya hanya di laci), grid /users 2/3/4; kartu vertikal di bawah lg.
-   - Berikutnya: A1
-+- **2026-12-21** — A1 (halaman /about, frontend)
-+  - Selesai: rute publik /about dengan isi sementara (hero, fitur, teknologi, data dan kredit, tentang proyek, tautan opsional); tautan di footer dan laci navigasi. Sudah diuji manual (2026-12-21).
-+  - File diubah: frontend/src/App.jsx, components/common/{Footer,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
-+  - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
-+  - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
-+  - Berikutnya: laci navigasi dan avatar di header
+@@ -265,3 +265,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
+   - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
+   - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
+   - Berikutnya: laci navigasi dan avatar di header
++- **2026-12-21** — AV1 (avatarUrl di data sesi, backend)
++  - Selesai: user pada respons login dan userInfo pada GET /auth/profile memuat avatarUrl (string|null); register menambah avatarUrl: null; tes session-avatar.test.mjs; API.md diperbarui.
++  - File diubah: backend/src/modules/users/{users.model,users.service,index}.mjs, backend/src/modules/auth/{auth.service,auth.controller}.mjs, docs/API.md, docs/PROGRESS.md
++  - File baru: backend/tests/session-avatar.test.mjs
++  - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
++  - Berikutnya: N1
 diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
-index 1206618..faa1152 100644
+index faa1152..04b1447 100644
 --- a/docs/PROGRESS.md
 +++ b/docs/PROGRESS.md
-@@ -6,9 +6,9 @@
+@@ -2,13 +2,13 @@
+ 
+ > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
+ > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
+-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-22.
++> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-23.
  
  ## 1. Posisi Saat Ini
  
--- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1.
-+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
+-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
++- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE, H1-FE.
  - **Sedang dikerjakan:** -
--- **Berikutnya:** publikasi (H1)
-+- **Berikutnya:** publikasi (H1-FE, H1-DOC, H2 sampai H4)
+-- **Berikutnya:** publikasi (H1-FE, H1-DOC, H2 sampai H4)
++- **Berikutnya:** publikasi (H1-DOC, H2 sampai H4)
  
  ## 2. Stack Aktual (sesuai repo)
  
-@@ -53,13 +53,16 @@
+@@ -53,16 +53,14 @@
  
  ## 4. Rencana Berikutnya
  
--Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1.
-+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
+-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE.
++Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE, H1-FE.
  
  Urutan yang tersisa:
  
--1. Publikasi gratis (H1 sampai H4, lihat bagian 3).
--2. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
--3. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
-+1. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
-+2. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
-+3. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
-+4. Publikasi gratis (H1 sampai H4, lihat bagian 3).
-+5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-+6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+-1. H1-FE (frontend): vercel.json, alamat API relatif, .env.example frontend.
+-2. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
+-3. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
+-4. Publikasi gratis (H1 sampai H4, lihat bagian 3).
+-5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+-6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
++1. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
++2. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
++3. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
++4. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
  
  ## 5. Pengingat dan Utang Penting
  
-@@ -98,13 +101,8 @@ Urutan yang tersisa:
+@@ -74,6 +72,7 @@ Urutan yang tersisa:
+ - Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
+ - Kontras dihitung dari token, belum diukur di browser pada poster nyata (Lighthouse atau axe). ProfileEditSkeleton berukuran perkiraan, perlu diukur di browser. Pagination: hover:bg-subtle tidak terlihat bila dipasang di atas bilah bg-subtle.
+ - Frontend belum punya test runner (UI diuji manual).
++- Alamat API produksi: "/api" (rewrite Vercel ke Render). Sebelum deploy, ganti placeholder NAMA-BACKEND di frontend/vercel.json. Jangan isi VITE_API_URL di Vercel. CORS_ORIGINS di Render = alamat Vercel.
+ 
+ ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
+ 
+@@ -101,16 +100,10 @@ Urutan yang tersisa:
  - Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
  - Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend), R3 (Relations mencakup manga dan light novel, backend), R4 (kartu Relations untuk manga dan light novel, frontend).
  - Users: U1 (daftar pengguna dengan pencarian, backend), U2 (halaman /users, frontend).
-+- lainnya: A1 (halaman /about, frontend).
- 
--- **2026-12-21** — A1 (halaman /about, frontend)
--  - Selesai: rute publik /about dengan isi sementara (hero, fitur, teknologi, data dan kredit, tentang proyek, tautan opsional); tautan di footer dan laci navigasi. Sudah diuji manual (2026-12-21).
--  - File diubah: frontend/src/App.jsx, components/common/{Footer,NavDrawer,icons}.jsx, docs/DESIGN.md, docs/PROGRESS.md
--  - File baru: frontend/src/pages/About.jsx, frontend/src/features/about/{aboutContent.js,AboutParts.jsx}
--  - Keputusan baru: semua isi halaman ada di aboutContent.js; About tidak masuk header utama; document.title tidak diatur.
--  - Berikutnya: laci navigasi dan avatar di header
- - **2026-12-21** — AV1 (avatarUrl di data sesi, backend)
-   - Selesai: user pada respons login dan userInfo pada GET /auth/profile memuat avatarUrl (string|null); register menambah avatarUrl: null; tes session-avatar.test.mjs; API.md diperbarui.
-   - File diubah: backend/src/modules/users/{users.model,users.service,index}.mjs, backend/src/modules/auth/{auth.service,auth.controller}.mjs, docs/API.md, docs/PROGRESS.md
-@@ -112,9 +110,14 @@ Urutan yang tersisa:
-   - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
-   - Berikutnya: N1
+-- lainnya: A1 (halaman /about, frontend).
+-
+-- **2026-12-21** — AV1 (avatarUrl di data sesi, backend)
+-  - Selesai: user pada respons login dan userInfo pada GET /auth/profile memuat avatarUrl (string|null); register menambah avatarUrl: null; tes session-avatar.test.mjs; API.md diperbarui.
+-  - File diubah: backend/src/modules/users/{users.model,users.service,index}.mjs, backend/src/modules/auth/{auth.service,auth.controller}.mjs, docs/API.md, docs/PROGRESS.md
+-  - File baru: backend/tests/session-avatar.test.mjs
+-  - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
+-  - Berikutnya: N1
++- lainnya: A1 (halaman /about, frontend), AV1 (avatarUrl di data sesi, backend).
++
  - **2026-12-22** — N1 (avatar header dan Recent updates, frontend)
--  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Belum diuji manual.
--  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md
-+  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23).
-+  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md, frontend/src/assets/styles/index.css
+-  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23).
++  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23). Sudah diuji manual (2026-12-22).
+   - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md, frontend/src/assets/styles/index.css
    - File baru: frontend/src/features/profile/RecentUpdates.jsx
    - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
-   - Berikutnya: publikasi (H1)
--- **2026-12-22** — Scrollbar kustom (CSS global, DESIGN.md bagian 23)
-+- **2026-12-22** — H1-BE (backend siap hosting)
-+  - Selesai: daftar tanpa stored procedure; pnpm migrate membangun database kosong; TLS dan pool dari env; /api/health; no-store; validasi env produksi; skrip start. Tes penuh (local) sudah dijalankan (2026-12-22).
-+  - File diubah: backend/{index.mjs,package.json}, src/app.mjs, src/config/db.mjs, src/db/{migrate.mjs,migrations 001,004,007,009,010,011}, model users/favorites/comments, tests/base-schema.sql, docs/{API,PROGRESS}.md; baru: config/{dbOptions,productionEnv}.mjs, db/base-schema.sql, tests/hosting.test.mjs; dihapus: db/project_akhir_blk.sql
-+  - Env baru: DB_SSL (false/true), DB_SSL_CA_PEM (opsional), DB_CONNECTION_LIMIT (5); produksi: TRUST_PROXY (diukur saat deploy)
-+  - Keputusan baru: instalasi baru cukup buat database kosong lalu pnpm migrate; collation utf8mb4_0900_ai_ci; transaksi berbatas memakai READ COMMITTED
-+  - Berikutnya: H1-FE
+@@ -121,3 +114,8 @@ Urutan yang tersisa:
+   - Env baru: DB_SSL (false/true), DB_SSL_CA_PEM (opsional), DB_CONNECTION_LIMIT (5); produksi: TRUST_PROXY (diukur saat deploy)
+   - Keputusan baru: instalasi baru cukup buat database kosong lalu pnpm migrate; collation utf8mb4_0900_ai_ci; transaksi berbatas memakai READ COMMITTED
+   - Berikutnya: H1-FE
++- **2026-12-23** — H1-FE (frontend siap Vercel)
++  - Selesai: alamat API relatif, proxy dev, vercel.json, meta dasar, pesan server bangun. Uji manual dan pnpm build: [isi hasil]
++  - File diubah: frontend/{vite.config.js,index.html,.env.example}, src/services/api.js, components/common/{StateBlocks,ErrorApiPage}.jsx, features/profile/profileErrors.js, docs/{API,PROGRESS}.md; baru: frontend/vercel.json
++  - Keputusan baru: bawaan API "/api"; VITE_API_URL opsional; kegagalan jaringan atau 502/503/504 tanpa JSON backend dan respons HTML dianggap server bangun
++  - Berikutnya: H1-DOC

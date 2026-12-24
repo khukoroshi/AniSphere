@@ -115,7 +115,7 @@ Urutan yang tersisa:
   - Keputusan baru: instalasi baru cukup buat database kosong lalu pnpm migrate; collation utf8mb4_0900_ai_ci; transaksi berbatas memakai READ COMMITTED
   - Berikutnya: H1-FE
 - **2026-12-23** — H1-FE (frontend siap Vercel)
-  - Selesai: alamat API relatif, proxy dev, vercel.json, meta dasar, pesan server bangun. Uji manual dan pnpm build: [isi hasil]
+  - Selesai: alamat API relatif, proxy dev, vercel.json, meta dasar, pesan server bangun. Uji manual dan pnpm build lulus (2026-12-23).
   - File diubah: frontend/{vite.config.js,index.html,.env.example}, src/services/api.js, components/common/{StateBlocks,ErrorApiPage}.jsx, features/profile/profileErrors.js, docs/{API,PROGRESS}.md; baru: frontend/vercel.json
   - Keputusan baru: bawaan API "/api"; VITE_API_URL opsional; kegagalan jaringan atau 502/503/504 tanpa JSON backend dan respons HTML dianggap server bangun
   - Berikutnya: H1-DOC
