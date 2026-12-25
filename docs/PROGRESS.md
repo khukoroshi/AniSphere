@@ -57,10 +57,12 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. H1-DOC: README.md di root, backend/README.md, dan frontend/README.md (bahasa Inggris).
-2. H2 sampai H4: akun, database, deploy, uji (manual, dipandu perencana).
-3. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-4. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. H2: database TiDB Cloud Starter (akun, cluster Singapura, pnpm migrate dari laptop) (manual, dipandu perencana).
+2. H3: Render (backend) lalu Vercel (frontend, ganti placeholder di vercel.json) (manual).
+3. H4: uji online (daftar, login, post, unggah gambar, ponsel).
+4. H1-DOC: tiga README (bahasa Inggris), dengan tautan demo, tangkapan layar, dan env yang sudah terbukti.
+5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
