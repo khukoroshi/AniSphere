@@ -48,21 +48,21 @@
 - Halaman auth: /login dan /register penuh tanpa MainLayout; validasi klien hanya aturan yang terdokumentasi di API.md (pesan server tampil apa adanya, duplikat register = 400 tidak dipetakan ke kolom); Confirm password hanya di klien; ruang "Continue with Google" disiapkan tetapi belum dirender.
 - Lingkup Phase 3 (2026-12-16): post teks + like + komentar (satu tingkat balasan); post boleh menautkan anime; visibilitas ikut privasi profil, plus tab "Following". Upload gambar: P3E-1 (backend) selesai, P3E-2 (frontend) berikutnya.
 - Gambar Phase 3 memakai Cloudinary (paket Free). Privasi post mengikuti privasi penulis (rinci di API.md).
-- Rencana publish (usulan, setelah Relations, halaman /users dan /about, laci navigasi, lalu buat README.MD di repo): Vercel (rewrite /api), Render Free, TiDB Cloud Starter, Cloudinary; branch main (online) dan dev; database mulai kosong; tahap H1 sampai H4.
+- Publikasi (2026-12-27): frontend di Vercel (rewrite /api ke backend), backend di Railway Free (region Singapore, Serverless/auto-sleep, Root Directory backend, healthcheck /api/health), database TiDB Cloud Starter (Singapore, TLS, database anisphere dibangun lewat pnpm migrate), gambar di Cloudinary (CLOUDINARY_FOLDER=anisphere-prod). Alamat: https://anisphere.khukoroshi.id (domain di Citrahost, CNAME ke Vercel; nameserver dnsint1/dnsint2.citrahost.com) dan https://anisphere-tracker.vercel.app. Branch main = online, dev = kerja harian. Render gugur (minta kartu), Zeabur tutup, SnapDeploy cadangan.
+- Catatan operasional: server tidur setelah sepi (permintaan pertama lambat, frontend menampilkan "The server is waking up"); CORS_ORIGINS di Railway harus memuat semua alamat frontend; vercel.json berisi alamat Railway; aktifkan 2FA di Vercel sebelum 2027-01-20; kredit Railway $5 per bulan (pantau halaman Usage).
 - Relations mencakup anime, manga, dan light novel (R3 dan R4). Manga dan light novel belum punya halaman Detail: tampil tanpa tautan dengan keterangan "Coming soon" ketika di hover.
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE, H1-FE.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7, D8A, D8B, D8C-1, D8C-1b, D8C-2, DB1, L3, P3A, P3B, P3C, P3D, P3E-1, P3E-2, R1, R2, R3, R4, U1, U2, A1, AV1, N1, H1-BE, H1-FE, H2, H3, H4.
 
 Urutan yang tersisa:
 
-1. H2: database TiDB Cloud Starter (akun, cluster Singapura, pnpm migrate dari laptop) (manual, dipandu perencana).
-2. H3: Render (backend) lalu Vercel (frontend, ganti placeholder di vercel.json) (manual).
-3. H4: uji online (daftar, login, post, unggah gambar, ponsel).
-4. H1-DOC: tiga README (bahasa Inggris), dengan tautan demo, tangkapan layar, dan env yang sudah terbukti.
-5. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
-6. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
+1. Uji online oleh penguji kedua (adik) dan perbaikan temuan.
+2. H1-DOC: tiga README (root, backend, frontend) berbahasa Inggris, dengan tautan demo dan tangkapan layar.
+3. Tugas kecil yang tertunda: perbaikan pesan error Cloudinary di cloudinary.client.mjs.
+4. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan; setelah publikasi).
+5. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
