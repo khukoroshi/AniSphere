@@ -1,41 +1,83 @@
-1. File di Level Luar (Root Level)
+# AniSphere Frontend
 
-    index.html: Di Vite, file HTML berada di akar proyek (root), bukan di dalam folder public. File ini adalah pintu masuk utama (entry point) HTML yang memanggil src/main.jsx.
+Web interface for AniSphere. See the [project overview](../README.md).
 
-    vite.config.js: File konfigurasi utama Vite. Tempat Anda mengatur plugin (misal: React plugin, Tailwind CSS), alias path (seperti @/ untuk menggantikan ../../), atau port server.
+## Stack
 
-    package.json: Menampung daftar dependensi (library), metadata proyek, dan perintah script (seperti npm run dev atau npm run build).
+- React 19 with React Compiler
+- Vite 8
+- Tailwind CSS 4
+- React Router 7
+- Axios
+- DOMPurify
+- lucide-react icons
 
-    .env.example: Contoh variabel lingkungan (seperti URL API). Catatan: Di Vite, variabel di file .env harus diawali dengan prefix VITE_ (contoh: VITE_API_URL).
+## Source structure
 
-2. Folder public/
+```text
+src/
+├── assets/       # Global styles
+├── components/   # common/ (shared UI) and features/ (older feature components)
+├── context/      # Authentication context
+├── features/     # about, anime, community, favorites, profile, users, watchlist
+├── hooks/        # Shared hooks
+├── layouts/      # Page layouts
+├── pages/        # Route pages
+├── services/     # API client
+└── utils/        # Helper functions
+```
 
-    Menampung aset statis murni yang tidak perlu diproses oleh Vite saat proses build.
+New feature code goes in `features/`.
 
-    File di sini bisa diakses langsung via URL root (misalnya /favicon.ico).
+## Getting started
 
-3. Folder src/ (Source Code)
+Start the [backend](../backend/README.md#getting-started) first. Then, from the repository root:
 
-Di sinilah seluruh kode aplikasi React Anda berada.
+```sh
+cd frontend
+pnpm install
+pnpm dev
+```
 
-    main.jsx: Pintu masuk JavaScript utama tempat React di-mount ke elemen <div id="root"> di index.html.
+Open `http://localhost:5173`. The dev server forwards `/api` requests to `http://localhost:3000`.
 
-    App.jsx: Komponen induk teratas React yang biasanya berisi konfigurasi Router atau Provider global.
+## Environment variables
 
-    assets/: Menampung gambar, logo, ikon, atau CSS global yang akan diproses/di-bundle oleh Vite.
+No environment file is needed for the default setup.
 
-    components/: Tempat menampung komponen React yang reusable (dapat dipakai ulang).
+| Name           | Purpose                                        | Required | Example                       |
+| -------------- | ---------------------------------------------- | -------- | ----------------------------- |
+| `VITE_API_URL` | Use an API at another address (default `/api`) | Optional | `https://api.example.com/api` |
 
-        common/: Komponen UI umum seperti Button, Input, Modal, Navbar.
+Do not set `VITE_API_URL` on Vercel.
 
-        features/: Komponen spesifik untuk fitur tertentu (misal: CartItem.jsx, PaymentForm.jsx).
+## Scripts
 
-    pages/: Komponen yang mewakili satu halaman utuh (misal: Halaman Home, Dashboard, Settings).
+| Command        | Purpose                      |
+| -------------- | ---------------------------- |
+| `pnpm dev`     | Start the development server |
+| `pnpm build`   | Create a production build    |
+| `pnpm preview` | Preview the production build |
+| `pnpm lint`    | Run ESLint                   |
 
-    layouts/: Komponen pembungkus tata letak halaman (misalnya kombinasi Navbar + Sidebar + Footer).
+## Conventions
 
-    hooks/: Tempat menyimpan Custom React Hooks buatan sendiri (misal: useFetch.js, useLocalStorage.js).
+- Interface text is in English.
+- Anime titles are shown in romaji.
+- Colors come from theme tokens, not raw values. Themes are light, dark, and system.
+- Design for phones first. The desktop layout starts at 1024px.
+- Keep visible focus states, touch targets of at least 44px, and support for reduced motion.
+- Import icons only through `components/common/icons.jsx`.
+- Render user-written content as plain text.
 
-    services/: Tempat logika komunikasi dengan API luar (misal: konfigurasi axios atau fungsi fetch data).
+See the [design guide](../docs/DESIGN.md).
 
-    utils/: Tempat fungsi-fungsi pembantu umum murni JavaScript yang tidak mengandung elemen UI (misal: format tanggal, kalkulasi mata uang).
+## Build and deployment
+
+```sh
+pnpm build
+```
+
+The frontend is deployed on Vercel. `vercel.json` rewrites `/api/*` to the backend on Railway, so the browser uses one address for the app, cookies, and CSRF. It also sends other paths to `index.html` and adds basic security headers.
+
+If the backend address changes, update the `destination` in [`vercel.json`](vercel.json).

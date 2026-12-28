@@ -103,14 +103,8 @@ Urutan yang tersisa:
 - Phase 3: P3A (post dan like, backend), P3B (komentar dan satu tingkat balasan, backend), P3C (feed komunitas, frontend), P3D (komentar di feed, frontend), P3E-1 (upload avatar dan banner ke Cloudinary, backend), P3E-2 (unggah avatar dan banner, frontend).
 - Relation: R1 (data Relations untuk Detail, backend), R2 (kartu Relations di Detail, frontend), R3 (Relations mencakup manga dan light novel, backend), R4 (kartu Relations untuk manga dan light novel, frontend).
 - Users: U1 (daftar pengguna dengan pencarian, backend), U2 (halaman /users, frontend).
-- lainnya: A1 (halaman /about, frontend), AV1 (avatarUrl di data sesi, backend).
+- lainnya: A1 (halaman /about, frontend), AV1 (avatarUrl di data sesi, backend), N1 (avatar header dan Recent updates, frontend).
 
-- **2026-12-22** — N1 (avatar header dan Recent updates, frontend)
-  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23). Sudah diuji manual (2026-12-22).
-  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md, frontend/src/assets/styles/index.css
-  - File baru: frontend/src/features/profile/RecentUpdates.jsx
-  - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
-  - Berikutnya: publikasi (H1)
 - **2026-12-22** — H1-BE (backend siap hosting)
   - Selesai: daftar tanpa stored procedure; pnpm migrate membangun database kosong; TLS dan pool dari env; /api/health; no-store; validasi env produksi; skrip start. Tes penuh (local) sudah dijalankan (2026-12-22).
   - File diubah: backend/{index.mjs,package.json}, src/app.mjs, src/config/db.mjs, src/db/{migrate.mjs,migrations 001,004,007,009,010,011}, model users/favorites/comments, tests/base-schema.sql, docs/{API,PROGRESS}.md; baru: config/{dbOptions,productionEnv}.mjs, db/base-schema.sql, tests/hosting.test.mjs; dihapus: db/project_akhir_blk.sql
@@ -122,3 +116,8 @@ Urutan yang tersisa:
   - File diubah: frontend/{vite.config.js,index.html,.env.example}, src/services/api.js, components/common/{StateBlocks,ErrorApiPage}.jsx, features/profile/profileErrors.js, docs/{API,PROGRESS}.md; baru: frontend/vercel.json
   - Keputusan baru: bawaan API "/api"; VITE_API_URL opsional; kegagalan jaringan atau 502/503/504 tanpa JSON backend dan respons HTML dianggap server bangun
   - Berikutnya: H1-DOC
+- **2026-12-28** — H1-DOC (README portofolio)
+  - Selesai: tiga README berbahasa Inggris (root, backend, frontend). Hanya dokumentasi; perintah belum diuji dari clone baru.
+  - File diubah: README.md, backend/README.md, frontend/README.md, docs/PROGRESS.md
+  - Keputusan baru: README berbahasa Inggris; README root berisi gambaran umum, detail ada di README backend dan frontend.
+  - Berikutnya: uji oleh penguji kedua dan H1-IP

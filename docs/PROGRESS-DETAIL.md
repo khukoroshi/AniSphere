@@ -271,3 +271,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File baru: backend/tests/session-avatar.test.mjs
   - Keputusan baru: avatarUrl tidak masuk JWT; GET /auth/profile membacanya dari database. Tanpa migrasi dan tanpa pembatas laju baru.
   - Berikutnya: N1
+- **2026-12-22** — N1 (avatar header dan Recent updates, frontend)
+  - Selesai: avatarUrl di objek user (login dan cek sesi), updateUser di AuthProvider, avatar header, "Recent updates" di laci. Juga: scrollbar kustom di CSS global (DESIGN.md bagian 23). Sudah diuji manual (2026-12-22).
+  - File diubah: frontend/src/context/AuthProvider.jsx, components/common/{Header,NavDrawer,StateBlocks}.jsx, features/profile/{ProfileImages.jsx,useProfileAnimeList.js,LastUpdateItem.jsx}, docs/DESIGN.md, docs/PROGRESS.md, frontend/src/assets/styles/index.css
+  - File baru: frontend/src/features/profile/RecentUpdates.jsx
+  - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
+  - Berikutnya: publikasi (H1)
