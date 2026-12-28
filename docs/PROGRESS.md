@@ -75,6 +75,7 @@ Urutan yang tersisa:
 - Kontras dihitung dari token, belum diukur di browser pada poster nyata (Lighthouse atau axe). ProfileEditSkeleton berukuran perkiraan, perlu diukur di browser. Pagination: hover:bg-subtle tidak terlihat bila dipasang di atas bilah bg-subtle.
 - Frontend belum punya test runner (UI diuji manual).
 - Alamat API produksi: "/api" (rewrite Vercel ke Render). Sebelum deploy, ganti placeholder NAMA-BACKEND di frontend/vercel.json. Jangan isi VITE_API_URL di Vercel. CORS_ORIGINS di Render = alamat Vercel.
+- Utang (publikasi 2026-12-27): hitungan pembatas laju per IP terpecah di balik Vercel dan Railway (ratelimit-remaining tidak turun konsisten, baik pada TRUST_PROXY=2 maupun 3; header X-Forwarded-For palsu tidak berhasil mengakali). Batas login per email tetap efektif. Perbaikan: tugas H1-IP (log diagnostik req.ip dan X-Forwarded-For, aktif hanya dengan LOG_CLIENT_IP=true), lalu tentukan TRUST_PROXY atau kunci pembatas. Matikan LOG_CLIENT_IP setelah selesai.
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
