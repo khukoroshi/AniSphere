@@ -277,3 +277,4 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File baru: frontend/src/features/profile/RecentUpdates.jsx
   - Keputusan baru: cache 60 detik di memori lewat opsi maxAge pada useProfileAnimeList; API tidak berubah.
   - Berikutnya: publikasi (H1)
+  - Lisensi: MIT (file LICENSE). Tugas kecil: samakan license di backend/package.json, engines.node frontend ke 24.x, hapus VITE_API_URL aktif di frontend/.env.example.
