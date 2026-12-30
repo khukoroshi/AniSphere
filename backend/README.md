@@ -64,33 +64,33 @@ The API runs on `http://localhost:3000/api`. Check it at `http://localhost:3000/
 
 All values below are examples. Never commit `.env`.
 
-| Name                           | Purpose                                                                  | Required          | Example                         |
-| ------------------------------ | ------------------------------------------------------------------------ | ----------------- | ------------------------------- |
-| `PORT`                         | Server port                                                              | Optional          | `3000`                          |
-| `NODE_ENV`                     | Runtime mode                                                             | Set in production | `development`                   |
-| `MYSQL_HOST`                   | Database host                                                            | Required          | `localhost`                     |
-| `MYSQL_PORT`                   | Database port                                                            | Required          | `3306`                          |
-| `MYSQL_USER`                   | Database user                                                            | Required          | `example_user`                  |
-| `MYSQL_PASSWORD`               | Database password (may be empty locally)                                 | Required          | `example_password`              |
-| `MYSQL_DATABASE`               | Database name (must already exist)                                       | Required          | `AniWatchList`                  |
-| `DB_SSL`                       | Use TLS for the database                                                 | Optional          | `false`                         |
-| `DB_SSL_CA_PEM`                | Custom CA certificate (PEM)                                              | Optional          | empty                           |
-| `DB_CONNECTION_LIMIT`          | Connection pool size                                                     | Optional          | `5`                             |
-| `JWT_SECRET`                   | Signs login tokens, at least 16 characters                               | Required          | `example-only-secret-change-me` |
-| `JWT_EXPIRES_IN`               | Token lifetime                                                           | Optional          | `7d`                            |
-| `CORS_ORIGINS`                 | Allowed frontend origins, comma-separated, no wildcard                   | Required          | `http://localhost:5173`         |
-| `COOKIE_SECURE`                | Send cookies over HTTPS only (defaults to `true` in production)          | Set locally       | `false`                         |
-| `COOKIE_SAMESITE`              | `lax` (default), `strict`, or `none` (needs secure cookies)              | Optional          | `lax`                           |
-| `RATE_LIMIT_ENABLED`           | Turns rate limiting on or off (default `true`, keep it on in production) | Optional          | `true`                          |
-| `TRUST_PROXY`                  | Number of trusted proxies; leave empty without a proxy, never `true`     | Optional          | empty                           |
-| `RATE_LIMIT_<NAME>_MAX`        | Overrides a request limit                                                | Optional          | `100`                           |
-| `RATE_LIMIT_<NAME>_WINDOW_MIN` | Overrides a limit window, in minutes                                     | Optional          | `15`                            |
-| `CLOUDINARY_CLOUD_NAME`        | Cloudinary account                                                       | For uploads       | `example-cloud`                 |
-| `CLOUDINARY_API_KEY`           | Cloudinary key                                                           | For uploads       | `example-key`                   |
-| `CLOUDINARY_API_SECRET`        | Cloudinary secret                                                        | For uploads       | `example-secret`                |
-| `CLOUDINARY_FOLDER`            | Upload folder (default `anisphere`)                                      | Optional          | `anisphere-dev`                 |
+| Name                           | Purpose                                                                                  | Required               | Example                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------- | ------------------------------- |
+| `PORT`                         | Server port                                                                              | Optional               | `3000`                          |
+| `NODE_ENV`                     | Runtime mode (default `development`)                                                     | Set in production      | `development`                   |
+| `MYSQL_HOST`                   | Database host                                                                            | Required               | `localhost`                     |
+| `MYSQL_PORT`                   | Database port (default `3306`)                                                           | Required in production | `3306`                          |
+| `MYSQL_USER`                   | Database user                                                                            | Required               | `example_user`                  |
+| `MYSQL_PASSWORD`               | Database password (may be empty locally)                                                 | Required in production | `example_password`              |
+| `MYSQL_DATABASE`               | Database name (must already exist)                                                       | Required               | `AniWatchList`                  |
+| `DB_SSL`                       | Use TLS for the database                                                                 | Optional               | `false`                         |
+| `DB_SSL_CA_PEM`                | Custom CA certificate (PEM)                                                              | Optional               | empty                           |
+| `DB_CONNECTION_LIMIT`          | Connection pool size                                                                     | Optional               | `5`                             |
+| `JWT_SECRET`                   | Signs login tokens, at least 16 characters                                               | Required               | `example-only-secret-change-me` |
+| `JWT_EXPIRES_IN`               | Token lifetime                                                                           | Optional               | `7d`                            |
+| `CORS_ORIGINS`                 | Allowed frontend origins, comma-separated, no wildcard (default `http://localhost:5173`) | Required in production | `http://localhost:5173`         |
+| `COOKIE_SECURE`                | Send cookies over HTTPS only; must be `true` in production                               | Required in production | `false`                         |
+| `COOKIE_SAMESITE`              | `lax` (default), `strict`, or `none` (needs secure cookies)                              | Optional               | `lax`                           |
+| `RATE_LIMIT_ENABLED`           | Turns rate limiting on or off (default `true`, keep it on in production)                 | Optional               | `true`                          |
+| `TRUST_PROXY`                  | Number of trusted proxies; leave empty without a proxy, never `true`                     | Optional               | empty                           |
+| `RATE_LIMIT_<NAME>_MAX`        | Overrides a request limit                                                                | Optional               | `100`                           |
+| `RATE_LIMIT_<NAME>_WINDOW_MIN` | Overrides a limit window, in minutes                                                     | Optional               | `15`                            |
+| `CLOUDINARY_CLOUD_NAME`        | Cloudinary account                                                                       | For uploads            | `example-cloud`                 |
+| `CLOUDINARY_API_KEY`           | Cloudinary key                                                                           | For uploads            | `example-key`                   |
+| `CLOUDINARY_API_SECRET`        | Cloudinary secret                                                                        | For uploads            | `example-secret`                |
+| `CLOUDINARY_FOLDER`            | Upload folder (default `anisphere`)                                                      | Optional               | `anisphere-dev`                 |
 
-Documented `<NAME>` values: `GLOBAL`, `LOGIN_EMAIL`, `LOGIN_IP`, `REGISTER`, `CATALOG`, `CREATE_ANIME`, `PROFILE_UPDATE`, `FOLLOW`, `FAVORITE`, `USER_LISTS`.
+Documented `<NAME>` values: `GLOBAL`, `LOGIN_EMAIL`, `LOGIN_IP`, `REGISTER`, `CATALOG`, `CREATE_ANIME`, `PROFILE_UPDATE`, `FOLLOW`, `FAVORITE`, `FAVORITE_CHARACTER`, `CREATE_POST`, `POST_LIKE`, `CREATE_COMMENT`, `UPLOAD`, `USER_LISTS`.
 
 Without the Cloudinary credentials, image uploads return `503`.
 

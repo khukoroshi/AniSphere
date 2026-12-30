@@ -11,7 +11,12 @@ The backend sleeps when idle, so the first request can be slow.
 
 ## Features
 
-<!-- Screenshots: add images later from docs/screenshots/ -->
+### Screenshots
+
+![Home page](docs/screenshots/home.png)
+![Anime detail page](docs/screenshots/anime-details.png)
+![Profile page](docs/screenshots/profile.png)
+![MyList page](docs/screenshots/my-list-anime.png)
 
 - Browse and search the anime catalog, with category filters
 - Personal anime list with status, episode progress, score, tier, notes, and rewatch count
@@ -113,4 +118,4 @@ Anime and character data come from [AniList](https://anilist.co). This project i
 
 ## License
 
-Not specified yet.
+[MIT](LICENSE)
