@@ -19,6 +19,7 @@ import {
   UserRound,
   X,
   ListVideo,
+  User,
 } from "./icons";
 import {
   LINK_BUTTON_PRIMARY,
@@ -217,6 +218,95 @@ function AccountMenu({ username, avatarUrl, onLogout }) {
   );
 }
 
+function AuthActions() {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleOutsideClick(event) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative flex items-center">
+      {/* Tampilan laptop ke atas (lg+): tetap seperti semula */}
+      <div className="hidden lg:flex items-center gap-2">
+        <Link to="/login" className={LINK_BUTTON_SECONDARY}>
+          Log in
+        </Link>
+        <Link to="/register" className={LINK_BUTTON_PRIMARY}>
+          Sign up
+        </Link>
+      </div>
+
+      {/* Tampilan tablet & mobile (< lg): tombol bulat dengan ikon user */}
+      <div className="lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label="Menu akun"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-subtle text-fg hover:bg-canvas hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <User className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        {open && (
+          <div
+            role="menu"
+            className="absolute right-0 mt-2 z-50 w-44 rounded-xl border border-border bg-subtle p-2 shadow-lg flex flex-col gap-2"
+          >
+            <Link
+              to="/login"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className={cx(
+                LINK_BUTTON_SECONDARY,
+                "w-full justify-center text-center",
+              )}
+            >
+              Log in
+            </Link>
+            <Link
+              to="/register"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className={cx(
+                LINK_BUTTON_PRIMARY,
+                "w-full justify-center text-center",
+              )}
+            >
+              Sign up
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Header({ username }) {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
@@ -304,17 +394,18 @@ export default function Header({ username }) {
               onLogout={logout}
             />
           ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/login" className={LINK_BUTTON_SECONDARY}>
-                Log in
-              </Link>
-              <Link
-                to="/register"
-                className={cx(LINK_BUTTON_PRIMARY, "hidden lg:inline-flex")}
-              >
-                Sign up
-              </Link>
-            </div>
+            // <div className="flex items-center gap-2">
+            //   <Link to="/login" className={LINK_BUTTON_SECONDARY}>
+            //     Log in
+            //   </Link>
+            //   <Link
+            //     to="/register"
+            //     className={cx(LINK_BUTTON_PRIMARY, "hidden lg:inline-flex")}
+            //   >
+            //     Sign up
+            //   </Link>
+            // </div>
+            <AuthActions />
           )}
         </div>
       </div>
